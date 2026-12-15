@@ -8,17 +8,18 @@ interface Props {
 }
 
 const { study } = Astro.props;
-const lead = resolve(study.lead);
+const lead = study.lead ? resolve(study.lead) : null;
+const flow = study.flow ?? [];
 const headingId = `${study.id}-heading`;
 const figures = study.figures ?? [];
 // A lone extra figure stacks under the lead, filling the column beside the
 // text; two or more get their own row beneath.
-const aside = figures.length === 1 ? figures : [];
-const row = figures.length > 1 ? figures : [];
+const aside = lead && figures.length === 1 ? figures : [];
+const row = figures.length > 1 || !lead ? figures : [];
 ---
 
 <article class="study" id={study.id} aria-labelledby={headingId}>
-  <div class="study__intro">
+  <div class={lead ? 'study__intro' : 'study__intro study__intro--text'}>
     <div class="study__body">
       <p class="study__context">{study.context}</p>
       <h3 class="study__title" id={headingId}>{study.title}</h3>
@@ -35,16 +36,17 @@ const row = figures.length > 1 ? figures : [];
       </ul>
     </div>
 
+    {lead && (
     <div class="study__side">
     <figure class="study__figure study__lead">
       <ZoomImage
-        src={lead.src}
-        alt={lead.alt}
+        src={lead!.src}
+        alt={lead!.alt}
         widths={[480, 800, 1200]}
         sizes="(max-width: 48rem) 100vw, 50vw"
-        caption={study.lead.caption}
+        caption={study.lead!.caption}
       />
-      {study.lead.caption && <figcaption>{study.lead.caption}</figcaption>}
+      {study.lead!.caption && <figcaption>{study.lead!.caption}</figcaption>}
     </figure>
     {
       aside.map((figure) => {
@@ -64,6 +66,7 @@ const row = figures.length > 1 ? figures : [];
       })
     }
     </div>
+    )}
   </div>
 
   {
@@ -87,6 +90,32 @@ const row = figures.length > 1 ? figures : [];
           );
         })}
       </ul>
+    )
+  }
+  {
+    flow.length > 0 && (
+      <ol class="study__flow">
+        {flow.map((figure, i) => {
+          const { src, alt } = resolve(figure);
+          return (
+            <li>
+              <figure class="study__figure">
+                <ZoomImage
+                  src={src}
+                  alt={alt}
+                  widths={[400, 700, 1100]}
+                  sizes="(max-width: 48rem) 100vw, 25vw"
+                  caption={figure.caption}
+                />
+                <figcaption>
+                  <span class="study__step">{i + 1}</span>
+                  {figure.caption}
+                </figcaption>
+              </figure>
+            </li>
+          );
+        })}
+      </ol>
     )
   }
 </article>
@@ -180,6 +209,46 @@ const row = figures.length > 1 ? figures : [];
     .study__side {
       margin-top: var(--space-lg);
     }
+  }
+
+  .study__intro--text {
+    grid-template-columns: minmax(0, var(--width-content));
+  }
+
+  .study__flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+    gap: var(--space-md);
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+
+  /* One shape for every step, anchored at the top where each screen's header is. */
+  .study__flow :global(img) {
+    aspect-ratio: 6 / 5;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .study__flow figcaption {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: baseline;
+  }
+
+  .study__step {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    border-radius: 999px;
+    background-color: var(--color-brand);
+    color: var(--color-surface, #fff);
+    font-size: var(--text-xs);
+    font-weight: 600;
   }
 
   .study__figures {
