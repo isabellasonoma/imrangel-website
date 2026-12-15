@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://isabellasonoma.github.io/imrangel-website/sitemap-index.xml

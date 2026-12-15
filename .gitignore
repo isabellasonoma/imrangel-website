@@ -1,4 +1,25 @@
-/Presentations/
-/Images/
-/Documents/
+# Build output
+dist/
+.astro/
+
+# Dependencies
+node_modules/
+
+# Raw photo archive: full-resolution originals (~286 MB).
+# Run `npm run images` to regenerate src/assets/images from these.
+raw-images/
 *.zip
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Environment
+.env
+.env.production
+
+# Python
+__pycache__/

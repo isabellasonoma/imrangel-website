@@ -1,0 +1,184 @@
+---
+import { Image } from 'astro:assets';
+import { image } from '../lib/images';
+
+/**
+ * The 3D island: markup, styling, and the mount/unmount lifecycle.
+ *
+ * The scene itself lives in `src/lib/hero-scene.ts`. This component only
+ * decides *when* to start it. That split is the pattern to copy for any future
+ * interactive scene:
+ *
+ *   - **Progressive enhancement.** The static polygon artwork renders first and
+ *     is what everyone sees until a scene is confirmed possible. No JavaScript,
+ *     no WebGL, or an error during setup all leave a complete-looking hero.
+ *   - **Deferred cost.** `three` sits behind a dynamic `import()` reached only
+ *     through an IntersectionObserver, so it is fetched when the canvas nears
+ *     the viewport and lands in its own bundle chunk.
+ *   - **Paused when unseen.** The loop stops when the canvas scrolls away or
+ *     the tab is hidden, instead of burning battery off-screen.
+ *   - **Reduced motion honoured.** A still frame replaces the animation.
+ *   - **Cleanup.** Geometries, materials and the renderer are disposed on
+ *     teardown; WebGL contexts are a finite resource and leak loudly.
+ */
+
+const left = image('polygon-left.png');
+const right = image('polygon-right.png');
+---
+
+<section class="hero" data-hero-scene>
+  {/*
+    The static artwork. `aria-hidden` because it is decorative — the heading
+    beside it carries the meaning.
+  */}
+  <div class="hero__fallback" data-hero-fallback aria-hidden="true">
+    <Image class="hero__polygon hero__polygon--left" src={left} alt="" width={320} loading="eager" />
+    <Image class="hero__polygon hero__polygon--right" src={right} alt="" width={320} loading="eager" />
+  </div>
+
+  {/*
+    Decorative canvas: it conveys nothing a non-visual reader needs, so it is
+    removed from the accessibility tree rather than given a misleading label.
+  */}
+  <canvas class="hero__canvas" data-hero-canvas aria-hidden="true"></canvas>
+
+  <div class="hero__content">
+    <slot />
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: clamp(20rem, 45vh, 30rem);
+    padding-block: var(--space-xl);
+    overflow: hidden;
+  }
+
+  .hero__fallback,
+  .hero__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero__canvas {
+    /* Revealed by the script only once a scene is running. */
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .hero[data-scene-active] .hero__canvas {
+    opacity: 1;
+  }
+
+  .hero[data-scene-active] .hero__fallback {
+    opacity: 0;
+  }
+
+  .hero__fallback {
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .hero__polygon {
+    position: absolute;
+    top: var(--space-sm);
+    height: calc(100% - var(--space-lg));
+    width: auto;
+    object-fit: contain;
+  }
+
+  .hero__polygon--left {
+    left: var(--space-sm);
+  }
+
+  .hero__polygon--right {
+    right: var(--space-sm);
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 1;
+    max-width: 46rem;
+    padding-inline: var(--gutter);
+    text-align: center;
+  }
+
+  @media (max-width: 48rem) {
+    .hero__polygon {
+      opacity: 0.35;
+    }
+  }
+</style>
+
+<script>
+  import { createHeroScene, supportsWebGL, type SceneHandle } from '../lib/hero-scene';
+
+  function mount() {
+    const root = document.querySelector<HTMLElement>('[data-hero-scene]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-hero-canvas]');
+    if (!root || !canvas || !supportsWebGL()) return;
+
+    let handle: SceneHandle | undefined;
+    let disposed = false;
+
+    const teardown = () => {
+      disposed = true;
+      handle?.destroy();
+      handle = undefined;
+    };
+
+    // Pause when scrolled out of view; resume when it returns.
+    const visibility = new IntersectionObserver(
+      ([entry]) => (entry?.isIntersecting ? handle?.play() : handle?.stop()),
+      { threshold: 0 },
+    );
+
+    const onVisibilityChange = () =>
+      document.hidden ? handle?.stop() : handle?.play();
+
+    // Load three only once the hero is close to the viewport.
+    const loader = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        loader.disconnect();
+
+        createHeroScene(root, canvas)
+          .then((scene) => {
+            // The page may have navigated away while three was downloading.
+            if (disposed) {
+              scene.destroy();
+              return;
+            }
+            handle = scene;
+            visibility.observe(root);
+            document.addEventListener('visibilitychange', onVisibilityChange);
+          })
+          .catch(() => {
+            // Setup failed; the static artwork is already on screen, so there
+            // is nothing to recover — just don't leave a blank canvas behind.
+            root.removeAttribute('data-scene-active');
+          });
+      },
+      { rootMargin: '200px' },
+    );
+    loader.observe(root);
+
+    // Astro swaps the document on client-side navigation without a reload.
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        loader.disconnect();
+        visibility.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        teardown();
+      },
+      { once: true },
+    );
+  }
+
+  mount();
+</script>

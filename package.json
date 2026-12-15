@@ -1,0 +1,28 @@
+{
+  "name": "imrangel-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal portfolio and photo journal for Isabella Maria Rangel.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "images": "python scripts/optimize_images.py"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
+    "astro": "^7.2.2",
+    "sharp": "^0.35.3",
+    "three": "^0.185.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@types/three": "^0.185.4",
+    "typescript": "^6.0.3"
+  }
+}

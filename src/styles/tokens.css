@@ -1,0 +1,87 @@
+/**
+ * Design tokens.
+ *
+ * Every colour, size and timing the site uses is named here once. Components
+ * reference the token, never the literal — so changing the brand green is a
+ * one-line edit instead of a search-and-replace across four files, which is how
+ * `#016B01` previously ended up hardcoded in several places at once.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Colour ------------------------------------------------------ */
+  --color-brand: #016b01;
+  --color-brand-dark: #004a00;
+  --color-ink: #111111;
+  --color-ink-muted: #4a4a4a;
+  --color-ink-subtle: #6b6b6b;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f7f7f5;
+  --color-border: #e2e2dd;
+  --color-focus: #016b01;
+
+  /* ---- Type -------------------------------------------------------- */
+  /* --font-sans and --font-serif are injected by Astro's font pipeline. */
+  --font-body: var(--font-sans);
+  --font-display: var(--font-serif);
+
+  /*
+   * Fluid type: scales between the min and max across the viewport range
+   * instead of snapping at a breakpoint. Values are in rem so they still
+   * respond to the reader's own browser font-size setting — fixed px sizes
+   * ignore that preference, which is an accessibility failure.
+   */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+  --text-3xl: clamp(2.125rem, 1.6rem + 2.4vw, 3.25rem);
+  --text-4xl: clamp(2.5rem, 1.7rem + 3.4vw, 4rem);
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.6;
+
+  --tracking-tight: -0.02em;
+  --tracking-wide: 0.06em;
+
+  /* ---- Space ------------------------------------------------------- */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2.5rem;
+  --space-xl: 4rem;
+  --space-2xl: 6rem;
+
+  /* ---- Layout ------------------------------------------------------ */
+  --width-content: 68ch;
+  --width-container: 75rem;
+  --width-container-narrow: 62rem;
+  --gutter: clamp(1rem, 4vw, 3rem);
+
+  /* ---- Shape & motion ---------------------------------------------- */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --shadow-lifted: 0 8px 24px rgb(0 0 0 / 12%);
+
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+/*
+ * Honour the OS "reduce motion" setting globally by collapsing the duration
+ * tokens. Components that animate read these, so they slow to a stop without
+ * each one needing its own media query.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+  }
+}

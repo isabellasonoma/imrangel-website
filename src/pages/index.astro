@@ -1,0 +1,69 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroScene from '../components/HeroScene.astro';
+import { image } from '../lib/images';
+import { url } from '../lib/paths';
+import { site } from '../data/site';
+
+const featureOne = image('home-feature-01.jpg');
+const featureTwo = image('home-feature-02.jpg');
+---
+
+<BaseLayout
+  title={site.name}
+  description="Isabella Maria Rangel — a USC senior studying International Business and Mathematics, working in data science, geospatial analysis, and film photography."
+>
+  <HeroScene>
+    {/*
+      A real <h1>. The old home page had none — its headline was a styled
+      <div>, which left the page with no top-level heading at all.
+    */}
+    <h1 class="hero-heading">
+      I am a student who loves the outdoors and is passionate about data.
+    </h1>
+    <a class="button" href={url('/portfolio')}>View my portfolio</a>
+  </HeroScene>
+
+  <section class="feature container" aria-labelledby="feature-heading">
+    <h2 class="visually-hidden" id="feature-heading">Selected photographs</h2>
+
+    <Image
+      src={featureOne}
+      alt="A cluster of golden barrel cacti crowded together in a desert garden."
+      widths={[400, 700, 1000]}
+      sizes="(max-width: 48rem) 100vw, 45vw"
+      loading="lazy"
+      decoding="async"
+    />
+    <Image
+      src={featureTwo}
+      alt="A circular moon-gate window cut into a brick wall, framing a tree on a lawn."
+      widths={[400, 700, 1000]}
+      sizes="(max-width: 48rem) 100vw, 45vw"
+      loading="lazy"
+      decoding="async"
+    />
+  </section>
+</BaseLayout>
+
+<style>
+  .hero-heading {
+    margin-bottom: var(--space-md);
+    font-size: var(--text-3xl);
+    font-weight: 300;
+  }
+
+  .feature {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: var(--space-md);
+    align-items: center;
+    margin-block: var(--space-xl);
+  }
+
+  .feature :global(img) {
+    width: 100%;
+    height: auto;
+  }
+</style>

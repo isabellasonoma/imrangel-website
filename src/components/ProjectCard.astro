@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import { resolve } from '../lib/images';
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+  /** Heading level, so the card fits whatever section it is placed in. */
+  headingLevel?: 2 | 3;
+}
+
+const { project, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+const cover = resolve(project.cover);
+---
+
+<article class="project">
+  <Image
+    class="project__cover"
+    src={cover.src}
+    alt={cover.alt}
+    widths={[400, 640, 900]}
+    sizes="(max-width: 48rem) 100vw, 45vw"
+    loading="lazy"
+    decoding="async"
+  />
+
+  <Heading class="project__title">{project.title}</Heading>
+  <p class="project__summary">{project.summary}</p>
+
+  <h4 class="visually-hidden">Tools used</h4>
+  <ul class="project__stack">
+    {project.stack.map((tool) => <li>{tool}</li>)}
+  </ul>
+</article>
+
+<style>
+  /* One shape for every cover, so portrait film frames sit level with
+     landscape ones and screenshots in the same row. */
+  .project__cover {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    margin-bottom: var(--space-sm);
+  }
+
+  .project__title {
+    margin-bottom: var(--space-2xs);
+    font-size: var(--text-xl);
+  }
+
+  .project__summary {
+    color: var(--color-ink-muted);
+    margin-bottom: var(--space-sm);
+  }
+
+  .project__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project__stack li {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface-sunken);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+    letter-spacing: 0.01em;
+  }
+</style>

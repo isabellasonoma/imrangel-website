@@ -1,0 +1,74 @@
+---
+import { site, socials, documents } from '../data/site';
+import { url } from '../lib/paths';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner container">
+    <p class="site-footer__name">{site.name}</p>
+
+    <nav class="site-footer__links" aria-label="Elsewhere">
+      <a href={url(documents.resume)}>Resume</a>
+      {
+        socials.map((link) => (
+          /*
+           * rel="noopener" severs the new tab's access to window.opener, and
+           * "noreferrer" withholds the referring URL. Modern browsers imply
+           * noopener for target="_blank", but stating it is still correct.
+           */
+          <a href={link.href} target="_blank" rel="noopener noreferrer">
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <p class="site-footer__meta">
+      <small>© {year} {site.name}. Photographs shot on film.</small>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: var(--space-2xl);
+    padding-block: var(--space-lg);
+    background-color: var(--color-surface-sunken);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+
+  .site-footer__name {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    color: var(--color-brand);
+  }
+
+  .site-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+    font-size: var(--text-sm);
+  }
+
+  .site-footer__meta {
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+  }
+
+  @media (max-width: 40rem) {
+    .site-footer__inner {
+      flex-direction: column;
+      text-align: center;
+    }
+  }
+</style>

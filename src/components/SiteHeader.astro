@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import { navigation, site } from '../data/site';
+import { url, isCurrent } from '../lib/paths';
+import { image } from '../lib/images';
+
+const here = Astro.url.pathname;
+const highlight = image('nav-highlight.png');
+---
+
+<header class="site-header">
+  <div class="site-header__inner container">
+    <a class="site-header__logo" href={url('/')}>{site.name}</a>
+
+    {/*
+      A real <nav> landmark with an accessible name, so screen-reader users can
+      jump straight to it. `aria-current` marks the active page — previously
+      there was no way to tell which page you were on non-visually.
+    */}
+    <nav class="site-nav" aria-label="Primary">
+      <ul class="site-nav__list">
+        {
+          navigation.map((link) => {
+            const active = isCurrent(here, link.path);
+            return (
+              <li>
+                <a
+                  href={url(link.path)}
+                  class="site-nav__link"
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <Image
+                    class="site-nav__highlight"
+                    src={highlight}
+                    alt=""
+                    aria-hidden="true"
+                    width={120}
+                    loading="eager"
+                  />
+                  <span class="site-nav__label">{link.label}</span>
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .site-header__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    padding-block: var(--space-sm);
+  }
+
+  .site-header__logo {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--color-brand);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /*
+   * The hand-drawn highlight is decoration behind the label. It is a real
+   * <img> rather than a CSS background so Astro can optimise it, and it is
+   * positioned out of flow so it never affects the link's hit area.
+   */
+  .site-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2xs) var(--space-xs);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .site-nav__highlight {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .site-nav__label {
+    position: relative;
+  }
+
+  .site-nav__link:hover .site-nav__highlight,
+  .site-nav__link:focus-visible .site-nav__highlight,
+  .site-nav__link[aria-current='page'] .site-nav__highlight {
+    opacity: 1;
+  }
+
+  .site-nav__link[aria-current='page'] {
+    font-weight: 600;
+  }
+
+  @media (max-width: 40rem) {
+    .site-header__inner {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .site-nav__list {
+      justify-content: center;
+    }
+  }
+</style>

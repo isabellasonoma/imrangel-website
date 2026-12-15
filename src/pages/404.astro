@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../lib/paths';
+---
+
+<BaseLayout title="Page not found" description="That page does not exist.">
+  <div class="container not-found">
+    <h1>Page not found</h1>
+    <p>That page doesn&rsquo;t exist — it may have moved or been renamed.</p>
+    <a class="button" href={url('/')}>Back to home</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .not-found {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-md);
+    min-height: 50vh;
+    align-content: center;
+  }
+</style>

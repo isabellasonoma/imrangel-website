@@ -1,0 +1,35 @@
+---
+import { site } from '../data/site';
+
+/**
+ * Google Analytics, defined once instead of pasted into every page.
+ *
+ * In the previous site this snippet sat between `</head>` and `<body>` on all
+ * four pages — an invalid position that browsers silently recovered from.
+ * Here it renders inside `<head>` where it belongs.
+ *
+ * Note: `is:inline` is required. Astro would otherwise process and bundle these
+ * as modules, which breaks gtag's global `dataLayer` contract.
+ */
+const { analyticsId } = site;
+---
+
+{
+  analyticsId && (
+    <>
+      <script
+        is:inline
+        async
+        src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
+      />
+      <script is:inline define:vars={{ analyticsId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag('js', new Date());
+        gtag('config', analyticsId, { anonymize_ip: true });
+      </script>
+    </>
+  )
+}

@@ -1,0 +1,164 @@
+---
+/**
+ * One shared viewer for every `a[data-lightbox]` on the page.
+ *
+ * Opens fitted to the window; clicking the picture toggles actual size, which
+ * scrolls, so a screenshot's small print can be read. Esc, the close button or
+ * a click on the backdrop closes it, and focus returns to the link.
+ */
+---
+
+<dialog class="lightbox" aria-label="Enlarged image">
+  <button class="lightbox__close" type="button" aria-label="Close">×</button>
+  <div class="lightbox__stage">
+    <img class="lightbox__img" alt="" />
+  </div>
+  <p class="lightbox__caption"></p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const stage = dialog.querySelector<HTMLElement>('.lightbox__stage')!;
+  const img = dialog.querySelector<HTMLImageElement>('.lightbox__img')!;
+  const caption = dialog.querySelector<HTMLElement>('.lightbox__caption')!;
+  let opener: HTMLElement | null = null;
+
+  // Actual size only means something when the file is bigger than the window.
+  const canZoom = () =>
+    img.naturalWidth > stage.clientWidth || img.naturalHeight > stage.clientHeight;
+
+  function setZoom(on: boolean, x = 0.5, y = 0.5) {
+    dialog.classList.toggle('is-zoomed', on);
+    img.title = on ? 'Click to fit' : canZoom() ? 'Click for actual size' : '';
+    if (on) {
+      // Keep the point that was clicked under the pointer.
+      stage.scrollLeft = x * img.scrollWidth - stage.clientWidth / 2;
+      stage.scrollTop = y * img.scrollHeight - stage.clientHeight / 2;
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (!link) return;
+    event.preventDefault();
+    opener = link;
+    const thumb = link.querySelector('img');
+    img.alt = thumb?.alt ?? '';
+    img.src = link.href;
+    caption.textContent = link.dataset.caption ?? '';
+    caption.hidden = !link.dataset.caption;
+    setZoom(false);
+    dialog.showModal();
+    img.decode().then(() => setZoom(false), () => {});
+  });
+
+  img.addEventListener('click', (event) => {
+    if (dialog.classList.contains('is-zoomed')) return setZoom(false);
+    if (!canZoom()) return;
+    const r = img.getBoundingClientRect();
+    setZoom(true, (event.clientX - r.left) / r.width, (event.clientY - r.top) / r.height);
+  });
+
+  dialog.querySelector('.lightbox__close')!.addEventListener('click', () => dialog.close());
+  // A click that lands on the dialog itself (not the picture or caption) is the backdrop.
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog || event.target === stage) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    img.removeAttribute('src');
+    opener?.focus();
+  });
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f2f2ee;
+  }
+
+  .lightbox[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lightbox::backdrop {
+    background: rgb(12 14 12 / 0.92);
+  }
+
+  .lightbox__stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--space-lg) var(--space-sm) var(--space-xs);
+    overflow: hidden;
+  }
+
+  .lightbox__img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+    cursor: zoom-in;
+  }
+
+  .lightbox.is-zoomed .lightbox__stage {
+    display: block;
+    overflow: auto;
+    padding: 0;
+  }
+
+  .lightbox.is-zoomed .lightbox__img {
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    cursor: zoom-out;
+  }
+
+  .lightbox__caption {
+    margin: 0 auto;
+    padding: var(--space-2xs) var(--space-sm) var(--space-sm);
+    max-width: 60rem;
+    text-align: center;
+    font-size: var(--text-sm);
+    color: #d6d6cf;
+  }
+
+  .lightbox.is-zoomed .lightbox__caption {
+    display: none;
+  }
+
+  .lightbox__close {
+    position: fixed;
+    top: var(--space-xs);
+    right: var(--space-xs);
+    z-index: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .lightbox__close:hover {
+    background: rgb(0 0 0 / 0.8);
+  }
+
+  .lightbox__close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+</style>

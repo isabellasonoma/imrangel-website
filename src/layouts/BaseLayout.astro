@@ -1,0 +1,67 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Analytics from '../components/Analytics.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { site } from '../data/site';
+
+import '../styles/tokens.css';
+import '../styles/base.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const { title, description, ogImage } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <BaseHead title={title} description={description} ogImage={ogImage} />
+    <Analytics />
+  </head>
+  <body>
+    {/*
+      Lets keyboard and screen-reader users skip the navigation and land on the
+      content. It is visually hidden until focused.
+    */}
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <SiteHeader />
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <SiteFooter />
+    <Lightbox />
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: var(--space-sm);
+    top: var(--space-sm);
+    z-index: 100;
+    padding: var(--space-2xs) var(--space-sm);
+    background-color: var(--color-brand);
+    color: #fff;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* Removes the focus ring from the programmatic focus target on <main>. */
+  main:focus {
+    outline: none;
+  }
+</style>

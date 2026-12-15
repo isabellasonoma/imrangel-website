@@ -1,0 +1,256 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CaseStudy from '../components/CaseStudy.astro';
+import { resolve, image } from '../lib/images';
+import { url } from '../lib/paths';
+import {
+  thesis,
+  projects,
+  controlsWork,
+  controlsProjects,
+  karstr,
+  designProjects,
+} from '../data/projects';
+
+const sections = [
+  { id: 'controls', label: 'Project controls' },
+  { id: 'products', label: 'Products & design' },
+  { id: 'thesis', label: 'Thesis' },
+  { id: 'data', label: 'Data' },
+];
+
+const hero = image('portfolio-hero.jpg');
+const cover = resolve(thesis.cover);
+---
+
+<BaseLayout
+  title="Portfolio"
+  description="Software, research and data science work by Isabella Maria Rangel: schedule analytics and forecasting for construction project controls, the Karstr web clipper, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
+>
+  <div class="container">
+    <h1 class="page-title">Portfolio</h1>
+    <nav class="jump" aria-label="Portfolio sections">
+      <ul>
+        {sections.map((section) => <li><a href={`#${section.id}`}>{section.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+
+  <Image
+    class="page-hero"
+    src={hero}
+    alt="Tents pitched on a rocky alpine moraine below snow-streaked peaks."
+    widths={[640, 1024, 1600, 2200]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+
+  <section class="container section" id="controls" aria-labelledby="controls-heading">
+    <h2 class="section__title" id="controls-heading">Project controls</h2>
+    <p class="section__intro">
+      At ORCAS Project Controls I build the software behind our scheduling and
+      business development: tools that read, reschedule and forecast construction
+      schedules for some of the largest projects in the country. Client names and
+      schedules are confidential, so the figures below are aggregate results,
+      synthetic illustrations, or screenshots with invented data.
+    </p>
+
+    {controlsWork.map((study) => <CaseStudy study={study} />)}
+
+    <div class="projects projects--follow">
+      {controlsProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section class="container section" id="products" aria-labelledby="products-heading">
+    <h2 class="section__title" id="products-heading">Products &amp; design</h2>
+
+    <CaseStudy study={karstr} />
+
+    <div class="projects projects--follow">
+      {designProjects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+
+  <section class="container section" id="thesis" aria-labelledby="thesis-heading">
+    <h2 class="section__title" id="thesis-heading">Thesis</h2>
+
+    <div class="thesis">
+      <Image
+        class="thesis__cover"
+        src={cover.src}
+        alt={cover.alt}
+        widths={[400, 640, 900]}
+        sizes="(max-width: 48rem) 100vw, 45vw"
+        loading="lazy"
+        decoding="async"
+      />
+
+      <div class="thesis__body">
+        <h3 class="thesis__title">{thesis.title}</h3>
+        <p class="thesis__summary">{thesis.summary}</p>
+
+        <h4 class="visually-hidden">Tools used</h4>
+        <ul class="thesis__stack">
+          {thesis.stack.map((tool) => <li>{tool}</li>)}
+        </ul>
+
+        <a class="button thesis__download" href={url(thesis.downloadHref)} download>
+          Download thesis (PDF)
+        </a>
+      </div>
+    </div>
+
+    <h3 class="figures__heading">Selected figures</h3>
+    <ul class="figures">
+      {
+        thesis.figures.map((figure) => {
+          const { src, alt } = resolve(figure);
+          return (
+            <li>
+              <Image
+                src={src}
+                alt={alt}
+                widths={[400, 700, 1100]}
+                sizes="(max-width: 48rem) 100vw, 45vw"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  <section class="container section" id="data" aria-labelledby="data-heading">
+    <h2 class="section__title" id="data-heading">Data</h2>
+
+    <div class="projects">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-title {
+    margin-block: var(--space-lg) var(--space-sm);
+    text-align: center;
+  }
+
+  .page-hero {
+    width: 100%;
+    height: auto;
+    max-height: 70vh;
+    object-fit: cover;
+  }
+
+  .section {
+    margin-block: var(--space-2xl);
+    scroll-margin-top: var(--space-md);
+  }
+
+  .section__intro {
+    max-width: var(--width-content);
+    margin: calc(var(--space-md) * -1) auto var(--space-xl);
+    color: var(--color-ink-muted);
+    text-align: center;
+  }
+
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs) var(--space-md);
+    margin-bottom: var(--space-md);
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+
+  .jump a {
+    color: var(--color-ink-muted);
+  }
+
+  .jump a:hover {
+    color: var(--color-brand);
+  }
+
+  .projects--follow {
+    margin-top: var(--space-2xl);
+  }
+
+  .section__title {
+    margin-bottom: var(--space-lg);
+    text-align: center;
+  }
+
+  .thesis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .thesis__cover {
+    width: 100%;
+    height: auto;
+  }
+
+  .thesis__title {
+    margin-bottom: var(--space-sm);
+  }
+
+  .thesis__summary {
+    color: var(--color-ink-muted);
+    margin-bottom: var(--space-sm);
+  }
+
+  .thesis__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .thesis__stack li {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface-sunken);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .figures__heading {
+    margin-block: var(--space-xl) var(--space-md);
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .figures :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: var(--space-xl) var(--space-lg);
+  }
+</style>

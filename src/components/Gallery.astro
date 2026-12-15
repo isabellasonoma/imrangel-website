@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import { resolve } from '../lib/images';
+import type { Gallery } from '../data/journal';
+
+interface Props {
+  gallery: Gallery;
+  /** The first gallery on a page loads eagerly; the rest stay lazy. */
+  eager?: boolean;
+}
+
+const { gallery, eager = false } = Astro.props;
+
+// Widths sharp will generate. `sizes` tells the browser which to pick before
+// layout is known, so it never downloads a 1400px file for a 300px slot.
+const WIDTHS = [320, 480, 640, 900, 1200];
+const SIZES = '(max-width: 40rem) 100vw, (max-width: 64rem) 50vw, 33vw';
+---
+
+<section class="gallery" aria-labelledby={`gallery-${gallery.id}`}>
+  <h2 class="gallery__title" id={`gallery-${gallery.id}`}>{gallery.title}</h2>
+
+  <ul class="gallery__grid">
+    {
+      gallery.photos.map((photo, index) => {
+        const { src, alt } = resolve(photo);
+        return (
+          <li class="gallery__item">
+            <Image
+              src={src}
+              alt={alt}
+              widths={WIDTHS}
+              sizes={SIZES}
+              loading={eager && index < 3 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  .gallery {
+    margin-block: var(--space-xl);
+  }
+
+  .gallery__title {
+    display: inline-block;
+    margin-bottom: var(--space-md);
+    padding-bottom: var(--space-3xs);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .gallery__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gallery__item :global(img) {
+    width: 100%;
+    height: auto;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  /*
+   * The lift is suppressed automatically when the reader prefers reduced
+   * motion, because the duration tokens collapse to 1ms in that case.
+   */
+  .gallery__item:hover :global(img) {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-lifted);
+  }
+</style>

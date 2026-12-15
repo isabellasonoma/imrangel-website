@@ -1,0 +1,193 @@
+---
+import ZoomImage from './ZoomImage.astro';
+import { resolve } from '../lib/images';
+import type { CaseStudy } from '../data/projects';
+
+interface Props {
+  study: CaseStudy;
+}
+
+const { study } = Astro.props;
+const lead = resolve(study.lead);
+const headingId = `${study.id}-heading`;
+const figures = study.figures ?? [];
+// A lone extra figure stacks under the lead, filling the column beside the
+// text; two or more get their own row beneath.
+const aside = figures.length === 1 ? figures : [];
+const row = figures.length > 1 ? figures : [];
+---
+
+<article class="study" id={study.id} aria-labelledby={headingId}>
+  <div class="study__intro">
+    <div class="study__body">
+      <p class="study__context">{study.context}</p>
+      <h3 class="study__title" id={headingId}>{study.title}</h3>
+      {study.summary.map((paragraph) => <p class="study__summary">{paragraph}</p>)}
+
+      <h4 class="visually-hidden">Highlights</h4>
+      <ul class="study__highlights">
+        {study.highlights.map((item) => <li>{item}</li>)}
+      </ul>
+
+      <h4 class="visually-hidden">Tools used</h4>
+      <ul class="study__stack">
+        {study.stack.map((tool) => <li>{tool}</li>)}
+      </ul>
+    </div>
+
+    <div class="study__side">
+    <figure class="study__figure study__lead">
+      <ZoomImage
+        src={lead.src}
+        alt={lead.alt}
+        widths={[480, 800, 1200]}
+        sizes="(max-width: 48rem) 100vw, 50vw"
+        caption={study.lead.caption}
+      />
+      {study.lead.caption && <figcaption>{study.lead.caption}</figcaption>}
+    </figure>
+    {
+      aside.map((figure) => {
+        const { src, alt } = resolve(figure);
+        return (
+          <figure class="study__figure">
+            <ZoomImage
+              src={src}
+              alt={alt}
+              widths={[480, 800, 1200]}
+              sizes="(max-width: 48rem) 100vw, 50vw"
+              caption={figure.caption}
+            />
+            {figure.caption && <figcaption>{figure.caption}</figcaption>}
+          </figure>
+        );
+      })
+    }
+    </div>
+  </div>
+
+  {
+    row.length > 0 && (
+      <ul class="study__figures">
+        {row.map((figure) => {
+          const { src, alt } = resolve(figure);
+          return (
+            <li>
+              <figure class="study__figure">
+                <ZoomImage
+                  src={src}
+                  alt={alt}
+                  widths={[400, 700, 1100]}
+                  sizes="(max-width: 48rem) 100vw, 45vw"
+                  caption={figure.caption}
+                />
+                {figure.caption && <figcaption>{figure.caption}</figcaption>}
+              </figure>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+</article>
+
+<style>
+  .study {
+    scroll-margin-top: var(--space-lg);
+  }
+
+  .study + :global(.study) {
+    margin-top: var(--space-2xl);
+  }
+
+  .study__intro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .study__context {
+    margin-bottom: var(--space-3xs);
+    color: var(--color-brand);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .study__title {
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-2xl);
+  }
+
+  .study__summary {
+    color: var(--color-ink-muted);
+    margin-bottom: var(--space-sm);
+  }
+
+  .study__highlights {
+    margin: var(--space-md) 0;
+    padding: var(--space-sm) var(--space-md);
+    border-left: 2px solid var(--color-brand);
+    background-color: var(--color-surface-sunken);
+    font-size: var(--text-sm);
+    list-style: none;
+  }
+
+  .study__highlights li + li {
+    margin-top: var(--space-3xs);
+  }
+
+  .study__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .study__stack li {
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface-sunken);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+    letter-spacing: 0.01em;
+  }
+
+  .study__figure :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .study__figure figcaption {
+    margin-top: var(--space-2xs);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .study__side {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  /* Sit the lead figure level with the title, not the eyebrow line above it. */
+  @media (min-width: 48rem) {
+    .study__side {
+      margin-top: var(--space-lg);
+    }
+  }
+
+  .study__figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: var(--space-md);
+    margin: var(--space-lg) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
