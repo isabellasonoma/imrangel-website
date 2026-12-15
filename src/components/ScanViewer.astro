@@ -1,0 +1,316 @@
+---
+import { Image } from 'astro:assets';
+import { resolve } from '../lib/images';
+import { url } from '../lib/paths';
+import type { ScanSet } from '../data/projects';
+
+/**
+ * The scan viewer island. Same rules as HeroScene: the poster is the page until
+ * a scene is confirmed possible, `three` is fetched by dynamic import, the loop
+ * stops off-screen, and everything is disposed on navigation.
+ *
+ * One difference: models are 2-3 MB each, so nothing loads on scroll. The
+ * reader asks for it with the button.
+ */
+interface Props {
+  scans: ScanSet;
+}
+
+const { scans } = Astro.props;
+const poster = resolve(scans.poster);
+const first = scans.garments[0]!;
+---
+
+<figure class="scans" data-scan-viewer>
+  <div class="scans__stage" data-scan-stage>
+    <Image
+      class="scans__poster"
+      src={poster.src}
+      alt={poster.alt}
+      widths={[480, 800, 1100]}
+      sizes="(max-width: 48rem) 100vw, 60vw"
+      loading="lazy"
+      decoding="async"
+    />
+    <canvas class="scans__canvas" data-scan-canvas aria-label="Rotatable 3D scan. Drag to turn it, scroll or pinch to zoom."></canvas>
+    <button class="button scans__start" type="button" data-scan-start hidden>View in 3D</button>
+    <p class="scans__status" data-scan-status role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="scans__controls" data-scan-controls hidden>
+    <div class="scans__group" role="group" aria-label="Garment">
+      {
+        scans.garments.map((garment, index) => (
+          <button
+            type="button"
+            class="scans__chip"
+            data-garment={garment.id}
+            aria-pressed={index === 0 ? 'true' : 'false'}
+          >
+            {garment.label}
+          </button>
+        ))
+      }
+    </div>
+    <div class="scans__group" role="group" aria-label="Pipeline stage" data-stage-group></div>
+  </div>
+
+  <figcaption>
+    <span data-scan-note>{first.note}</span>
+    <span class="scans__hint">{scans.caption}</span>
+  </figcaption>
+
+  <script
+    is:inline
+    type="application/json"
+    data-scan-data
+    set:html={JSON.stringify(
+      scans.garments.map((garment) => ({
+        ...garment,
+        stages: garment.stages.map((stage) => ({ ...stage, model: url(stage.model) })),
+      })),
+    )}
+  />
+</figure>
+
+<style>
+  .scans {
+    margin: var(--space-lg) 0 0;
+  }
+
+  .scans__stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    max-height: 75vh;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface-sunken);
+  }
+
+  .scans__poster,
+  .scans__canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .scans__poster {
+    object-fit: contain;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .scans__canvas {
+    opacity: 0;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .scans__canvas:active {
+    cursor: grabbing;
+  }
+
+  .scans[data-active] .scans__canvas {
+    opacity: 1;
+  }
+
+  .scans[data-active] .scans__poster {
+    opacity: 0;
+  }
+
+  .scans__start {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-md);
+    transform: translateX(-50%);
+  }
+
+  .scans__status {
+    position: absolute;
+    left: var(--space-sm);
+    top: var(--space-sm);
+    margin: 0;
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+  }
+
+  .scans__controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-md);
+    margin-top: var(--space-sm);
+  }
+
+  /* Both have their own display rules, which would otherwise beat `hidden`. */
+  .scans__controls[hidden],
+  .scans__start[hidden] {
+    display: none;
+  }
+
+  .scans__group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
+  }
+
+  /* Stage chips are created by the script, so they carry no scoping attribute. */
+  .scans :global(.scans__chip) {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background-color: var(--color-surface);
+    color: var(--color-ink-muted);
+    font: inherit;
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  .scans :global(.scans__chip:hover) {
+    border-color: var(--color-brand);
+  }
+
+  .scans :global(.scans__chip[aria-pressed='true']) {
+    border-color: var(--color-brand);
+    background-color: var(--color-brand);
+    color: var(--color-surface);
+  }
+
+  .scans figcaption {
+    display: grid;
+    gap: var(--space-3xs);
+    margin-top: var(--space-2xs);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+  }
+</style>
+
+<script>
+  import { supportsWebGL } from '../lib/hero-scene';
+  import type { ScanViewerHandle } from '../lib/scan-viewer';
+
+  interface Stage {
+    label: string;
+    model: string;
+  }
+  interface Garment {
+    id: string;
+    label: string;
+    note: string;
+    stages: Stage[];
+  }
+
+  function mount(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-scan-canvas]');
+    const stageEl = root.querySelector<HTMLElement>('[data-scan-stage]');
+    const start = root.querySelector<HTMLButtonElement>('[data-scan-start]');
+    const status = root.querySelector<HTMLElement>('[data-scan-status]');
+    const controls = root.querySelector<HTMLElement>('[data-scan-controls]');
+    const stageGroup = root.querySelector<HTMLElement>('[data-stage-group]');
+    const note = root.querySelector<HTMLElement>('[data-scan-note]');
+    const data = root.querySelector<HTMLScriptElement>('[data-scan-data]');
+    if (!canvas || !stageEl || !start || !status || !controls || !stageGroup || !note || !data) return;
+    if (!supportsWebGL()) return;
+
+    const garments = JSON.parse(data.textContent ?? '[]') as Garment[];
+    let garment = garments[0]!;
+    let stageIndex = 0;
+    let handle: ScanViewerHandle | undefined;
+    let disposed = false;
+
+    const load = async () => {
+      const stage = garment.stages[stageIndex]!;
+      status.textContent = `Loading ${garment.label.toLowerCase()}…`;
+      try {
+        await handle?.show(stage.model);
+        status.textContent = '';
+      } catch {
+        status.textContent = 'This scan could not be loaded.';
+      }
+    };
+
+    const renderStages = () => {
+      stageGroup.replaceChildren(
+        ...garment.stages.map((stage, index) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'scans__chip';
+          button.textContent = stage.label;
+          button.setAttribute('aria-pressed', String(index === stageIndex));
+          button.addEventListener('click', () => {
+            if (index === stageIndex) return;
+            stageIndex = index;
+            renderStages();
+            void load();
+          });
+          return button;
+        }),
+      );
+      note.textContent = garment.note;
+    };
+
+    root.querySelectorAll<HTMLButtonElement>('[data-garment]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const next = garments.find((g) => g.id === button.dataset.garment);
+        if (!next || next === garment) return;
+        garment = next;
+        stageIndex = 0;
+        root
+          .querySelectorAll('[data-garment]')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        renderStages();
+        void load();
+      });
+    });
+
+    const visibility = new IntersectionObserver(([entry]) =>
+      entry?.isIntersecting ? handle?.play() : handle?.stop(),
+    );
+    const onVisibilityChange = () => (document.hidden ? handle?.stop() : handle?.play());
+
+    start.hidden = false;
+    start.addEventListener(
+      'click',
+      async () => {
+        start.hidden = true;
+        status.textContent = 'Loading viewer…';
+        try {
+          const { createScanViewer } = await import('../lib/scan-viewer');
+          const viewer = await createScanViewer(stageEl, canvas);
+          if (disposed) {
+            viewer.destroy();
+            return;
+          }
+          handle = viewer;
+          await load();
+          root.setAttribute('data-active', '');
+          controls.hidden = false;
+          renderStages();
+          visibility.observe(root);
+          document.addEventListener('visibilitychange', onVisibilityChange);
+        } catch {
+          // The poster is still showing; leave it, and say so.
+          status.textContent = 'The 3D viewer could not start in this browser.';
+        }
+      },
+      { once: true },
+    );
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        disposed = true;
+        visibility.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        handle?.destroy();
+        handle = undefined;
+      },
+      { once: true },
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-scan-viewer]').forEach(mount);
+</script>

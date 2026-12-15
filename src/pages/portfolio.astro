@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CaseStudy from '../components/CaseStudy.astro';
+import ScanViewer from '../components/ScanViewer.astro';
 import { resolve, image } from '../lib/images';
 import { url } from '../lib/paths';
 import {
@@ -11,6 +12,8 @@ import {
   controlsWork,
   controlsProjects,
   karstr,
+  wardrobe,
+  wardrobeScans,
   designProjects,
 } from '../data/projects';
 
@@ -27,7 +30,7 @@ const cover = resolve(thesis.cover);
 
 <BaseLayout
   title="Portfolio"
-  description="Software, research and data science work by Isabella Maria Rangel: schedule analytics and forecasting for construction project controls, the Karstr web clipper, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
+  description="Software, research and data science work by Isabella Maria Rangel: schedule analytics and forecasting for construction project controls, the Karstr web clipper, 3D garment scanning, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
 >
   <div class="container">
     <h1 class="page-title">Portfolio</h1>
@@ -70,6 +73,10 @@ const cover = resolve(thesis.cover);
     <h2 class="section__title" id="products-heading">Products &amp; design</h2>
 
     <CaseStudy study={karstr} />
+
+    <CaseStudy study={wardrobe}>
+      <ScanViewer scans={wardrobeScans} />
+    </CaseStudy>
 
     <div class="projects projects--follow">
       {designProjects.map((project) => <ProjectCard project={project} />)}
