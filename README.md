@@ -105,12 +105,6 @@ also:
 - strips EXIF, which on camera files includes GPS coordinates;
 - bounds each image to the largest size the site would ever serve.
 
-The portfolio's work charts are drawn rather than photographed, because the
-schedule tooling runs on confidential client data. `scripts/make_work_figures.py`
-redraws them into `raw-images/Images/` from aggregate results and one synthetic
-network; run it before `npm run images` if a number changes. The work
-screenshots beside them are of prototypes and invented data only.
-
 The Wardrobe Robot figures (the before/after hero, the three pipeline steps
 and the viewer poster) are rendered in the site's palette by
 `scripts/make_wardrobe_figures.py --source ../wardrobe-robot`, which rebuilds

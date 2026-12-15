@@ -93,18 +93,8 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("3150-04.jpg", "project-hk-ipo.jpg"),
     Asset("IMG1607-R01-035A.jpg", "project-zillow.jpg"),
     Asset("IMG1607-R01-027A.jpg", "project-vaccine.jpg"),
-    # Portfolio: work. Charts come from scripts/make_work_figures.py; the
-    # screenshots are of prototypes and demo data only, never client or
-    # applicant data.
-    Asset("work-cpm-push.png", "work-cpm-push.png", max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-delay-transmission.png", "work-delay-transmission.png",
-          max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-gate-watch.png", "work-gate-watch.png", max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-echobuild-ranks.png", "work-echobuild-ranks.png",
-          max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-finprint-gold.png", "work-finprint-gold.png", max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-echobuild-atlas.png", "work-echobuild-atlas.jpg", quality=86),
-    Asset("work-finprint-review.png", "work-finprint-review.jpg", quality=86),
+    # Portfolio: personal and freelance work. Screenshots are of the user's
+    # own apps and data.
     Asset("work-karstr-browse.png", "work-karstr-browse.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-clip-card.png", "work-karstr-clip-card.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-md-preview.png", "work-karstr-md-preview.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
