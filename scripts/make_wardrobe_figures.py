@@ -94,6 +94,42 @@ def ramp(t, stops):
     return out
 
 
+def view_tile(view, tile_w, tile_h):
+    """One cached pipeline view: garment in colour, the rest faded, box in amber.
+
+    The cached render has a flat (220, 220, 220) background; it becomes the
+    figure ground. The tile is cropped portrait around the scan.
+    """
+    rgb = np.asarray(view.rgb).astype(float)
+    background = np.all(rgb == 220, axis=2)
+    ground = np.array(GROUND, dtype=float)
+    out = np.where(view.mask[..., None], rgb, rgb * 0.28 + ground * 0.72)
+    out[background] = ground
+    img = Image.fromarray(out.astype(np.uint8))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(view.box.tolist(), radius=8, outline=tuple(AMBER), width=6)
+
+    ys, xs = np.nonzero(~background)
+    cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
+    h = (ys.max() - ys.min()) * 1.10
+    w = h * tile_w / tile_h
+    box = (int(cx - w / 2), int(cy - h / 2), int(cx + w / 2), int(cy + h / 2))
+    return crop_to(img, box).resize((tile_w, tile_h), Image.LANCZOS)
+
+
+def save_grid(views, fname, size=1600, cols=4, gap=14):
+    rows = -(-len(views) // cols)
+    tile_w = (size - gap * (cols + 1)) // cols
+    tile_h = (size - gap * (rows + 1)) // rows
+    grid = Image.new("RGB", (size, size), (255, 255, 255))
+    for i, v in enumerate(views):
+        r, c = divmod(i, cols)
+        grid.paste(view_tile(v, tile_w, tile_h),
+                   (gap + c * (tile_w + gap), gap + r * (tile_h + gap)))
+    grid.save(OUT / fname, quality=92)
+    print(f"  {fname}")
+
+
 def load_views(cache, name, mv):
     views = []
     for yaw, pitch in mv.DEFAULT_VIEWS:
@@ -154,17 +190,11 @@ def main() -> None:
     before.resize((1000, 1000), Image.LANCZOS).save(OUT / "work-wardrobe-scan.jpg", quality=92)
     print("  work-wardrobe-scan.jpg")
 
-    # 1. Find: the cached front view, garment in full colour, the rest faded,
-    #    GroundingDINO's box in amber. Re-rendered at figure scale for sharpness.
-    front = views[0]
-    view_img = render(verts, fv, tex, center, radius, mv, shade=False)
-    m = Image.fromarray(front.mask.astype(np.uint8) * 255).resize((SIZE, SIZE), Image.NEAREST)
-    faded = Image.blend(view_img, Image.new("RGB", view_img.size, GROUND), 0.72)
-    find = Image.composite(view_img, faded, m)
-    s = SIZE / front.mask.shape[0]
-    ImageDraw.Draw(find).rounded_rectangle([v * s for v in front.box], radius=10,
-                                           outline=tuple(AMBER), width=5)
-    save(find, "work-wardrobe-step-find.jpg")
+    # 1. Find: all 12 views the pipeline rendered, in its own order (8 around,
+    #    then 4 from above), each with the garment in full colour, the rest
+    #    faded and GroundingDINO's box in amber. Portrait tiles in a 4 x 3 grid
+    #    make a square, so the card matches the other steps.
+    save_grid(views, "work-wardrobe-step-find.jpg")
 
     # 2. Decide: kept vs removed. Faces where the whole-mesh graph cut
     #    overruled the plain vote are outlined in amber so they read at size.

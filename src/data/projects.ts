@@ -476,11 +476,13 @@ export const wardrobeSteps: readonly ProcessStep[] = [
     file: 'work-wardrobe-step-find.jpg',
     title: 'Find',
     text:
-      'The scan is rendered from 12 angles. In each, GroundingDINO finds the garment ' +
-      'from one word, “shirt”, and SAM traces its outline.',
+      'The scan is rendered from 12 angles: eight around it and four from above. In ' +
+      'each, GroundingDINO finds the garment from one word, “shirt”, and SAM traces ' +
+      'its outline.',
     alt:
-      'A render of the scanned shirt on its dress form, the shirt in full colour inside ' +
-      'an amber box and the faded form and stand around it.',
+      'A grid of twelve renders of the scanned shirt on its dress form: eight from ' +
+      'angles around it and four from above. In each, the shirt is in full colour ' +
+      'inside an amber box, and the faded form and stand are around it.',
   },
   {
     file: 'work-wardrobe-step-decide.png',
