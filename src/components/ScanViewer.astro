@@ -14,13 +14,16 @@ import type { ScanSet } from '../data/projects';
  */
 interface Props {
   scans: ScanSet;
+  /** Optional heading above the viewer, matching ProcessSteps' title. */
+  heading?: string;
 }
 
-const { scans } = Astro.props;
+const { scans, heading } = Astro.props;
 const poster = resolve(scans.poster);
 const first = scans.garments[0]!;
 ---
 
+{heading && <h4 class="scans__heading">{heading}</h4>}
 <figure class="scans" data-scan-viewer>
   <div class="scans__stage" data-scan-stage>
     <Image
@@ -74,8 +77,17 @@ const first = scans.garments[0]!;
 </figure>
 
 <style>
+  .scans__heading {
+    margin: var(--space-xl) 0 var(--space-md);
+    font-size: var(--text-xl);
+  }
+
   .scans {
     margin: var(--space-lg) 0 0;
+  }
+
+  .scans__heading + .scans {
+    margin-top: 0;
   }
 
   .scans__stage {

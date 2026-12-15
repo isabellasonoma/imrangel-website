@@ -113,10 +113,11 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("work-karstr-notes-grid.png", "work-karstr-notes-grid.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-sam-board.png", "work-karstr-sam-board.jpg", quality=86),
     # Wardrobe Robot boards come from scripts/make_wardrobe_figures.py.
-    Asset("work-wardrobe-blueshirt.png", "work-wardrobe-blueshirt.jpg", quality=86),
-    Asset("work-wardrobe-sam.png", "work-wardrobe-sam.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-wardrobe-auto.png", "work-wardrobe-auto.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-wardrobe-scan.png", "work-wardrobe-scan.jpg", quality=86),
+    Asset("work-wardrobe-hero.jpg", "work-wardrobe-hero.jpg", quality=86),
+    Asset("work-wardrobe-scan.jpg", "work-wardrobe-scan.jpg", quality=86),
+    Asset("work-wardrobe-step-find.jpg", "work-wardrobe-step-find.jpg", quality=86),
+    Asset("work-wardrobe-step-decide.png", "work-wardrobe-step-decide.png"),
+    Asset("work-wardrobe-step-smooth.png", "work-wardrobe-step-smooth.jpg", quality=86),
     Asset("IMG1608-R01-023A.jpg", "project-wardrobe.jpg"),
     Asset("seals.jpg", "project-sct.jpg"),
 )

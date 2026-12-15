@@ -111,9 +111,11 @@ redraws them into `raw-images/Images/` from aggregate results and one synthetic
 network; run it before `npm run images` if a number changes. The work
 screenshots beside them are of prototypes and invented data only.
 
-The Wardrobe Robot boards are composed from that project's debug screenshots
-by `scripts/make_wardrobe_figures.py --source ../wardrobe-robot`, which also
-writes into `raw-images/Images/`.
+The Wardrobe Robot figures (the before/after hero, the three pipeline steps
+and the viewer poster) are rendered in the site's palette by
+`scripts/make_wardrobe_figures.py --source ../wardrobe-robot`, which rebuilds
+the striped shirt's cut from that checkout's local scan data and writes into
+`raw-images/Images/`. It needs numpy, Pillow, scipy and PyMaxflow.
 
 To check which sources are present without writing anything:
 

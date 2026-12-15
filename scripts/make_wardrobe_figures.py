@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Compose the Wardrobe Robot figures from that project's debug screenshots.
+"""Draw the Wardrobe Robot figures from the striped shirt's scan and pipeline run.
 
-Panels are taken from ``docs/`` in a wardrobe-robot checkout and laid out side
-by side with captions. Output lands in ``raw-images/Images`` beside the other
-raw sources; ``npm run images`` then sizes them into ``src/assets/images``.
+Rebuilds the automatic isolation for the striped shirt from the views its
+pipeline run cached (no models are run), then renders each stage in the
+site's palette, all from the same front camera and framing:
 
-Usage::
+    work-wardrobe-hero.jpg         raw scan beside the isolated garment
+    work-wardrobe-scan.jpg         the raw scan alone, the 3D viewer's poster
+    work-wardrobe-step-find.jpg    one of the 12 views: GroundingDINO box, SAM mask
+    work-wardrobe-step-decide.png  the graph cut; faces it changed from the vote in amber
+    work-wardrobe-step-smooth.png  close-up of the cut line before and after
+
+Needs a wardrobe-robot checkout *with its local data/* (meshes and the
+isolated/auto/ cache), plus numpy, Pillow, scipy and PyMaxflow. Output lands
+in raw-images/Images; ``npm run images`` sizes it into src/assets/images.
 
     python scripts/make_wardrobe_figures.py --source ../wardrobe-robot
 """
@@ -13,72 +21,90 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw
 
 OUT = Path(__file__).resolve().parent.parent / "raw-images" / "Images"
+BLUE = "data/garments/dfb22ece-47e7-4d1a-ac02-6a8bc891920a"
 
-# Site tokens (src/styles/tokens.css).
-INK = (17, 17, 17)
-MUTED = (107, 107, 107)
-SUNKEN = (247, 247, 245)
-WHITE = (255, 255, 255)
+# Site palette (src/styles/tokens.css), plus a warm clay for "not garment"
+# and one amber accent.
+GROUND = (247, 247, 245)    # --color-surface-sunken: every figure's background
+BRAND = np.array([1, 107, 1])
+GARMENT = np.array([62, 128, 84])
+CLAY = np.array([214, 190, 176])
+PALE = np.array([238, 236, 228])
+AMBER = np.array([222, 150, 20])
+INK = np.array([40, 52, 64])
 
-TILE = 640
-GAP = 28
-PAD = 36
-LABEL_H = 74
-
-
-def _font(size: int) -> ImageFont.FreeTypeFont:
-    for name in ("georgia.ttf", "Georgia.ttf", "DejaVuSerif.ttf"):
-        try:
-            return ImageFont.truetype(name, size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
+SIZE = 1400          # render resolution; figures are cropped from it
+YAW, PITCH = 0, 0    # the scan's front, straight on
 
 
-def _fit(img: Image.Image, box: int) -> Image.Image:
-    img = img.copy()
-    img.thumbnail((box, box), Image.LANCZOS)
+def render(verts, faces, colors, center, radius, mv, shade=True, mask=None):
+    """Painter's-algorithm render onto the figure ground, optionally lit.
+
+    Flat map colours get a soft Lambert term from each face's normal so the
+    garment still reads as a 3D shape. `mask` limits drawing to some faces.
+    """
+    sx, sy, sz = mv.project(verts, YAW, PITCH, SIZE, center, radius)
+    f = faces if mask is None else faces[mask]
+    c = colors if mask is None else colors[mask]
+    if shade:
+        p = np.stack([sx, -sy, sz], axis=1)
+        n = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
+        nz = np.abs(n[:, 2]) / (np.linalg.norm(n, axis=1) + 1e-12)
+        c = np.clip(c * (0.70 + 0.30 * nz)[:, None], 0, 255)
+    img = Image.new("RGB", (SIZE, SIZE), GROUND)
+    d = ImageDraw.Draw(img)
+    for i in np.argsort(sz[f].mean(axis=1)):
+        a, b, k = f[i]
+        d.polygon([(sx[a], sy[a]), (sx[b], sy[b]), (sx[k], sy[k])],
+                  fill=tuple(int(x) for x in c[i]))
     return img
 
 
-def board(
-    panels: list[tuple[Image.Image, str, str]],
-    dest: Path,
-    tile: int = TILE,
-    columns: int | None = None,
-) -> None:
-    """Lay panels out in a grid, each on a sunken tile with a two-line label.
+def frame(verts, center, radius, mv, pad=0.06):
+    """One square crop box that fits the whole scan, shared by every figure."""
+    sx, sy, _ = mv.project(verts, YAW, PITCH, SIZE, center, radius)
+    x0, x1, y0, y1 = sx.min(), sx.max(), sy.min(), sy.max()
+    side = max(x1 - x0, y1 - y0) * (1 + 2 * pad)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    return tuple(int(v) for v in (cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2))
 
-    A short last row is centred.
-    """
-    title_font, note_font = _font(30), _font(22)
-    cols = columns or len(panels)
-    rows = -(-len(panels) // cols)
-    cell_h = tile + LABEL_H
-    w = PAD * 2 + cols * tile + (cols - 1) * GAP
-    h = PAD * 2 + rows * cell_h + (rows - 1) * GAP
-    canvas = Image.new("RGB", (w, h), WHITE)
-    draw = ImageDraw.Draw(canvas)
-    for i, (img, title, note) in enumerate(panels):
-        row, col = divmod(i, cols)
-        in_row = min(cols, len(panels) - row * cols)
-        indent = (cols - in_row) * (tile + GAP) // 2
-        x = PAD + indent + col * (tile + GAP)
-        y = PAD + row * (cell_h + GAP)
-        draw.rectangle([x, y, x + tile - 1, y + tile - 1], fill=SUNKEN)
-        fitted = _fit(img.convert("RGBA"), tile - 32)
-        ox = x + (tile - fitted.width) // 2
-        oy = y + (tile - fitted.height) // 2
-        canvas.paste(fitted, (ox, oy), fitted)
-        draw.text((x, y + tile + 14), title, font=title_font, fill=INK)
-        draw.text((x, y + tile + 48), note, font=note_font, fill=MUTED)
-    canvas.save(dest)
-    print(f"  {dest.name}  {canvas.width}x{canvas.height}")
+
+def crop_to(img, box):
+    """Crop that pads with the figure ground, never black, past the image edge."""
+    x0, y0, x1, y1 = box
+    out = Image.new("RGB", (x1 - x0, y1 - y0), GROUND)
+    out.paste(img, (-x0, -y0))
+    return out
+
+
+def ramp(t, stops):
+    t = np.clip(t, 0, 1)[:, None]
+    out = np.zeros((len(t), 3))
+    for (t0, c0), (t1, c1) in zip(stops[:-1], stops[1:]):
+        inside = (t >= t0) & (t <= t1)
+        out = np.where(inside, c0 + (t - t0) / (t1 - t0) * (c1 - c0), out)
+    return out
+
+
+def load_views(cache, name, mv):
+    views = []
+    for yaw, pitch in mv.DEFAULT_VIEWS:
+        stem = cache / f"{name}_y{yaw:03d}_p{pitch:02d}"
+        z = np.load(stem.with_suffix(".npz"))
+        meta = json.loads(stem.with_suffix(".json").read_text())
+        views.append(mv.View(yaw, pitch, Image.open(stem.with_suffix(".png")).convert("RGB"),
+                             z["screen"], z["visible"], z["mask"] if meta["has_mask"] else None,
+                             np.array(meta["box"]) if meta["box"] else None, meta["score"],
+                             meta["note"]))
+    return views
 
 
 def main() -> None:
@@ -86,62 +112,101 @@ def main() -> None:
     parser.add_argument("--source", type=Path, required=True, help="wardrobe-robot checkout")
     args = parser.parse_args()
 
-    iso = args.source / "docs" / "isolation"
+    sys.path.insert(0, str(args.source / "lib" / "reconstruction"))
+    from wardrobe_reconstruction import multiview as mv
+    from wardrobe_reconstruction.isolate_by_sam import compute_face_colors, load_obj
+
+    gdir = args.source / BLUE
+    obj = gdir / "mannequin_scan" / "blueshirt.obj"
+    r = load_obj(obj)
+    verts, uvs, fv, fu = r[0], r[1], r[2], r[3]
+    tex = compute_face_colors(obj, uvs, fu, r[4] if len(r) > 4 else None).astype(float)
+    center = verts.mean(axis=0)
+    radius = np.linalg.norm(verts - center, axis=1).max()
+
+    views = load_views(gdir / "isolated" / "auto", "blueshirt", mv)
+    if len(views[0].visible) != len(fv):
+        sys.exit("cached views are for a different mesh; re-run the pipeline first")
+    res = mv.isolate(views, verts, fv, tex.astype(np.uint8))
+    print(f"  {res.stats['final_keep']:,} of {len(fv):,} faces kept")
+
+    box = frame(verts, center, radius, mv)
     OUT.mkdir(parents=True, exist_ok=True)
 
-    # The 3D viewer's poster: the raw scan, as it looks before isolation.
-    Image.open(iso / "blueshirt_render.png").convert("RGB").save(OUT / "work-wardrobe-scan.png")
+    def save(img, fname, crop=box, size=1000):
+        img = crop_to(img, crop).resize((size, size), Image.LANCZOS)
+        if fname.endswith(".jpg"):
+            img.save(OUT / fname, quality=92)
+        else:
+            img.save(OUT / fname, optimize=True)
+        print(f"  {fname}")
 
-    # The lead: the striped shirt, start to finish. Its clean cut is the
-    # colour classifier's (Method 3), not SAM's, so that is what is shown.
-    board(
-        [
-            (Image.open(iso / "blueshirt_render.png"),
-             "1 · Scan", "On the dress form: 304,429 faces"),
-            (Image.open(iso / "seg_viz.png"),
-             "2 · Classify", "Each face by its texture colour"),
-            (Image.open(iso / "blueshirt_isolated_viewer.png"),
-             "3 · Cut", "Form, neck and stand dropped"),
-            (Image.open(iso / "blueshirt_textured_viewer.png"),
-             "4 · Re-texture", "UVs untouched, so the stripes return"),
-        ],
-        OUT / "work-wardrobe-blueshirt.png",
-        columns=2,
-    )
+    # Hero: the scan as captured, and the garment the pipeline cuts out.
+    before = crop_to(render(verts, fv, tex, center, radius, mv, shade=False), box)
+    after = crop_to(render(res.verts, fv, tex, center, radius, mv, shade=False, mask=res.keep), box)
+    side = before.width
+    hero = Image.new("RGB", (side * 2, side), GROUND)
+    hero.paste(before, (0, 0))
+    hero.paste(after, (side, 0))
+    hero.resize((1800, 900), Image.LANCZOS).save(OUT / "work-wardrobe-hero.jpg", quality=92)
+    print("  work-wardrobe-hero.jpg")
+    # The 3D viewer's poster: the scan as captured, same framing and ground.
+    before.resize((1000, 1000), Image.LANCZOS).save(OUT / "work-wardrobe-scan.jpg", quality=92)
+    print("  work-wardrobe-scan.jpg")
 
-    # The automatic pipeline, stage by stage, from the images
-    # apps/pipeline/isolate_auto.py publishes for the striped shirt. Its
-    # "after" edge image already draws the original line in grey, so it
-    # shows the smoothing on its own.
-    st = "blueshirt_stage_"
-    board(
-        [
-            (Image.open(iso / "blueshirt_views.png"),
-             "1 · Find", "12 renders: GroundingDINO box, SAM mask"),
-            (Image.open(iso / f"{st}visibility_y0.png"),
-             "2 · See", "Darker: seen by more views"),
-            (Image.open(iso / f"{st}vote_y0.png"),
-             "3 · Vote", "Share of views with it in the mask"),
-            (Image.open(iso / f"{st}cut_graphcut.png"),
-             "4 · Cut", "Graph cut; yellow faces it changed"),
-            (Image.open(iso / f"{st}edge_after.png"),
-             "5 · Line smoothing", "Red: smoothed cut · grey: before"),
-        ],
-        OUT / "work-wardrobe-auto.png",
-        columns=3,
-    )
+    # 1. Find: the cached front view, garment in full colour, the rest faded,
+    #    GroundingDINO's box in amber. Re-rendered at figure scale for sharpness.
+    front = views[0]
+    view_img = render(verts, fv, tex, center, radius, mv, shade=False)
+    m = Image.fromarray(front.mask.astype(np.uint8) * 255).resize((SIZE, SIZE), Image.NEAREST)
+    faded = Image.blend(view_img, Image.new("RGB", view_img.size, GROUND), 0.72)
+    find = Image.composite(view_img, faded, m)
+    s = SIZE / front.mask.shape[0]
+    ImageDraw.Draw(find).rounded_rectangle([v * s for v in front.box], radius=10,
+                                           outline=tuple(AMBER), width=5)
+    save(find, "work-wardrobe-step-find.jpg")
 
-    board(
-        [
-            (Image.open(iso / "polkajacket_render_front_prompt.png"),
-             "1 · Click", "Green on the garment, red on the form"),
-            (Image.open(iso / "polkajacket_render_front_mask.png"),
-             "2 · Segment", "SAM turns the clicks into a mask"),
-            (Image.open(iso / "polkajacket_seg_front.png"),
-             "3 · Keep", "Each mesh face is tested against it"),
-        ],
-        OUT / "work-wardrobe-sam.png",
-    )
+    # 2. Decide: kept vs removed. Faces where the whole-mesh graph cut
+    #    overruled the plain vote are outlined in amber so they read at size.
+    cut = np.where(res.keep[:, None], GARMENT, CLAY).astype(float)
+    decide = render(verts, fv, cut, center, radius, mv)
+    changed = (res.keep != res.majority) & mv.render_view(
+        verts, fv, cut.astype(np.uint8), YAW, PITCH, SIZE, center=center, radius=radius).visible
+    sx, sy, _ = mv.project(verts, YAW, PITCH, SIZE, center, radius)
+    d = ImageDraw.Draw(decide)
+    for a, b, k in fv[changed]:
+        d.polygon([(sx[a], sy[a]), (sx[b], sy[b]), (sx[k], sy[k])],
+                  fill=tuple(AMBER), outline=tuple(AMBER), width=3)
+    save(decide, "work-wardrobe-step-decide.png")
+
+    # 4. Smooth: a close-up of the V neckline's cut line, original in grey,
+    #    smoothed in green. The V's point is the lowest cut edge in a narrow
+    #    band down the middle of the garment's upper half.
+    edges = mv.cut_edges(fv, res.keep)
+    bx, by, _ = mv.project(verts, YAW, PITCH, SIZE, center, radius)
+    ax, ay, _ = mv.project(res.verts, YAW, PITCH, SIZE, center, radius)
+    kept_v = np.unique(fv[res.keep])
+    gx0, gx1 = bx[kept_v].min(), bx[kept_v].max()
+    gy0, gy1 = by[kept_v].min(), by[kept_v].max()
+    mx, my = bx[edges].mean(axis=1), by[edges].mean(axis=1)
+    band = (np.abs(mx - (gx0 + gx1) / 2) < 0.06 * (gx1 - gx0)) & (my < gy0 + 0.5 * (gy1 - gy0))
+    tip = int(np.flatnonzero(band)[np.argmax(my[band])])
+    win = 0.34 * (gx1 - gx0)
+    cx, cy = mx[tip], my[tip] - 0.32 * win
+    crop = (int(cx - win / 2), int(cy - win / 2), int(cx + win / 2), int(cy + win / 2))
+    z = 1000 / win
+    # The real fabric, so the V reads as a neckline; the lines in light grey
+    # (before) and amber (after) stand out against the blue.
+    base = render(res.verts, fv, tex, center, radius, mv, shade=False, mask=res.keep)
+    close = crop_to(base, crop).resize((1000, 1000), Image.BICUBIC)
+    d = ImageDraw.Draw(close)
+    for xs, ys, colour, width in ((bx, by, (235, 235, 235), 8), (ax, ay, tuple(AMBER), 5)):
+        for a, b in edges:
+            p0 = ((xs[a] - crop[0]) * z, (ys[a] - crop[1]) * z)
+            p1 = ((xs[b] - crop[0]) * z, (ys[b] - crop[1]) * z)
+            d.line([p0, p1], fill=colour, width=width)
+    close.save(OUT / "work-wardrobe-step-smooth.png", optimize=True)
+    print("  work-wardrobe-step-smooth.png")
 
 
 if __name__ == "__main__":

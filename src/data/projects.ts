@@ -25,6 +25,12 @@ export interface Figure extends Photo {
   caption?: string;
 }
 
+/** One step of a walkthrough: an image, a short name and a plain explanation. */
+export interface ProcessStep extends Photo {
+  title: string;
+  text: string;
+}
+
 /**
  * A larger piece of work with its own write-up: paragraphs, headline numbers
  * and figures. Client work is described without client names, and its
@@ -436,73 +442,68 @@ export const wardrobe: CaseStudy = {
   context: 'Personal research · June 2026',
   summary: [
     'The first step toward a robot that can handle clothes is a digital wardrobe: ' +
-      'every garment as a clean, textured 3D model. I scanned my own clothes on a ' +
-      'dress form with an iPhone’s LiDAR (Scaniverse) and with Luma AI’s video ' +
-      'capture, and built the pipeline that cleans each scan, cuts the garment away ' +
-      'from the form, catalogues it in SQLite, and shows it in a Three.js viewer.',
-    'Cutting the garment away was the hard part, and I logged every attempt against ' +
-      'one test garment, a striped blue shirt. What worked first was classifying each of the ' +
-      'scan’s 304,429 mesh faces by the colour of its texture: 80% came back as shirt, ' +
-      'and the form, its neck and its stand fell away. Faces are filtered but their UV ' +
-      'coordinates are never touched, so the cut-out keeps its stripes with no re-baking.',
-    'Colour only works when the garment stands apart from the form. For patterned ' +
-      'pieces I segment in 2D and lift the result back to 3D: render the scan from the ' +
-      'front and back, click a few points on the garment and the form, let SAM draw the ' +
-      'mask, and keep every face whose centre falls inside it. The current version ' +
-      'drops the clicks: GroundingDINO finds the garment in 12 renders, each face is ' +
-      'judged only by the views that can see it, and a graph cut over the mesh turns ' +
-      'their votes into one clean edge.',
-    'A second track starts from product photos instead of a scanner. There a ' +
-      'brown dress on a model with warm skin defeated colour thresholds entirely, and ' +
-      'SAM prompted by points kept grabbing arms. Asking GroundingDINO for “dress” ' +
-      'first, then handing SAM its box, fixed all six test images — and the same ' +
-      'Grounded-SAM step later became Karstr’s asset pipeline.',
+      'every garment as a clean, textured 3D model. I scan my own clothes on a dress ' +
+      'form with an iPhone’s LiDAR, and a pipeline cuts each garment away from the ' +
+      'form, catalogues it, and shows it in a Three.js viewer.',
+    'The cut is the hard part. A scan is one surface — shirt, dress form, neck post ' +
+      'and stand fused together. Colour thresholds and hand-placed SAM points each ' +
+      'worked on one garment at a time, and the click-based version still left the ' +
+      'form showing inside two necklines. The pipeline now does it unattended, in the ' +
+      'three steps below.',
+    'The same Grounded-SAM step also cuts garments out of product photos, and later ' +
+      'became the asset pipeline behind Karstr.',
   ],
   highlights: [
     'Five garments scanned, up to 346,000 faces and an 8K texture atlas each',
-    'Every isolation attempt logged with images: three approaches on scans, nine on product photos',
-    'The shirt, cut by colour: 242,796 of 304,429 faces kept, stripes intact',
-    'Automatic pipeline: 12 Grounded-SAM views, a vote per face and a graph cut; no dress form left on any of three garments',
-    'Grounded-SAM: clean masks on 6 of 6 test photos, then run on six more clipped garments',
-    'Garments placed on an SMPL body, after shimming chumpy so its model files load on modern Python',
+    'Fully automatic: no clicks, about five minutes per garment on a CPU',
+    'No dress form left on any of three test garments',
+    'The texture is never re-baked: every cut keeps the scan’s own fabric',
   ],
-  stack: ['Python', 'PyTorch', 'SAM', 'GroundingDINO', 'trimesh', 'SMPL', 'SQLite', 'Three.js'],
+  stack: ['Python', 'PyTorch', 'SAM', 'GroundingDINO', 'Graph cut', 'trimesh', 'Three.js'],
   lead: {
-    file: 'work-wardrobe-blueshirt.jpg',
+    file: 'work-wardrobe-hero.jpg',
     alt:
-      'Four panels of a striped blue shirt. First, the LiDAR scan of the shirt on a ' +
-      'beige dress form with its stand; second, the scan classified by colour, the ' +
-      'shirt in green and the form’s neck, torso and stand legs in red; third, the ' +
-      'cut-out shirt as plain grey geometry; fourth, the same cut-out with its ' +
-      'diagonal blue stripes restored.',
-    caption: 'The striped shirt from scan to cut-out: classify each face, drop the form, keep the texture.',
+      'Two renders of the same scan side by side. Left, a striped blue shirt on a ' +
+      'beige dress form, with the form’s neck post above it and the stand’s legs ' +
+      'below. Right, the shirt alone, its stripes intact and the form gone.',
+    caption: 'Left, the scan as captured: shirt, form and stand in one mesh. Right, what the pipeline keeps.',
   },
-  figures: [
-    {
-      file: 'work-wardrobe-sam.jpg',
-      alt:
-        'Three panels of a scanned navy polka-dot jacket on a dress form. First, the ' +
-        'front render with green dots clicked on the jacket and red dots on the form; ' +
-        'second, the white SAM mask of the jacket on black; third, the scan tinted ' +
-        'green where faces are kept and red on the form’s neck and torso.',
-      caption: 'For a patterned jacket: a few clicks, a SAM mask, and a keep-or-drop test per face.',
-    },
-    {
-      file: 'work-wardrobe-auto.jpg',
-      alt:
-        'Five panels of the automatic pipeline on the striped shirt. First, a sheet of ' +
-        'twelve renders with the shirt masked green and the form red; second, the scan ' +
-        'shaded blue by how many views see each face; third, each face coloured by its ' +
-        'vote, the shirt green and the form, neck and stand red; fourth, the graph cut, ' +
-        'with a few changed faces in yellow; fifth, a close-up of the V neckline cut, ' +
-        'the smoothed line in red over the jagged original in grey.',
-      caption:
-        'The current pipeline, with no clicks: find the garment in 12 renders, count ' +
-        'which views see each face, vote, cut the whole mesh at once, and smooth the ' +
-        'edge. The textured result is in the viewer below.',
-    },
-  ],
 };
+
+/** The isolation pipeline, step by step, shown under the case study. */
+export const wardrobeSteps: readonly ProcessStep[] = [
+  {
+    file: 'work-wardrobe-step-find.jpg',
+    title: 'Find',
+    text:
+      'The scan is rendered from 12 angles. In each, GroundingDINO finds the garment ' +
+      'from one word, “shirt”, and SAM traces its outline.',
+    alt:
+      'A render of the scanned shirt on its dress form, the shirt in full colour inside ' +
+      'an amber box and the faded form and stand around it.',
+  },
+  {
+    file: 'work-wardrobe-step-decide.png',
+    title: 'Decide',
+    text:
+      'Each part of the mesh is judged only by the views that can see it, then the ' +
+      'whole surface is labelled at once, so the cut follows the garment’s edge. ' +
+      'Amber marks where that overruled the raw vote.',
+    alt:
+      'The scan with the shirt in green and the dress form, neck post and stand in a ' +
+      'pale clay colour, a few amber specks along the shirt’s edges.',
+  },
+  {
+    file: 'work-wardrobe-step-smooth.jpg',
+    title: 'Smooth',
+    text:
+      'The cut line is straightened without moving anything else: grey is the edge ' +
+      'before, amber after. The fabric itself is untouched.',
+    alt:
+      'A close-up of the shirt’s V neckline in its blue striped fabric, a jagged light ' +
+      'grey line along the cut edge with a smoother amber line over it.',
+  },
+];
 
 /** Scans shown in the 3D viewer under the Wardrobe Robot case study. */
 export interface ScanStage {
@@ -530,10 +531,8 @@ export const wardrobeScans: ScanSet = {
     alt: 'A LiDAR scan of a striped blue shirt on a beige dress form, with the form’s neck post and stand legs showing.',
   },
   caption:
-    'Isolated cuts are automatic: 12 rendered views, each masked by Grounded-SAM, a ' +
-    'vote per mesh face, and a graph cut that keeps the edge clean. Drag to turn, ' +
-    'scroll or pinch to zoom. Meshes are decimated to about a quarter of their faces ' +
-    'for the web.',
+    'Drag to turn, scroll or pinch to zoom. Switch between the scan and the isolated ' +
+    'garment. Meshes are lightened to about a quarter of their faces for the web.',
   garments: [
     {
       id: 'blue',
