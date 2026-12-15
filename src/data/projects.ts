@@ -512,11 +512,13 @@ export const wardrobeSteps: readonly ProcessStep[] = [
     file: 'work-wardrobe-step-smooth.jpg',
     title: 'Smooth',
     text:
-      'The cut line is straightened without moving anything else: grey is the edge ' +
-      'before, amber after. The fabric itself is untouched.',
+      'Deciding face by face leaves a staircase along the cut. Smoothing straightens ' +
+      'that line and nothing else: red is the edge before, green after. Shown on the ' +
+      'polka-dot jacket’s hem, where the cut was most jagged.',
     alt:
-      'A close-up of the shirt’s V neckline in its blue striped fabric, a jagged light ' +
-      'grey line along the cut edge with a smoother amber line over it.',
+      'A close-up of the polka-dot jacket’s cream hem against the faded white dress ' +
+      'form. A red line zig-zags tooth by tooth along the edge; a smooth green line ' +
+      'runs along the fabric’s edge over it.',
   },
 ];
 

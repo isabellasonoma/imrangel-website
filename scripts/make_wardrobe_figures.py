@@ -46,13 +46,18 @@ SIZE = 1400          # render resolution; figures are cropped from it
 YAW, PITCH = 0, 0    # the scan's front, straight on
 
 
-def render(verts, faces, colors, center, radius, mv, shade=True, mask=None):
+def render(verts, faces, colors, center, radius, mv, shade=True, mask=None,
+           yaw=YAW, pitch=PITCH, size=SIZE, window=None):
     """Painter's-algorithm render onto the figure ground, optionally lit.
 
     Flat map colours get a soft Lambert term from each face's normal so the
     garment still reads as a 3D shape. `mask` limits drawing to some faces.
+    `window` (x0, y0, x1, y1 in `size` pixels) draws only that region, so a
+    close-up can be rendered at full resolution without a huge canvas.
     """
-    sx, sy, sz = mv.project(verts, YAW, PITCH, SIZE, center, radius)
+    sx, sy, sz = mv.project(verts, yaw, pitch, size, center, radius)
+    if window is not None:
+        sx, sy = sx - window[0], sy - window[1]
     f = faces if mask is None else faces[mask]
     c = colors if mask is None else colors[mask]
     if shade:
@@ -60,9 +65,16 @@ def render(verts, faces, colors, center, radius, mv, shade=True, mask=None):
         n = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
         nz = np.abs(n[:, 2]) / (np.linalg.norm(n, axis=1) + 1e-12)
         c = np.clip(c * (0.70 + 0.30 * nz)[:, None], 0, 255)
-    img = Image.new("RGB", (SIZE, SIZE), GROUND)
+    canvas = (size, size) if window is None else (window[2] - window[0], window[3] - window[1])
+    img = Image.new("RGB", canvas, GROUND)
     d = ImageDraw.Draw(img)
-    for i in np.argsort(sz[f].mean(axis=1)):
+    if window is not None:          # skip faces entirely outside the window
+        inside = ((sx[f].max(axis=1) >= 0) & (sx[f].min(axis=1) < canvas[0]) &
+                  (sy[f].max(axis=1) >= 0) & (sy[f].min(axis=1) < canvas[1]))
+        f, c, sz_f = f[inside], c[inside], sz[f[inside]].mean(axis=1)
+    else:
+        sz_f = sz[f].mean(axis=1)
+    for i in np.argsort(sz_f):
         a, b, k = f[i]
         d.polygon([(sx[a], sy[a]), (sx[b], sy[b]), (sx[k], sy[k])],
                   fill=tuple(int(x) for x in c[i]))
@@ -227,32 +239,113 @@ def main() -> None:
                   fill=tuple(AMBER), outline=tuple(AMBER), width=3)
     save(decide, "work-wardrobe-step-decide.png")
 
-    # 4. Smooth: a close-up of the V neckline's cut line, original in grey,
-    #    smoothed in green. The V's point is the lowest cut edge in a narrow
-    #    band down the middle of the garment's upper half.
+    # 4. Smooth: the most jagged visible stretch of any garment's cut, original
+    #    line in red, smoothed line in green, over the fabric with the removed
+    #    form faded.
+    save_smooth(args.source, mv, load_obj, compute_face_colors)
+
+
+SMOOTH_CANDIDATES = (
+    ("data/garments/dfb22ece-47e7-4d1a-ac02-6a8bc891920a", "blueshirt"),
+    ("data/garments/8e874d90-7986-4a85-a3b7-db23e4f85aae", "greenshirt"),
+    ("data/garments/d0b5ac76-49f4-4167-beac-eb166ae4abef", "polkajacket"),
+)
+
+
+def load_garment(source, gdir, name, mv, load_obj, compute_face_colors):
+    """A garment's cleaned scan, texture colours and its rebuilt pipeline cut."""
+    obj = source / gdir / "mannequin_scan" / f"{name}.obj"
+    r = load_obj(obj)
+    verts, uvs, fv, fu = r[0], r[1], r[2], r[3]
+    tex = compute_face_colors(obj, uvs, fu, r[4] if len(r) > 4 else None).astype(float)
+    views = load_views(source / gdir / "isolated" / "auto", name, mv)
+    if len(views[0].visible) != len(fv):
+        return None
+    res = mv.isolate(views, verts, fv, tex.astype(np.uint8))
+    center = verts.mean(axis=0)
+    radius = np.linalg.norm(verts - center, axis=1).max()
+    return dict(name=name, verts=verts, fv=fv, tex=tex, res=res, center=center, radius=radius)
+
+
+def visible_cut_edges(g, mv, yaw, pitch, size):
+    res, fv = g["res"], g["fv"]
+    vis = mv.render_view(res.verts, fv, g["tex"].astype(np.uint8), yaw, pitch, size,
+                         center=g["center"], radius=g["radius"]).visible & res.keep
+    vis_v = np.zeros(len(g["verts"]), bool)
+    vis_v[fv[vis].ravel()] = True
     edges = mv.cut_edges(fv, res.keep)
-    bx, by, _ = mv.project(verts, YAW, PITCH, SIZE, center, radius)
-    ax, ay, _ = mv.project(res.verts, YAW, PITCH, SIZE, center, radius)
-    kept_v = np.unique(fv[res.keep])
-    gx0, gx1 = bx[kept_v].min(), bx[kept_v].max()
-    gy0, gy1 = by[kept_v].min(), by[kept_v].max()
-    mx, my = bx[edges].mean(axis=1), by[edges].mean(axis=1)
-    band = (np.abs(mx - (gx0 + gx1) / 2) < 0.06 * (gx1 - gx0)) & (my < gy0 + 0.5 * (gy1 - gy0))
-    tip = int(np.flatnonzero(band)[np.argmax(my[band])])
-    win = 0.34 * (gx1 - gx0)
-    cx, cy = mx[tip], my[tip] - 0.32 * win
-    crop = (int(cx - win / 2), int(cy - win / 2), int(cx + win / 2), int(cy + win / 2))
-    z = 1000 / win
-    # The real fabric, so the V reads as a neckline; the lines in light grey
-    # (before) and amber (after) stand out against the blue.
-    base = render(res.verts, fv, tex, center, radius, mv, shade=False, mask=res.keep)
-    close = crop_to(base, crop).resize((1000, 1000), Image.BICUBIC)
+    return edges[vis_v[edges].all(axis=1)]
+
+
+def save_smooth(source, mv, load_obj, compute_face_colors, search=700, out=1000):
+    """Close-up of the cut line where smoothing visibly changes it most.
+
+    Every angle of every candidate garment is searched. A view only counts cut
+    edges it can actually see (on the smoothed mesh), and each window is
+    scored by how far smoothing moves those edges *on screen*, so the winner
+    is a staircase you can see, not one hidden behind the garment or moved
+    along the line of sight. The close-up is then rendered at full resolution
+    inside its window, so it stays sharp.
+    """
+    from scipy.spatial import cKDTree
+
+    best = None
+    for gdir, name in SMOOTH_CANDIDATES:
+        g = load_garment(source, gdir, name, mv, load_obj, compute_face_colors)
+        if g is None:
+            continue
+        verts, res = g["verts"], g["res"]
+        kept_v = np.unique(g["fv"][res.keep])
+        for yaw, pitch in mv.DEFAULT_VIEWS:
+            e = visible_cut_edges(g, mv, yaw, pitch, search)
+            if len(e) < 50:
+                continue
+            bx, by, _ = mv.project(verts, yaw, pitch, search, g["center"], g["radius"])
+            ax, ay, _ = mv.project(res.verts, yaw, pitch, search, g["center"], g["radius"])
+            disp = np.hypot(ax - bx, ay - by)[e].mean(axis=1)
+            mid = np.stack([bx[e].mean(axis=1), by[e].mean(axis=1)], axis=1)
+            win = 0.09 * np.ptp(bx[kept_v])
+            nbrs = cKDTree(mid).query_ball_point(mid, r=win / 2)
+            score = np.array([disp[n].sum() for n in nbrs])
+            i = int(np.argmax(score))
+            if best is None or score[i] > best[0]:
+                best = (score[i], g, yaw, pitch, mid[i], win)
+        print(f"  searched {name}: best so far {best[1]['name']} (score {best[0]:.0f})")
+
+    _, g, yaw, pitch, (cx, cy), win = best
+    print(f"  smoothing close-up: {g['name']}, yaw {yaw}, pitch {pitch}")
+    verts, fv, tex, res = g["verts"], g["fv"], g["tex"], g["res"]
+    center, radius = g["center"], g["radius"]
+
+    # Full resolution inside the window: scale so the window is `out` px wide.
+    hi = int(round(search * out / win))
+    k = hi / search
+    window = (int((cx - win / 2) * k), int((cy - win / 2) * k))
+    window = (*window, window[0] + out, window[1] + out)
+    ground = np.array(GROUND, dtype=float)
+    colours = np.where(res.keep[:, None], tex, tex * 0.25 + ground * 0.75)
+    close = render(res.verts, fv, colours, center, radius, mv, shade=False,
+                   yaw=yaw, pitch=pitch, size=hi, window=window)
+
+    e = visible_cut_edges(g, mv, yaw, pitch, 2800)
+    # Leave out tiny closed loops (pinholes the smoothing collapses); they are
+    # not the edge the figure is about.
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    n = len(verts)
+    _, comp = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)),
+                                   directed=False)
+    sizes = np.bincount(comp[e[:, 0]], minlength=comp.max() + 1)
+    e = e[sizes[comp[e[:, 0]]] >= 8]
     d = ImageDraw.Draw(close)
-    for xs, ys, colour, width in ((bx, by, (235, 235, 235), 8), (ax, ay, tuple(AMBER), 5)):
-        for a, b in edges:
-            p0 = ((xs[a] - crop[0]) * z, (ys[a] - crop[1]) * z)
-            p1 = ((xs[b] - crop[0]) * z, (ys[b] - crop[1]) * z)
-            d.line([p0, p1], fill=colour, width=width)
+    # Red (before) slightly wider underneath, so wherever smoothing moved the
+    # line the original staircase still shows beside the green.
+    for vv, colour, width in ((verts, (215, 45, 45), 14), (res.verts, (40, 185, 90), 9)):
+        sx, sy, _ = mv.project(vv, yaw, pitch, hi, center, radius)
+        for a, b in e:
+            d.line([(sx[a] - window[0], sy[a] - window[1]),
+                    (sx[b] - window[0], sy[b] - window[1])], fill=colour, width=width)
     close.save(OUT / "work-wardrobe-step-smooth.png", optimize=True)
     print("  work-wardrobe-step-smooth.png")
 
