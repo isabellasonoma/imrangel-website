@@ -7,7 +7,8 @@ site's palette, all from the same front camera and framing:
 
     work-wardrobe-hero.jpg         raw scan beside the isolated garment
     work-wardrobe-scan.jpg         the raw scan alone, the 3D viewer's poster
-    work-wardrobe-step-find.jpg    one of the 12 views: GroundingDINO box, SAM mask
+    work-wardrobe-step-find.jpg    all 12 views, SAM's mask outlined
+    work-wardrobe-step-see.png     how many views see each face
     work-wardrobe-step-decide.png  the graph cut; faces it changed from the vote in amber
     work-wardrobe-step-smooth.png  close-up of the cut line before and after
 
@@ -94,20 +95,26 @@ def ramp(t, stops):
     return out
 
 
-def view_tile(view, tile_w, tile_h):
-    """One cached pipeline view: garment in colour, the rest faded, box in amber.
+def view_tile(view, tile_w, tile_h, outline_px=19):
+    """One cached pipeline view: garment in colour, the rest faded, and SAM's
+    mask traced in amber along its actual edge.
 
     The cached render has a flat (220, 220, 220) background; it becomes the
     figure ground. The tile is cropped portrait around the scan.
     """
+    from PIL import ImageFilter
+
     rgb = np.asarray(view.rgb).astype(float)
     background = np.all(rgb == 220, axis=2)
     ground = np.array(GROUND, dtype=float)
     out = np.where(view.mask[..., None], rgb, rgb * 0.28 + ground * 0.72)
     out[background] = ground
+    # The outline: a band where the dilated mask and the eroded mask differ.
+    m = Image.fromarray(view.mask.astype(np.uint8) * 255)
+    k = outline_px | 1
+    band = np.asarray(m.filter(ImageFilter.MaxFilter(k))) != np.asarray(m.filter(ImageFilter.MinFilter(3)))
+    out[band] = AMBER
     img = Image.fromarray(out.astype(np.uint8))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle(view.box.tolist(), radius=8, outline=tuple(AMBER), width=6)
 
     ys, xs = np.nonzero(~background)
     cx, cy = (xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2
@@ -196,7 +203,18 @@ def main() -> None:
     #    make a square, so the card matches the other steps.
     save_grid(views, "work-wardrobe-step-find.jpg")
 
-    # 2. Decide: kept vs removed. Faces where the whole-mesh graph cut
+    # 2. See: how many of the 12 views can see each face, pale sand for one
+    #    view deepening to slate for eight or more. Faces no view sees (mostly
+    #    the form hidden behind the shirt) are amber where they show at all.
+    # Most faces are seen by 3-6 views, so the ramp spreads 1..7 views across
+    # four stops rather than running linearly to 12.
+    seen = res.seen.astype(float)
+    see = ramp((seen - 1) / 6, [(0, np.array([238, 226, 196])), (0.33, np.array([168, 206, 198])),
+                                (0.66, np.array([72, 128, 146])), (1, np.array([28, 44, 72]))])
+    see[seen == 0] = AMBER
+    save(render(verts, fv, see, center, radius, mv), "work-wardrobe-step-see.png")
+
+    # 3. Decide: kept vs removed. Faces where the whole-mesh graph cut
     #    overruled the plain vote are outlined in amber so they read at size.
     cut = np.where(res.keep[:, None], GARMENT, CLAY).astype(float)
     decide = render(verts, fv, cut, center, radius, mv)

@@ -30,7 +30,7 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
                 src={src}
                 alt={alt}
                 widths={[360, 640, 1000]}
-                sizes="(max-width: 48rem) 100vw, 33vw"
+                sizes="(max-width: 36rem) 100vw, (max-width: 62rem) 50vw, 25vw"
                 caption={`${step.title}: ${step.text}`}
               />
             </div>
@@ -54,13 +54,26 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     font-size: var(--text-xl);
   }
 
+  /* One, two or four across: never a lone card on a row of three. */
   .process__steps {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
-    gap: var(--space-lg);
+    grid-template-columns: 1fr;
+    gap: var(--space-lg) var(--space-md);
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  @media (min-width: 36rem) {
+    .process__steps {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .process__steps {
+      grid-template-columns: repeat(4, 1fr);
+    }
   }
 
   .process__image {
