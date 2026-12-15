@@ -118,7 +118,24 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
     # The 3D viewer's poster: the raw scan, as it looks before isolation.
-    Image.open(iso / "polkajacket_render_front.png").convert("RGB").save(OUT / "work-wardrobe-scan.png")
+    Image.open(iso / "blueshirt_render.png").convert("RGB").save(OUT / "work-wardrobe-scan.png")
+
+    # The lead: the striped shirt, start to finish. Its clean cut is the
+    # colour classifier's (Method 3), not SAM's, so that is what is shown.
+    board(
+        [
+            (Image.open(iso / "blueshirt_render.png"),
+             "1 · Scan", "On the dress form: 304,429 faces"),
+            (Image.open(iso / "seg_viz.png"),
+             "2 · Classify", "Each face by its texture colour"),
+            (Image.open(iso / "blueshirt_isolated_viewer.png"),
+             "3 · Cut", "Form, neck and stand dropped"),
+            (Image.open(iso / "blueshirt_textured_viewer.png"),
+             "4 · Re-texture", "UVs untouched, so the stripes return"),
+        ],
+        OUT / "work-wardrobe-blueshirt.png",
+        columns=2,
+    )
 
     board(
         [
@@ -135,9 +152,7 @@ def main() -> None:
     board(
         [
             (Image.open(iso / "icp_result.png"),
-             "Subtract the mannequin", "ICP: the stand survives, the chest tears"),
-            (Image.open(iso / "seg_viz.png"),
-             "Filter by colour", "Works only if the garment is one colour"),
+             "Subtract the mannequin", "The stand survives; the chest tears"),
         ],
         OUT / "work-wardrobe-dead-ends.png",
     )
@@ -152,12 +167,14 @@ def main() -> None:
         OUT / "work-wardrobe-luma.png",
     )
 
-    stem = "GIA18176-VESPERA-MINI-DRESS-BROWN-04.png"
+    # Photo 03 of the six reads most clearly: each method fails visibly
+    # differently, and the last is clean.
+    stem = "GIA18176-VESPERA-MINI-DRESS-BROWN-03.png"
     board(
         [
             (silhouette(ecom / "v045" / stem), "A · Colour", "Skin and dress share a hue"),
-            (silhouette(ecom / "sam" / stem), "D · SAM, one point", "The point lands off the dress"),
-            (silhouette(ecom / "sam-v4" / stem), "G · SAM, more points", "Arms still bleed in"),
+            (silhouette(ecom / "sam" / stem), "D · SAM, one point", "It spills onto arms and legs"),
+            (silhouette(ecom / "sam-v4" / stem), "G · SAM, more points", "Close; loses the hem by the hands"),
             (silhouette(ecom / "grounded-dress-v2" / stem), "I · Grounded-SAM", "A text box bounds it"),
         ],
         OUT / "work-wardrobe-photo-methods.png",

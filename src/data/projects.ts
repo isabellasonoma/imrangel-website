@@ -475,15 +475,16 @@ export const wardrobe: CaseStudy = {
       'dress form with an iPhone’s LiDAR (Scaniverse) and with Luma AI’s video ' +
       'capture, and built the pipeline that cleans each scan, cuts the garment away ' +
       'from the form, catalogues it in SQLite, and shows it in a Three.js viewer.',
-    'Cutting the garment away was the hard part, and I kept a log of every attempt. ' +
-      'Subtracting a scan of the bare form tore holes wherever fabric sat close to it. ' +
-      'Filtering by colour worked for a solid blue shirt, but only because it was blue ' +
-      'on a beige form. What held ' +
-      'up was segmenting in 2D and lifting the result back to 3D: render the scan from ' +
-      'the front and back, click a few points on the garment and the form, let SAM ' +
-      'draw the mask, and keep every mesh face whose centre falls inside it. The ' +
-      'texture’s UV coordinates are never touched, so the cut garment keeps its ' +
-      'pattern with no re-baking.',
+    'Cutting the garment away was the hard part, and I logged every attempt against ' +
+      'one test garment, a striped blue shirt. Subtracting a scan of the bare form tore ' +
+      'holes wherever fabric sat close to it. What worked was classifying each of the ' +
+      'scan’s 304,429 mesh faces by the colour of its texture: 80% came back as shirt, ' +
+      'and the form, its neck and its stand fell away. Faces are filtered but their UV ' +
+      'coordinates are never touched, so the cut-out keeps its stripes with no re-baking.',
+    'Colour only works when the garment stands apart from the form. For patterned ' +
+      'pieces I segment in 2D and lift the result back to 3D: render the scan from the ' +
+      'front and back, click a few points on the garment and the form, let SAM draw the ' +
+      'mask, and keep every face whose centre falls inside it.',
     'A second track starts from product photos instead of a scanner. There a ' +
       'brown dress on a model with warm skin defeated colour thresholds entirely, and ' +
       'SAM prompted by points kept grabbing arms. Asking GroundingDINO for “dress” ' +
@@ -493,31 +494,39 @@ export const wardrobe: CaseStudy = {
   highlights: [
     'Five garments scanned, up to 346,000 faces and an 8K texture atlas each',
     'Every isolation attempt logged with images: three approaches on scans, nine on product photos',
-    'Faces filtered, UVs untouched: a cut-out garment keeps its texture with no re-baking',
+    'The shirt, cut by colour: 242,796 of 304,429 faces kept, stripes intact',
     'Grounded-SAM: clean masks on 6 of 6 test photos, then run on six more clipped garments',
     'Garments placed on an SMPL body, after shimming chumpy so its model files load on modern Python',
   ],
   stack: ['Python', 'PyTorch', 'SAM', 'GroundingDINO', 'trimesh', 'SMPL', 'SQLite', 'Three.js'],
   lead: {
-    file: 'work-wardrobe-sam.jpg',
+    file: 'work-wardrobe-blueshirt.jpg',
     alt:
-      'Three panels of a scanned navy polka-dot jacket on a dress form. First, the ' +
-      'front render with green dots clicked on the jacket and red dots on the form; ' +
-      'second, the white SAM mask of the jacket on black; third, the scan tinted ' +
-      'green where faces are kept and red on the form’s neck and torso.',
-    caption: 'Isolation on the scan: a few clicks, a SAM mask, and a keep-or-drop test per face.',
+      'Four panels of a striped blue shirt. First, the LiDAR scan of the shirt on a ' +
+      'beige dress form with its stand; second, the scan classified by colour, the ' +
+      'shirt in green and the form’s neck, torso and stand legs in red; third, the ' +
+      'cut-out shirt as plain grey geometry; fourth, the same cut-out with its ' +
+      'diagonal blue stripes restored.',
+    caption: 'The striped shirt from scan to cut-out: classify each face, drop the form, keep the texture.',
   },
   figures: [
     {
       file: 'work-wardrobe-dead-ends.jpg',
       alt:
-        'Two failed attempts. Left, a blue mesh of a shirt after subtracting the bare ' +
-        'form: the neck post and stand legs remain and a gap tears across the chest. ' +
-        'Right, a colour classification of the blue shirt, green on the shirt and red ' +
-        'on the form’s neck, torso and legs.',
+        'A blue mesh of the shirt after subtracting a scan of the bare form: the ' +
+        'neck post and stand legs remain, and a gap tears across the chest.',
       caption:
-        'What came first. Geometric subtraction cannot tell fabric near the form from ' +
-        'the form; colour only works when the garment has one.',
+        'What came first: subtracting the bare form. It cannot tell fabric near the ' +
+        'form from the form.',
+    },
+    {
+      file: 'work-wardrobe-sam.jpg',
+      alt:
+        'Three panels of a scanned navy polka-dot jacket on a dress form. First, the ' +
+        'front render with green dots clicked on the jacket and red dots on the form; ' +
+        'second, the white SAM mask of the jacket on black; third, the scan tinted ' +
+        'green where faces are kept and red on the form’s neck and torso.',
+      caption: 'For a patterned jacket: a few clicks, a SAM mask, and a keep-or-drop test per face.',
     },
     {
       file: 'work-wardrobe-luma.jpg',
@@ -531,9 +540,9 @@ export const wardrobe: CaseStudy = {
       file: 'work-wardrobe-photo-methods.png',
       alt:
         'Four silhouettes of the same product photo, garment in green and body in clay. ' +
-        'Colour thresholding marks almost nothing as dress; SAM from one point gets the ' +
-        'dress plus specks on the legs; SAM with more points still catches the arms; ' +
-        'Grounded-SAM, inside an amber detection box, gets the dress alone.',
+        'Colour thresholding marks almost nothing as dress; SAM from one point spills ' +
+        'onto the arms and legs; SAM with more points is close but loses the hem by the ' +
+        'hands; Grounded-SAM, inside an amber detection box, gets the dress alone.',
       caption:
         'The photo track, four of the nine logged attempts. Drawn as silhouettes, because the ' +
         'source images are a retailer’s photographs of a model.',
@@ -564,30 +573,30 @@ const scan = (name: string) => `/models/wardrobe/${name}.glb`;
 export const wardrobeScans: ScanSet = {
   poster: {
     file: 'work-wardrobe-scan.jpg',
-    alt: 'A LiDAR scan of a navy polka-dot jacket with a cream floral hem, on a white dress form.',
+    alt: 'A LiDAR scan of a striped blue shirt on a beige dress form, with the form’s neck post and stand legs showing.',
   },
   caption:
     'Drag to turn, scroll or pinch to zoom. Meshes are decimated to about a quarter of ' +
     'their faces for the web.',
   garments: [
     {
-      id: 'polka',
-      label: 'Polka-dot jacket',
-      note: 'A cropped jacket, scanned on the dress form and cut out with about a dozen clicks per view.',
-      stages: [
-        { label: 'Scan', model: scan('polkajacket-scan') },
-        { label: 'Isolated', model: scan('polkajacket-isolated') },
-      ],
-    },
-    {
       id: 'blue',
       label: 'Striped shirt',
       note:
-        'The test garment for every isolation method. This cut is the colour filter’s: ' +
-        'blue on a beige form is the one case it handles. The stripes survive because UVs are untouched.',
+        'The test garment for every isolation method, cut out by colour. The stripes ' +
+        'survive because UVs are untouched.',
       stages: [
         { label: 'Scan', model: scan('blueshirt-scan') },
-        { label: 'Isolated by colour', model: scan('blueshirt-isolated') },
+        { label: 'Isolated', model: scan('blueshirt-isolated') },
+      ],
+    },
+    {
+      id: 'polka',
+      label: 'Polka-dot jacket',
+      note: 'A patterned jacket colour cannot separate, cut out with SAM from about a dozen clicks per view.',
+      stages: [
+        { label: 'Scan', model: scan('polkajacket-scan') },
+        { label: 'Isolated', model: scan('polkajacket-isolated') },
       ],
     },
     {
