@@ -480,19 +480,78 @@ export const designProjects: readonly Project[] = [
       alt: 'A bonsai juniper in a dark pot, photographed alone against a pale wall.',
     },
   },
-  {
-    id: 'sct-tracker',
-    title: 'Board Attendance Tracker',
-    summary:
-      'Attendance for Sonoma County Tourism’s board and committees, as one Google Apps ' +
-      'Script web app over one Sheet. The same model file runs on the server and in the ' +
-      'page, so dashboards update before the server confirms, and every read and write ' +
-      'is a single batched call. Rates count only meetings held while someone was a ' +
-      'member, so mid-year joiners are scored fairly.',
-    stack: ['Apps Script', 'Google Sheets API', 'JavaScript', 'Node'],
-    cover: {
-      file: 'project-sct.jpg',
-      alt: 'Harbor seals hauled out on a sandbar at a river mouth, one swimming in the foreground.',
-    },
-  },
 ];
+
+/** Products and design: the board attendance app, with screenshots of invented data. */
+export const sctTracker: CaseStudy = {
+  id: 'sct-tracker',
+  title: 'Board Attendance Tracker',
+  context: 'Google Apps Script web app · Sonoma County Tourism · 2026',
+  summary: [
+    'Sonoma County Tourism tracks attendance for its board and seven committees. The ' +
+      'earlier version kept one spreadsheet per meeting and rebuilt its reports ' +
+      'overnight, so marking someone present took seconds and the dashboards ran days ' +
+      'behind. I rebuilt it from scratch as one Apps Script web app over one Google ' +
+      'Sheet, and the admins now work only in the app, never in the spreadsheet.',
+    'The data model, the attendance rules and every change an admin can make live in ' +
+      'one file that runs on both the server and the page. When an admin ticks a box, ' +
+      'the browser applies the change and redraws every dashboard straight away; the ' +
+      'server then confirms it, so the page never waits for Google. Reads come from the ' +
+      'Sheets API in one batched call per request, behind a cache keyed to a revision stamp.',
+    'Attendance rates count only the meetings held while someone sat on that ' +
+      'committee, so a person who joins mid-year is scored fairly. Each person’s page ' +
+      'shows a bar per committee, coloured by band, with one square per meeting. A ' +
+      'meeting’s record closes a few days after it is held and can be reopened, with a ' +
+      'reason, to make a correction.',
+  ],
+  highlights: [
+    'Eight committees and 56 people, all in one workbook of plain tables; rows are never deleted, and every change is logged',
+    'One shared model on server and page: dashboards update the moment a box is ticked',
+    'Per-admin passwords, stored salted and hashed outside the sheet, with emailed reset links',
+    'Records close after a grace period, reopen with a reason, and export to PDF on demand',
+    'Email automations (a monthly dashboard, a three-missed-meetings alert) built but switched off until the client turns them on',
+  ],
+  stack: ['Google Apps Script', 'Google Sheets API', 'JavaScript', 'Node', 'clasp'],
+  lead: {
+    file: 'work-sct-people.jpg',
+    alt:
+      'The tracker’s People dashboard: a search box and two filters above a grid of ' +
+      'white tiles, one per board or committee member, each with a name, an invented ' +
+      'business and a role, and one attendance bar per committee in teal, gold or burgundy.',
+    caption: 'People: one tile per member, one bar per committee. All names and businesses are invented.',
+  },
+  figures: [
+    {
+      file: 'work-sct-person.jpg',
+      alt:
+        'One person’s page: a dark hero with their role, name, business, email and five ' +
+        'committee chips, then a bar per committee with a square per meeting — gold for ' +
+        'present, outlined for absent — and a session history of dated meetings marked ' +
+        'Present or Absent.',
+      caption: 'A member’s page: rates count only meetings held while they sat on each committee.',
+    },
+    {
+      file: 'work-sct-meeting.jpg',
+      alt:
+        'A Board of Directors meeting: date, time and address on the left, and on the ' +
+        'right an attendance list of 15 directors with checkboxes, 13 ticked, under a note ' +
+        'that the record is closed and can be reopened to make a correction.',
+      caption: 'Taking attendance. After the grace period the record closes; reopening it asks for a reason.',
+    },
+    {
+      file: 'work-sct-committees.jpg',
+      alt:
+        'The Committees dashboard: a bar per committee from 100% down to 67%, then the ' +
+        'Board of Directors with tiles for average rate 71%, 3 meetings held, 7 upcoming ' +
+        'and the next date, and a member list with each person’s count and rate.',
+      caption: 'Committees: overall rates, then one committee’s numbers and members.',
+    },
+    {
+      file: 'work-sct-home.jpg',
+      alt:
+        'The home screen: a dark hero announcing the next meeting, Governance, with its ' +
+        'date, time and address and an Open meeting button, above a list of upcoming meetings.',
+      caption: 'Home: the next meeting, or the one still waiting for its attendance.',
+    },
+  ],
+};

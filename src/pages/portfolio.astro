@@ -11,6 +11,7 @@ import {
   controlsWork,
   controlsProjects,
   karstr,
+  sctTracker,
   designProjects,
 } from '../data/projects';
 
@@ -70,6 +71,7 @@ const cover = resolve(thesis.cover);
     <h2 class="section__title" id="products-heading">Products &amp; design</h2>
 
     <CaseStudy study={karstr} />
+    <CaseStudy study={sctTracker} />
 
     <div class="projects projects--follow">
       {designProjects.map((project) => <ProjectCard project={project} />)}
