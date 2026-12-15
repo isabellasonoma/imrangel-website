@@ -34,16 +34,18 @@ G = 'data/garments'
 MODELS = [
     ('polkajacket-scan', f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/mannequin_scan/polkajacket.obj',
      f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/mannequin_scan/polkajacket.jpg', 90_000),
-    ('polkajacket-isolated', f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/isolated/polkajacket_sam.obj',
+    # Isolated cuts come from wardrobe-robot's automatic multi-view method
+    # (apps/pipeline/isolate_auto.py): 12 text-prompted SAM views, a vote per
+    # face and a graph cut.
+    ('polkajacket-isolated', f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/isolated/polkajacket_sam_auto.obj',
      f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/isolated/polkajacket.jpg', 70_000),
     ('blueshirt-scan', f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/mannequin_scan/blueshirt.obj',
      f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/mannequin_scan/blueshirt.jpg', 90_000),
-    # The colour-filtered cut (Method 3): on this shirt it beat the SAM one.
-    ('blueshirt-isolated', f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/isolated/blueshirt_color.obj',
+    ('blueshirt-isolated', f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/isolated/blueshirt_sam_auto.obj',
      f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/mannequin_scan/blueshirt.jpg', 70_000),
     ('greenshirt-scan', f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/mannequin_scan/greenshirt.obj',
      f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/mannequin_scan/greenshirt.jpg', 90_000),
-    ('greenshirt-isolated', f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt_sam.obj',
+    ('greenshirt-isolated', f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt_sam_auto.obj',
      f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt.jpg', 70_000),
     ('huipil-flat', f'{G}/9cfeb861-2d3e-47e1-bbee-c6470919c041/scan/Scaniverse_2026_06_23_190643.obj',
      f'{G}/9cfeb861-2d3e-47e1-bbee-c6470919c041/scan/Scaniverse_2026_06_23_190643.jpg', 70_000),

@@ -484,7 +484,10 @@ export const wardrobe: CaseStudy = {
     'Colour only works when the garment stands apart from the form. For patterned ' +
       'pieces I segment in 2D and lift the result back to 3D: render the scan from the ' +
       'front and back, click a few points on the garment and the form, let SAM draw the ' +
-      'mask, and keep every face whose centre falls inside it.',
+      'mask, and keep every face whose centre falls inside it. The current version ' +
+      'drops the clicks: GroundingDINO finds the garment in 12 renders, each face is ' +
+      'judged only by the views that can see it, and a graph cut over the mesh turns ' +
+      'their votes into one clean edge.',
     'A second track starts from product photos instead of a scanner. There a ' +
       'brown dress on a model with warm skin defeated colour thresholds entirely, and ' +
       'SAM prompted by points kept grabbing arms. Asking GroundingDINO for “dress” ' +
@@ -576,15 +579,17 @@ export const wardrobeScans: ScanSet = {
     alt: 'A LiDAR scan of a striped blue shirt on a beige dress form, with the form’s neck post and stand legs showing.',
   },
   caption:
-    'Drag to turn, scroll or pinch to zoom. Meshes are decimated to about a quarter of ' +
-    'their faces for the web.',
+    'Isolated cuts are automatic: 12 rendered views, each masked by Grounded-SAM, a ' +
+    'vote per mesh face, and a graph cut that keeps the edge clean. Drag to turn, ' +
+    'scroll or pinch to zoom. Meshes are decimated to about a quarter of their faces ' +
+    'for the web.',
   garments: [
     {
       id: 'blue',
       label: 'Striped shirt',
       note:
-        'The test garment for every isolation method, cut out by colour. The stripes ' +
-        'survive because UVs are untouched.',
+        'The test garment for every isolation method. The stripes survive the cut ' +
+        'because UVs are untouched.',
       stages: [
         { label: 'Scan', model: scan('blueshirt-scan') },
         { label: 'Isolated', model: scan('blueshirt-isolated') },
@@ -593,7 +598,9 @@ export const wardrobeScans: ScanSet = {
     {
       id: 'polka',
       label: 'Polka-dot jacket',
-      note: 'A patterned jacket colour cannot separate, cut out with SAM from about a dozen clicks per view.',
+      note:
+        'A patterned jacket colour cannot separate. Its bow was missed by half the ' +
+        'views and kept by the vote.',
       stages: [
         { label: 'Scan', model: scan('polkajacket-scan') },
         { label: 'Isolated', model: scan('polkajacket-isolated') },
@@ -602,7 +609,9 @@ export const wardrobeScans: ScanSet = {
     {
       id: 'green',
       label: 'Green shirt',
-      note: 'Isolated from front and back renders; a face is kept if either view’s mask covers it.',
+      note:
+        'Turn it into the neckline: the dress form behind the open front is gone, ' +
+        'cut away along with the neck post.',
       stages: [
         { label: 'Scan', model: scan('greenshirt-scan') },
         { label: 'Isolated', model: scan('greenshirt-isolated') },
