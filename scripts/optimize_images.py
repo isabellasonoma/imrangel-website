@@ -105,7 +105,6 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("work-finprint-gold.png", "work-finprint-gold.png", max_edge=GRAPHIC_MAX_EDGE),
     Asset("work-echobuild-atlas.png", "work-echobuild-atlas.jpg", quality=86),
     Asset("work-finprint-review.png", "work-finprint-review.jpg", quality=86),
-    Asset("work-industry-icons.png", "work-industry-icons.jpg", quality=86),
     Asset("work-karstr-browse.png", "work-karstr-browse.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-clip-card.png", "work-karstr-clip-card.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-md-preview.png", "work-karstr-md-preview.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
@@ -123,7 +122,6 @@ NAMED_ASSETS: tuple[Asset, ...] = (
           max_edge=SCREEN_MAX_EDGE),
     Asset("IMG1608-R01-023A.jpg", "project-wardrobe.jpg"),
     Asset("seals.jpg", "project-sct.jpg"),
-    Asset("IMG1607-R01-024A.jpg", "project-dev-dashboard.jpg"),
 )
 
 # Photo-journal galleries, in the archive's own spelling.

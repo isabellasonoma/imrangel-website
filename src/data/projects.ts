@@ -346,41 +346,6 @@ export const controlsWork: readonly CaseStudy[] = [
   },
 ];
 
-/** Smaller pieces of the same work, shown as cards. */
-export const controlsProjects: readonly Project[] = [
-  {
-    id: 'industry-icons',
-    title: 'Industry Icon System',
-    summary:
-      'One set of industry icons shared by Fin Print and echobuild. Each figure is cut ' +
-      'from a public-domain natural-history plate and composed with Pillow into light ' +
-      'and dark badges, line-work stamps and single-colour SVG glyphs, chosen over ' +
-      'four review rounds.',
-    stack: ['Python', 'Pillow', 'SVG', 'Design systems'],
-    cover: {
-      file: 'work-industry-icons.jpg',
-      alt:
-        'An options board titled “Industry icons, round 4”, with rows of candidate ' +
-        'data-center and semiconductor badges, the picked option outlined in red.',
-    },
-  },
-  {
-    id: 'dev-dashboard',
-    title: 'Workspace Dashboard',
-    summary:
-      'One local page for every repository I work in: branches, uncommitted work, ' +
-      'commits and issue logs, plus what AI coding assistance and local models cost in ' +
-      'tokens, GPU and minutes. It ships cross-repo issue tracking and git hooks that ' +
-      'refuse any commit containing an applicant’s identity, checked by keyed hashes ' +
-      'so the identities themselves are never logged.',
-    stack: ['Python', 'Git', 'JavaScript', 'Privacy engineering'],
-    cover: {
-      file: 'project-dev-dashboard.jpg',
-      alt: 'Sunlit arcade of carved stone columns and arches around a cloister garden.',
-    },
-  },
-];
-
 /** Products and design: personal and freelance work. */
 export const karstr: CaseStudy = {
   id: 'karstr',
@@ -616,12 +581,6 @@ export const wardrobeScans: ScanSet = {
         { label: 'Scan', model: scan('greenshirt-scan') },
         { label: 'Isolated', model: scan('greenshirt-isolated') },
       ],
-    },
-    {
-      id: 'huipil',
-      label: 'Huipil, flat',
-      note: 'An embroidered huipil laid flat on the floor: the first scan, before the dress form, and the one Phase 1 was judged on.',
-      stages: [{ label: 'Flat-laid scan', model: scan('huipil-flat') }],
     },
   ],
 };

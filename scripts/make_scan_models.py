@@ -47,8 +47,6 @@ MODELS = [
      f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/mannequin_scan/greenshirt.jpg', 90_000),
     ('greenshirt-isolated', f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt_sam_auto.obj',
      f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt.jpg', 70_000),
-    ('huipil-flat', f'{G}/9cfeb861-2d3e-47e1-bbee-c6470919c041/scan/Scaniverse_2026_06_23_190643.obj',
-     f'{G}/9cfeb861-2d3e-47e1-bbee-c6470919c041/scan/Scaniverse_2026_06_23_190643.jpg', 70_000),
 ]
 
 
