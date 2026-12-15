@@ -34,18 +34,18 @@ G = 'data/garments'
 MODELS = [
     ('polkajacket-scan', f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/mannequin_scan/polkajacket.obj',
      f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/mannequin_scan/polkajacket.jpg', 90_000),
-    # Isolated cuts come from wardrobe-robot's automatic multi-view method
-    # (apps/pipeline/isolate_auto.py): 12 text-prompted SAM views, a vote per
-    # face and a graph cut.
-    ('polkajacket-isolated', f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/isolated/polkajacket_sam_auto.obj',
+    # Isolated cuts are the pipeline's final output (<name>_sam.obj, written by
+    # run.py or isolate_auto.py --publish): 12 text-prompted SAM views, a vote
+    # per face, a graph cut and a smoothed cut line.
+    ('polkajacket-isolated', f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/isolated/polkajacket_sam.obj',
      f'{G}/d0b5ac76-49f4-4167-beac-eb166ae4abef/isolated/polkajacket.jpg', 70_000),
     ('blueshirt-scan', f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/mannequin_scan/blueshirt.obj',
      f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/mannequin_scan/blueshirt.jpg', 90_000),
-    ('blueshirt-isolated', f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/isolated/blueshirt_sam_auto.obj',
+    ('blueshirt-isolated', f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/isolated/blueshirt_sam.obj',
      f'{G}/dfb22ece-47e7-4d1a-ac02-6a8bc891920a/mannequin_scan/blueshirt.jpg', 70_000),
     ('greenshirt-scan', f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/mannequin_scan/greenshirt.obj',
      f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/mannequin_scan/greenshirt.jpg', 90_000),
-    ('greenshirt-isolated', f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt_sam_auto.obj',
+    ('greenshirt-isolated', f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt_sam.obj',
      f'{G}/8e874d90-7986-4a85-a3b7-db23e4f85aae/isolated/greenshirt.jpg', 70_000),
 ]
 

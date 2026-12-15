@@ -137,6 +137,28 @@ def main() -> None:
         columns=2,
     )
 
+    # The automatic pipeline, stage by stage, from the images
+    # apps/pipeline/isolate_auto.py publishes for the striped shirt.
+    st = "blueshirt_stage_"
+    board(
+        [
+            (Image.open(iso / "blueshirt_views.png"),
+             "1 · Find", "12 renders: GroundingDINO box, SAM mask"),
+            (Image.open(iso / f"{st}visibility_y0.png"),
+             "2 · See", "Darker: seen by more views"),
+            (Image.open(iso / f"{st}vote_y0.png"),
+             "3 · Vote", "Share of views with it in the mask"),
+            (Image.open(iso / f"{st}cut_graphcut.png"),
+             "4 · Cut", "Graph cut; yellow faces it changed"),
+            (Image.open(iso / f"{st}edge_before.png"),
+             "5 · Edge, before", "The cut line, zoomed in"),
+            (Image.open(iso / f"{st}edge_after.png"),
+             "6 · Edge, after", "Smoothed; grey is the old line"),
+        ],
+        OUT / "work-wardrobe-auto.png",
+        columns=3,
+    )
+
     board(
         [
             (Image.open(iso / "polkajacket_render_front_prompt.png"),

@@ -463,6 +463,7 @@ export const wardrobe: CaseStudy = {
     'Five garments scanned, up to 346,000 faces and an 8K texture atlas each',
     'Every isolation attempt logged with images: three approaches on scans, nine on product photos',
     'The shirt, cut by colour: 242,796 of 304,429 faces kept, stripes intact',
+    'Automatic pipeline: 12 Grounded-SAM views, a vote per face and a graph cut; no dress form left on any of three garments',
     'Grounded-SAM: clean masks on 6 of 6 test photos, then run on six more clipped garments',
     'Garments placed on an SMPL body, after shimming chumpy so its model files load on modern Python',
   ],
@@ -495,6 +496,20 @@ export const wardrobe: CaseStudy = {
         'second, the white SAM mask of the jacket on black; third, the scan tinted ' +
         'green where faces are kept and red on the form’s neck and torso.',
       caption: 'For a patterned jacket: a few clicks, a SAM mask, and a keep-or-drop test per face.',
+    },
+    {
+      file: 'work-wardrobe-auto.jpg',
+      alt:
+        'Six panels of the automatic pipeline on the striped shirt. First, a sheet of ' +
+        'twelve renders with the shirt masked green and the form red; second, the scan ' +
+        'shaded blue by how many views see each face; third, each face coloured by its ' +
+        'vote, the shirt green and the form, neck and stand red; fourth, the graph cut, ' +
+        'with a few changed faces in yellow; fifth and sixth, a close-up of the V ' +
+        'neckline cut, jagged before smoothing and clean after.',
+      caption:
+        'The current pipeline, with no clicks: find the garment in 12 renders, count ' +
+        'which views see each face, vote, cut the whole mesh at once, and smooth the ' +
+        'edge. The textured result is in the viewer below.',
     },
     {
       file: 'work-wardrobe-luma.jpg',
