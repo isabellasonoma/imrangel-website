@@ -1,6 +1,9 @@
 ---
 import ZoomImage from './ZoomImage.astro';
+import FeatureList from './FeatureList.astro';
+import ToolList from './ToolList.astro';
 import { resolve } from '../lib/images';
+import { url } from '../lib/paths';
 import type { CaseStudy } from '../data/projects';
 
 interface Props {
@@ -25,15 +28,18 @@ const row = figures.length > 1 || !lead ? figures : [];
       <h3 class="study__title" id={headingId}>{study.title}</h3>
       {study.summary.map((paragraph) => <p class="study__summary">{paragraph}</p>)}
 
+      {study.features && <FeatureList features={study.features} />}
+
       <h4 class="visually-hidden">Highlights</h4>
       <ul class="study__highlights">
         {study.highlights.map((item) => <li>{item}</li>)}
       </ul>
 
-      <h4 class="visually-hidden">Tools used</h4>
-      <ul class="study__stack">
-        {study.stack.map((tool) => <li>{tool}</li>)}
-      </ul>
+      <ToolList tools={study.tools} />
+
+      {study.more && (
+        <a class="button study__more" href={url(study.more.href)}>{study.more.label} →</a>
+      )}
     </div>
 
     {lead && (
@@ -170,23 +176,8 @@ const row = figures.length > 1 || !lead ? figures : [];
     margin-top: var(--space-3xs);
   }
 
-  .study__stack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3xs) var(--space-2xs);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .study__stack li {
-    padding: 0.15rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background-color: var(--color-surface-sunken);
-    color: var(--color-ink-subtle);
-    font-size: var(--text-xs);
-    letter-spacing: 0.01em;
+  .study__more {
+    margin-top: var(--space-md);
   }
 
   .study__figure :global(img) {

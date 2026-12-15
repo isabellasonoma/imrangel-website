@@ -3,7 +3,7 @@
 Personal portfolio and photo journal for Isabella Maria Rangel — built with
 [Astro](https://astro.build), deployed as a static site.
 
-Four pages (home, portfolio, photo journal, about) generated from shared
+Five pages (home, portfolio, a Karstr feature page, photo journal, about) generated from shared
 layouts and typed data files, with an optional WebGL hero scene that loads only
 when it can actually be used.
 
@@ -78,6 +78,19 @@ automatically. Alt text is required by the type — that is deliberate.
 
 Add an entry to `projects` in `src/data/projects.ts`. Same idea: a `cover`
 photo with alt text, a summary, and the `stack` list rendered as tags.
+
+A case study (`karstr`, `sctTracker`, `patternYardage`, `wardrobe` in the same
+file) is larger: `features` names what it does, one sentence each, and `tools`
+gives every model or tool with the job it does there (`{ name, role }`). A study
+with `more` links to a page of its own.
+
+### The Karstr page
+
+`src/pages/karstr.astro`, with its content in `src/data/karstr.ts`: the purpose,
+one section per feature (summary, details, screenshots, the tools it uses) and
+the models and tools grouped by kind. Its screenshots were taken from a scratch
+copy of the vault at 1440×900 @2x and go through `npm run images` like every
+other image.
 
 ### Navigation, name, analytics
 

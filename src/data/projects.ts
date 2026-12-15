@@ -25,6 +25,21 @@ export interface Figure extends Photo {
   caption?: string;
 }
 
+/** A model, library or service, and the job it does in the project. */
+export interface Tool {
+  name: string;
+  /** One plain sentence: what it does here, not what it is in general. */
+  role: string;
+}
+
+/** One thing the product does, named and explained in a sentence. */
+export interface Feature {
+  name: string;
+  text: string;
+  /** Optional link to where the feature is shown in detail. */
+  href?: string;
+}
+
 /** One step of a walkthrough: an image, a short name and a plain explanation. */
 export interface ProcessStep extends Photo {
   title: string;
@@ -42,9 +57,14 @@ export interface CaseStudy {
   context: string;
   /** One string per paragraph. */
   summary: readonly string[];
+  /** What it does, one named feature per entry. */
+  features?: readonly Feature[];
   /** Headline facts, rendered as a short list. */
   highlights: readonly string[];
-  stack: readonly string[];
+  /** Models and tools, each with the job it does here. */
+  tools: readonly Tool[];
+  /** A page with the whole story, linked under the summary. */
+  more?: { href: string; label: string };
   /** Shown beside the text. Optional when the study shows a flow instead. */
   lead?: Figure;
   /** Shown in a grid beneath. */
@@ -182,14 +202,52 @@ export const karstr: CaseStudy = {
       'alongside SAM’s automatic masks, then eight derived forms — stickers, stamps, ' +
       'silhouettes, textures — that the app uses as buttons, badges and collage material.',
   ],
+  features: [
+    {
+      name: 'Clip',
+      text: 'One card on any page saves it as structured fields, from a computer or a phone.',
+      href: '/karstr#clip',
+    },
+    {
+      name: 'Keep',
+      text: 'Every record gets its own page, and records link themselves with the reason shown.',
+      href: '/karstr#records',
+    },
+    {
+      name: 'Read',
+      text: 'Saved pages, books and PDFs open in a reader with highlights, notes and a dictionary.',
+      href: '/karstr#read',
+    },
+    {
+      name: 'Plan',
+      text: 'Recipes are parsed into ingredients and steps, and meals, films and books go on a calendar.',
+      href: '/karstr#plan',
+    },
+    {
+      name: 'Write',
+      text: 'A notebook with three views: prose with citations, a collage board and a grid of cards.',
+      href: '/karstr#notebook',
+    },
+    {
+      name: 'Cut out',
+      text: 'Segmentation models cut figures out of saved pictures to use in collages.',
+      href: '/karstr#cutouts',
+    },
+  ],
   highlights: [
-    'Published on the Chrome Web Store; version 2.4.1 after 219 commits',
+    'Published on the Chrome Web Store; version 2.4.1',
     'Self-hosted FastAPI and SQLite server with full-text search behind Google sign-in',
-    'Phone capture through an installable web app, a bookmarklet and share sheets',
     'An MCP server with 13 read-only tools so AI assistants can search the vault',
     '964 figures cut from 117 plates, unattended',
   ],
-  stack: ['JavaScript', 'Chrome MV3', 'Python', 'FastAPI', 'SQLite', 'SAM', 'GroundingDINO'],
+  tools: [
+    { name: 'SAM', role: 'Traces the outline of a figure from a click, or from a box it is given.' },
+    { name: 'GroundingDINO', role: 'Finds what a record’s title names, so SAM knows where to look.' },
+    { name: 'Defuddle', role: 'Turns an article into clean Markdown when it is clipped.' },
+    { name: 'FastAPI + SQLite', role: 'The private server: records, search and every write.' },
+    { name: 'Chrome MV3', role: 'The extension: site scrapers and the clip card.' },
+  ],
+  more: { href: '/karstr', label: 'Every feature, with screenshots' },
   lead: {
     file: 'work-karstr-browse.jpg',
     alt:
@@ -209,34 +267,11 @@ export const karstr: CaseStudy = {
       caption: 'The clip card on a product page: 12 specifications captured in one click.',
     },
     {
-      file: 'work-karstr-md-preview.jpg',
-      alt:
-        'A blog post captured as Markdown: the preview panel, under a malachite band, ' +
-        'shows the article’s figure and text with its site and 2,139-word count, beside ' +
-        'the clip card with site, category and description.',
-      caption: 'An article captured as Markdown, previewed before it is kept.',
-    },
-    {
-      file: 'work-karstr-annotator.jpg',
-      alt:
-        'A saved article with passages highlighted in pink and an Annotations panel ' +
-        'open at the lower left listing 13 highlights and notes for the page.',
-      caption: 'Back on a saved page: highlights painted in place, notes in the panel.',
-    },
-    {
       file: 'work-karstr-notes-board.jpg',
       alt:
         'A Karstr note in Board view: a collage of cut-out rocks, a starfish, seashells ' +
         'and quartz on a cream page, beside a Sources column listing the plates they came from.',
       caption: 'A notebook board, collaged from figures cut out of the vault’s plates.',
-    },
-    {
-      file: 'work-karstr-notes-grid.jpg',
-      alt:
-        'A Karstr note titled “Caving Knots” in Grid view: cards for the water knot, ' +
-        'double fisherman’s bend, prusik, clove hitch and figure-8 variations, each ' +
-        'naming its source site, beside a Sources column searched for “knot”.',
-      caption: 'A note in Grid view: a study sheet of knots gathered from four sites.',
     },
     {
       file: 'work-karstr-sam-board.jpg',
@@ -271,7 +306,19 @@ export const wardrobe: CaseStudy = {
     'No dress form left on any of three test garments',
     'The texture is never re-baked: every cut keeps the scan’s own fabric',
   ],
-  stack: ['Python', 'PyTorch', 'SAM', 'GroundingDINO', 'Graph cut', 'trimesh', 'Three.js'],
+  features: [
+    { name: 'Scan', text: 'A garment on a dress form, captured with an iPhone’s LiDAR as one textured mesh.' },
+    { name: 'Isolate', text: 'The garment is cut away from the form and stand automatically, in the steps below.' },
+    { name: 'View', text: 'Each result can be turned and zoomed in the browser, before and after the cut.' },
+  ],
+  tools: [
+    { name: 'GroundingDINO', role: 'Finds the garment in each rendered view from one word, such as “shirt”.' },
+    { name: 'SAM', role: 'Traces the garment’s outline inside the box GroundingDINO found.' },
+    { name: 'Graph cut', role: 'Labels the whole surface at once, so the cut follows the garment’s edge.' },
+    { name: 'trimesh', role: 'Cuts the mesh without touching its UVs, so the fabric texture survives.' },
+    { name: 'PyTorch', role: 'Runs both models, on a CPU.' },
+    { name: 'Three.js', role: 'Shows the scans and the cut garments in the viewer below.' },
+  ],
   lead: {
     file: 'work-wardrobe-hero.jpg',
     alt:
@@ -412,12 +459,19 @@ export const sctTracker: CaseStudy = {
       'Apps Script web app over one Google Sheet. The same model runs on the server and ' +
       'in the page, so every dashboard updates the moment a box is ticked.',
   ],
-  highlights: [
-    'Rates count only meetings held while someone sat on that committee',
-    'Records close after a grace period and reopen with a reason',
-    'Screenshots use invented people and businesses',
+  features: [
+    { name: 'Next meeting', text: 'Home opens on the next meeting, with its time and place.' },
+    { name: 'Attendance', text: 'One tick per person. A record closes after a grace period and reopens only with a reason.' },
+    { name: 'Fair rates', text: 'A rate counts only the meetings held while someone sat on that committee.' },
+    { name: 'Member record', text: 'Every member’s attendance, meeting by meeting, for each committee they sit on.' },
   ],
-  stack: ['Google Apps Script', 'Google Sheets API', 'JavaScript', 'Node'],
+  highlights: ['Screenshots use invented people and businesses'],
+  tools: [
+    { name: 'Google Apps Script', role: 'Hosts the web app and its server side, inside the organisation’s Google account.' },
+    { name: 'Google Sheets API', role: 'One workbook is the database: people, committees, meetings and marks.' },
+    { name: 'JavaScript', role: 'One attendance model runs on the server and in the page, so dashboards update instantly.' },
+    { name: 'Node', role: 'Tests that shared model, and builds the demo with invented data.' },
+  ],
   flow: [
     {
       file: 'work-sct-home.jpg',
@@ -469,12 +523,22 @@ export const patternYardage: CaseStudy = {
       'for overlap, and the app says what it assumed — a seam allowance it could not ' +
       'read, a piece with no grainline, a file it refuses because the pages are pictures.',
   ],
+  features: [
+    { name: 'Import', text: 'Reads a projector file, an A0 sheet or tiled print-at-home pages, joined by the lines they repeat.' },
+    { name: 'Check', text: 'Suggests a role for every line (cutting, fold, grain, tile border) with a reason, before anything is kept.' },
+    { name: 'Cutting list', text: 'Every piece, how many to cut, and each size’s outline.' },
+    { name: 'Marker', text: 'Lays every copy on one strip of fabric and searches for the shortest layout.' },
+    { name: 'Compare', text: 'Every size against the designer’s own yardage, with the saving and a lower bound.' },
+  ],
   highlights: [
-    'Joins tiled print-at-home pages by matching lines repeated across them',
-    'Suggests a role for every line — cutting, fold, grain, tile border — with a reason, before anything is kept',
     'On one trouser pattern, shorter than the designer’s own lay plan in seven of nine sizes, by up to 0.28 yd',
   ],
-  stack: ['Python', 'PyMuPDF', 'FastAPI', 'Simulated annealing', 'FFT placement'],
+  tools: [
+    { name: 'PyMuPDF', role: 'Reads the PDF’s vector lines, so outlines are exact rather than traced from pixels.' },
+    { name: 'FFT placement', role: 'Finds where each piece fits without overlap, as low and as far left as it can go.' },
+    { name: 'Simulated annealing', role: 'Searches the order and turns of the pieces for the shortest marker.' },
+    { name: 'FastAPI', role: 'Serves the web app and the cached layouts.' },
+  ],
   lead: {
     file: 'work-yardage-marker.jpg',
     alt:
