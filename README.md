@@ -113,8 +113,7 @@ screenshots beside them are of prototypes and invented data only.
 
 The Wardrobe Robot boards are composed from that project's debug screenshots
 by `scripts/make_wardrobe_figures.py --source ../wardrobe-robot`, which also
-writes into `raw-images/Images/`. Its e-commerce panels are flattened into
-silhouettes, because the source overlays sit on retailers' photos of models.
+writes into `raw-images/Images/`.
 
 To check which sources are present without writing anything:
 

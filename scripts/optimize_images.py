@@ -116,11 +116,7 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("work-wardrobe-blueshirt.png", "work-wardrobe-blueshirt.jpg", quality=86),
     Asset("work-wardrobe-sam.png", "work-wardrobe-sam.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-wardrobe-auto.png", "work-wardrobe-auto.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-wardrobe-dead-ends.png", "work-wardrobe-dead-ends.jpg", quality=86),
-    Asset("work-wardrobe-luma.png", "work-wardrobe-luma.jpg", quality=86),
     Asset("work-wardrobe-scan.png", "work-wardrobe-scan.jpg", quality=86),
-    Asset("work-wardrobe-photo-methods.png", "work-wardrobe-photo-methods.png",
-          max_edge=SCREEN_MAX_EDGE),
     Asset("IMG1608-R01-023A.jpg", "project-wardrobe.jpg"),
     Asset("seals.jpg", "project-sct.jpg"),
 )

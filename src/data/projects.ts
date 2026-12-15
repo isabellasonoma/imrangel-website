@@ -441,8 +441,7 @@ export const wardrobe: CaseStudy = {
       'capture, and built the pipeline that cleans each scan, cuts the garment away ' +
       'from the form, catalogues it in SQLite, and shows it in a Three.js viewer.',
     'Cutting the garment away was the hard part, and I logged every attempt against ' +
-      'one test garment, a striped blue shirt. Subtracting a scan of the bare form tore ' +
-      'holes wherever fabric sat close to it. What worked was classifying each of the ' +
+      'one test garment, a striped blue shirt. What worked first was classifying each of the ' +
       'scan’s 304,429 mesh faces by the colour of its texture: 80% came back as shirt, ' +
       'and the form, its neck and its stand fell away. Faces are filtered but their UV ' +
       'coordinates are never touched, so the cut-out keeps its stripes with no re-baking.',
@@ -480,15 +479,6 @@ export const wardrobe: CaseStudy = {
   },
   figures: [
     {
-      file: 'work-wardrobe-dead-ends.jpg',
-      alt:
-        'A blue mesh of the shirt after subtracting a scan of the bare form: the ' +
-        'neck post and stand legs remain, and a gap tears across the chest.',
-      caption:
-        'What came first: subtracting the bare form. It cannot tell fabric near the ' +
-        'form from the form.',
-    },
-    {
       file: 'work-wardrobe-sam.jpg',
       alt:
         'Three panels of a scanned navy polka-dot jacket on a dress form. First, the ' +
@@ -500,35 +490,16 @@ export const wardrobe: CaseStudy = {
     {
       file: 'work-wardrobe-auto.jpg',
       alt:
-        'Six panels of the automatic pipeline on the striped shirt. First, a sheet of ' +
+        'Five panels of the automatic pipeline on the striped shirt. First, a sheet of ' +
         'twelve renders with the shirt masked green and the form red; second, the scan ' +
         'shaded blue by how many views see each face; third, each face coloured by its ' +
         'vote, the shirt green and the form, neck and stand red; fourth, the graph cut, ' +
-        'with a few changed faces in yellow; fifth and sixth, a close-up of the V ' +
-        'neckline cut, jagged before smoothing and clean after.',
+        'with a few changed faces in yellow; fifth, a close-up of the V neckline cut, ' +
+        'the smoothed line in red over the jagged original in grey.',
       caption:
         'The current pipeline, with no clicks: find the garment in 12 renders, count ' +
         'which views see each face, vote, cut the whole mesh at once, and smooth the ' +
         'edge. The textured result is in the viewer below.',
-    },
-    {
-      file: 'work-wardrobe-luma.jpg',
-      alt:
-        'The polka-dot jacket isolated from two captures side by side: the LiDAR scan ' +
-        'cleanly green across the jacket, and the Luma AI mesh green with several red ' +
-        'bands missed across the sleeves and back.',
-      caption: 'Same garment, two capture methods. The LiDAR scan gave the cleaner cut.',
-    },
-    {
-      file: 'work-wardrobe-photo-methods.png',
-      alt:
-        'Four silhouettes of the same product photo, garment in green and body in clay. ' +
-        'Colour thresholding marks almost nothing as dress; SAM from one point spills ' +
-        'onto the arms and legs; SAM with more points is close but loses the hem by the ' +
-        'hands; Grounded-SAM, inside an amber detection box, gets the dress alone.',
-      caption:
-        'The photo track, four of the nine logged attempts. Drawn as silhouettes, because the ' +
-        'source images are a retailer’s photographs of a model.',
     },
   ],
 };
