@@ -482,6 +482,23 @@ export const designProjects: readonly Project[] = [
       alt: 'A bonsai juniper in a dark pot, photographed alone against a pale wall.',
     },
   },
+  {
+    id: 'pattern-yardage',
+    title: 'Pattern Yardage',
+    summary:
+      'Reads a sewing pattern PDF — projector, A0 or tiled print-at-home pages — and ' +
+      'works out every piece, how many to cut and each size’s outline, then lays every ' +
+      'copy on one strip of fabric to find the least yardage. Grain is a constraint: ' +
+      'pieces turn only end for end. On a trouser pattern it matched or beat the ' +
+      'designer’s own lay plan in eight of nine sizes, by up to a quarter yard.',
+    stack: ['Python', 'PyMuPDF', 'FastAPI', 'Simulated annealing', 'FFT placement'],
+    cover: {
+      file: 'project-yardage.jpg',
+      alt:
+        'Harbor seals hauled out in a long line on a sandbar at a river mouth, with ' +
+        'geese and driftwood behind them and one seal’s head above the water.',
+    },
+  },
 ];
 
 /** Products and design: the board attendance app, with screenshots of invented data. */

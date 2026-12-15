@@ -114,7 +114,7 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("work-karstr-notes-grid.png", "work-karstr-notes-grid.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-sam-board.png", "work-karstr-sam-board.jpg", quality=86),
     Asset("IMG1608-R01-023A.jpg", "project-wardrobe.jpg"),
-    Asset("seals.jpg", "project-sct.jpg"),
+    Asset("seals.jpg", "project-yardage.jpg"),
     Asset("IMG1607-R01-024A.jpg", "project-dev-dashboard.jpg"),
 )
 
