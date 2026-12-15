@@ -12,6 +12,7 @@ import {
   controlsProjects,
   karstr,
   sctTracker,
+  patternYardage,
   designProjects,
 } from '../data/projects';
 
@@ -72,6 +73,7 @@ const cover = resolve(thesis.cover);
 
     <CaseStudy study={karstr} />
     <CaseStudy study={sctTracker} />
+    <CaseStudy study={patternYardage} />
 
     <div class="projects projects--follow">
       {designProjects.map((project) => <ProjectCard project={project} />)}

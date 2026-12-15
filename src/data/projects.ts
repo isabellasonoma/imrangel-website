@@ -482,23 +482,6 @@ export const designProjects: readonly Project[] = [
       alt: 'A bonsai juniper in a dark pot, photographed alone against a pale wall.',
     },
   },
-  {
-    id: 'pattern-yardage',
-    title: 'Pattern Yardage',
-    summary:
-      'Reads a sewing pattern PDF — projector, A0 or tiled print-at-home pages — and ' +
-      'works out every piece, how many to cut and each size’s outline, then lays every ' +
-      'copy on one strip of fabric to find the least yardage. Grain is a constraint: ' +
-      'pieces turn only end for end. On a trouser pattern it matched or beat the ' +
-      'designer’s own lay plan in eight of nine sizes, by up to a quarter yard.',
-    stack: ['Python', 'PyMuPDF', 'FastAPI', 'Simulated annealing', 'FFT placement'],
-    cover: {
-      file: 'project-yardage.jpg',
-      alt:
-        'Harbor seals hauled out in a long line on a sandbar at a river mouth, with ' +
-        'geese and driftwood behind them and one seal’s head above the water.',
-    },
-  },
 ];
 
 /** Products and design: the board attendance app, with screenshots of invented data. */
@@ -548,6 +531,59 @@ export const sctTracker: CaseStudy = {
         'committee chips, then a bar per committee with a square per meeting — gold ' +
         'for present, outlined for absent — and the count and rate at the end of each row.',
       caption: 'A member’s record, meeting by meeting.',
+    },
+  ],
+};
+
+/** Products and design: the sewing-pattern marker, with screenshots of real patterns. */
+export const patternYardage: CaseStudy = {
+  id: 'pattern-yardage',
+  title: 'Pattern Yardage',
+  context: 'Python web app · personal project · 2026',
+  summary: [
+    'A sewing pattern says how much fabric to buy, and the figure is usually generous. ' +
+      'Pattern Yardage reads the pattern’s own PDF — a projector file, an A0 sheet or ' +
+      'dozens of tiled print-at-home pages — and finds every piece, how many to cut and ' +
+      'each size’s outline. It then lays every copy on one strip of fabric, the layout ' +
+      'cutters call a marker, and searches for the shortest one.',
+    'Grain is treated as a rule, not a preference: pieces only turn end for end unless ' +
+      'one is wider than the fabric. Every layout is checked against the exact outlines ' +
+      'for overlap, and the app says what it assumed — a seam allowance it could not ' +
+      'read, a piece with no grainline, a file it refuses because the pages are pictures.',
+  ],
+  highlights: [
+    'Joins tiled print-at-home pages by matching lines repeated across them',
+    'Suggests a role for every line — cutting, fold, grain, tile border — with a reason, before anything is kept',
+    'On one trouser pattern, shorter than the designer’s own lay plan in seven of nine sizes, by up to 0.28 yd',
+  ],
+  stack: ['Python', 'PyMuPDF', 'FastAPI', 'Simulated annealing', 'FFT placement'],
+  lead: {
+    file: 'work-yardage-marker.jpg',
+    alt:
+      'The Pattern Yardage app with a trouser pattern in size XL on 59-inch fabric: ' +
+      'two fronts, two backs and two frill strips nested on a strip of fabric, above ' +
+      'the result — 1½ yards to buy, 0.29 less than the pattern’s 1.74, 74% of the ' +
+      'fabric used. Size, fabric width, seam allowance and search controls run down the left.',
+    caption: 'A trouser marker in size XL: 1½ yards where the pattern asks for 1.74.',
+  },
+  figures: [
+    {
+      file: 'work-yardage-roles.jpg',
+      alt:
+        'The import preview for an apron’s print-at-home file: pages 2 to 8 joined into ' +
+        'one 40 by 15 inch sheet, the cutting line in orange, the fold in purple, tile ' +
+        'borders and alignment circles in blue and illustrations in pink, with page ' +
+        'thumbnails on the left and the piece it gives on the right.',
+      caption: 'Seven tiled pages joined into one sheet, each line given a role to check.',
+    },
+    {
+      file: 'work-yardage-sizes.jpg',
+      alt:
+        'The cutting list — waist elastic, back, bottom frill and front with their printed ' +
+        'cut counts — and a table of every size from XS to 5XL on 59-inch fabric comparing ' +
+        'the pattern’s yardage with the optimised layout, the saving, the fabric used and ' +
+        'the lower bound.',
+      caption: 'Every size against the designer’s lay plan: shorter in seven, longer in the two largest.',
     },
   ],
 };
