@@ -3,21 +3,23 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CaseStudy from '../components/CaseStudy.astro';
+import ScanViewer from '../components/ScanViewer.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
 import { resolve, image } from '../lib/images';
 import { url } from '../lib/paths';
 import {
   thesis,
   projects,
-  controlsWork,
-  controlsProjects,
   karstr,
   sctTracker,
   patternYardage,
+  wardrobe,
+  wardrobeSteps,
+  wardrobeScans,
   designProjects,
 } from '../data/projects';
 
 const sections = [
-  { id: 'controls', label: 'Project controls' },
   { id: 'products', label: 'Products & design' },
   { id: 'thesis', label: 'Thesis' },
   { id: 'data', label: 'Data' },
@@ -29,7 +31,7 @@ const cover = resolve(thesis.cover);
 
 <BaseLayout
   title="Portfolio"
-  description="Software, research and data science work by Isabella Maria Rangel: schedule analytics and forecasting for construction project controls, the Karstr web clipper, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
+  description="Software, research and data science work by Isabella Maria Rangel: the Karstr web clipper, 3D garment scanning, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
 >
   <div class="container">
     <h1 class="page-title">Portfolio</h1>
@@ -51,23 +53,6 @@ const cover = resolve(thesis.cover);
     decoding="async"
   />
 
-  <section class="container section" id="controls" aria-labelledby="controls-heading">
-    <h2 class="section__title" id="controls-heading">Project controls</h2>
-    <p class="section__intro">
-      At ORCAS Project Controls I build the software behind our scheduling and
-      business development: tools that read, reschedule and forecast construction
-      schedules for some of the largest projects in the country. Client names and
-      schedules are confidential, so the figures below are aggregate results,
-      synthetic illustrations, or screenshots with invented data.
-    </p>
-
-    {controlsWork.map((study) => <CaseStudy study={study} />)}
-
-    <div class="projects projects--follow">
-      {controlsProjects.map((project) => <ProjectCard project={project} />)}
-    </div>
-  </section>
-
   <section class="container section" id="products" aria-labelledby="products-heading">
     <h2 class="section__title" id="products-heading">Products &amp; design</h2>
 
@@ -75,9 +60,18 @@ const cover = resolve(thesis.cover);
     <CaseStudy study={sctTracker} />
     <CaseStudy study={patternYardage} />
 
-    <div class="projects projects--follow">
-      {designProjects.map((project) => <ProjectCard project={project} />)}
-    </div>
+    <CaseStudy study={wardrobe}>
+      <ProcessSteps title="How the cut is made" steps={wardrobeSteps} />
+      <ScanViewer scans={wardrobeScans} heading="Explore the result" />
+    </CaseStudy>
+
+    {
+      designProjects.length > 0 && (
+        <div class="projects projects--follow">
+          {designProjects.map((project) => <ProjectCard project={project} />)}
+        </div>
+      )
+    }
   </section>
 
   <section class="container section" id="thesis" aria-labelledby="thesis-heading">
@@ -156,13 +150,6 @@ const cover = resolve(thesis.cover);
   .section {
     margin-block: var(--space-2xl);
     scroll-margin-top: var(--space-md);
-  }
-
-  .section__intro {
-    max-width: var(--width-content);
-    margin: calc(var(--space-md) * -1) auto var(--space-xl);
-    color: var(--color-ink-muted);
-    text-align: center;
   }
 
   .jump ul {

@@ -105,11 +105,11 @@ also:
 - strips EXIF, which on camera files includes GPS coordinates;
 - bounds each image to the largest size the site would ever serve.
 
-The portfolio's work charts are drawn rather than photographed, because the
-schedule tooling runs on confidential client data. `scripts/make_work_figures.py`
-redraws them into `raw-images/Images/` from aggregate results and one synthetic
-network; run it before `npm run images` if a number changes. The work
-screenshots beside them are of prototypes and invented data only.
+The Wardrobe Robot figures (the before/after hero, the three pipeline steps
+and the viewer poster) are rendered in the site's palette by
+`scripts/make_wardrobe_figures.py --source ../wardrobe-robot`, which rebuilds
+the striped shirt's cut from that checkout's local scan data and writes into
+`raw-images/Images/`. It needs numpy, Pillow, scipy and PyMaxflow.
 
 To check which sources are present without writing anything:
 
@@ -154,6 +154,24 @@ const { createHeroScene } = await import('/src/lib/hero-scene.ts');
 const handle = await createHeroScene(rootEl, canvasEl, { reducedMotion: true });
 handle.destroy();
 ```
+
+### The scan viewer
+
+`src/lib/scan-viewer.ts` and `src/components/ScanViewer.astro` follow the same
+rules, with one change: the models are 2–3 MB each, so nothing is fetched until
+the reader presses **View in 3D**. The poster image is the page until then.
+
+The models in `public/models/wardrobe/` are built from a wardrobe-robot
+checkout (needs `pymeshlab`, `trimesh`, `numpy`, `Pillow`):
+
+```bash
+python scripts/make_scan_models.py --source ../wardrobe-robot
+```
+
+Each Scaniverse OBJ is decimated with UV-preserving edge collapse, its 8K atlas
+is resized to a 2048px JPEG, and normals are dropped, since scan lighting is
+baked into the texture and the viewer renders unlit. Flat-laid scans are
+detected by their height and framed from above.
 
 If you later want declarative 3D, add `@astrojs/react` and React Three Fiber
 and mount it as an island — the loading and teardown rules above still apply.

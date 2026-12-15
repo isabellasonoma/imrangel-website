@@ -93,19 +93,8 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("3150-04.jpg", "project-hk-ipo.jpg"),
     Asset("IMG1607-R01-035A.jpg", "project-zillow.jpg"),
     Asset("IMG1607-R01-027A.jpg", "project-vaccine.jpg"),
-    # Portfolio: work. Charts come from scripts/make_work_figures.py; the
-    # screenshots are of prototypes and demo data only, never client or
-    # applicant data.
-    Asset("work-cpm-push.png", "work-cpm-push.png", max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-delay-transmission.png", "work-delay-transmission.png",
-          max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-gate-watch.png", "work-gate-watch.png", max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-echobuild-ranks.png", "work-echobuild-ranks.png",
-          max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-finprint-gold.png", "work-finprint-gold.png", max_edge=GRAPHIC_MAX_EDGE),
-    Asset("work-echobuild-atlas.png", "work-echobuild-atlas.jpg", quality=86),
-    Asset("work-finprint-review.png", "work-finprint-review.jpg", quality=86),
-    Asset("work-industry-icons.png", "work-industry-icons.jpg", quality=86),
+    # Portfolio: personal and freelance work. Screenshots are of the user's
+    # own apps and data.
     Asset("work-karstr-browse.png", "work-karstr-browse.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-clip-card.png", "work-karstr-clip-card.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-md-preview.png", "work-karstr-md-preview.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
@@ -113,9 +102,15 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("work-karstr-notes-board.png", "work-karstr-notes-board.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-notes-grid.png", "work-karstr-notes-grid.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-sam-board.png", "work-karstr-sam-board.jpg", quality=86),
+    # Wardrobe Robot boards come from scripts/make_wardrobe_figures.py.
+    Asset("work-wardrobe-hero.jpg", "work-wardrobe-hero.jpg", quality=86),
+    Asset("work-wardrobe-scan.jpg", "work-wardrobe-scan.jpg", quality=86),
+    Asset("work-wardrobe-step-find.jpg", "work-wardrobe-step-find.jpg", quality=86),
+    Asset("work-wardrobe-step-see.png", "work-wardrobe-step-see.png"),
+    Asset("work-wardrobe-step-decide.png", "work-wardrobe-step-decide.png"),
+    Asset("work-wardrobe-step-smooth.png", "work-wardrobe-step-smooth.jpg", quality=86),
     Asset("IMG1608-R01-023A.jpg", "project-wardrobe.jpg"),
     Asset("seals.jpg", "project-sct.jpg"),
-    Asset("IMG1607-R01-024A.jpg", "project-dev-dashboard.jpg"),
 )
 
 # Photo-journal galleries, in the archive's own spelling.
