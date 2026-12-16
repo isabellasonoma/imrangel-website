@@ -1,0 +1,251 @@
+---
+import PoolFigure from './PoolFigure.astro';
+import { url } from '../../lib/paths';
+import type { CaseStudy } from '../../data/projects';
+
+/**
+ * One case study as a tide-pool panel: the same `CaseStudy` data the main
+ * portfolio renders, laid out for the pool. Extra content (the wardrobe's
+ * process steps) goes in the default slot, after the figures.
+ */
+interface Props {
+  study: CaseStudy;
+  /** A small label above the title, e.g. the section the study opens. */
+  eyebrow?: string;
+}
+
+const { study, eyebrow } = Astro.props;
+const headingId = `${study.id}-title`;
+---
+
+<article class="study" aria-labelledby={headingId}>
+  <header>
+    {eyebrow && <p class="tp-eyebrow">{eyebrow}</p>}
+    <h2 class="tp-title" id={headingId}>{study.title}</h2>
+    <p class="study__context">{study.context}</p>
+  </header>
+
+  <slot name="lead" />
+  {study.lead && <PoolFigure figure={study.lead} wide />}
+
+  <div class="study__summary">
+    {study.summary.map((paragraph) => <p>{paragraph}</p>)}
+  </div>
+
+  {
+    study.more && (
+      <p>
+        <a class="tp-link" href={url(study.more.href)}>
+          {study.more.label} <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    )
+  }
+
+  {
+    study.features && (
+      <>
+        <h3 class="visually-hidden">What it does</h3>
+        <ul class="study__features">
+          {study.features.map((feature) => (
+            <li>
+              <span class="study__feature-name">
+                {feature.href ? <a href={url(feature.href)}>{feature.name}</a> : feature.name}
+              </span>
+              <span>{feature.text}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    study.highlights.length > 0 && (
+      <>
+        <h3 class="visually-hidden">Highlights</h3>
+        <ul class="tp-shells">
+          {study.highlights.map((item) => <li>{item}</li>)}
+        </ul>
+      </>
+    )
+  }
+
+  {
+    study.flow && (
+      <>
+        <h3 class="study__subhead">In use</h3>
+        <div class="tp-strip">
+          {study.flow.map((figure, index) => <PoolFigure figure={figure} step={index + 1} />)}
+        </div>
+      </>
+    )
+  }
+
+  {
+    study.figures && study.figures.length > 0 && (
+      <>
+        <h3 class="visually-hidden">Figures</h3>
+        <div class="tp-strip">
+          {study.figures.map((figure) => <PoolFigure figure={figure} />)}
+        </div>
+      </>
+    )
+  }
+
+  <slot />
+
+  <details class="study__tools">
+    <summary>Models &amp; tools <span>({study.tools.length})</span></summary>
+    <dl>
+      {
+        study.tools.map((tool) => (
+          <div>
+            <dt>{tool.name}</dt>
+            <dd>{tool.role}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </details>
+</article>
+
+<style>
+  .study {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .study__context {
+    margin: 0.4rem 0 0;
+    color: var(--tp-mist);
+    font-size: 0.9rem;
+    letter-spacing: 0.02em;
+  }
+
+  .study__summary p {
+    margin: 0 0 0.9rem;
+  }
+
+  .study__subhead {
+    margin: 0.4rem 0 -0.4rem;
+    font: 500 1.2rem/1.2 var(--font-display);
+    color: var(--tp-foam);
+  }
+
+  .study__features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 0.9rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .study__features li {
+    position: relative;
+    display: grid;
+    gap: 0.15rem;
+    padding-left: 1.6rem;
+    font-size: 0.92rem;
+    color: var(--tp-mist);
+  }
+
+  /* An anemone, seen from above: a coloured disc with a ring of tentacles. */
+  .study__features li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, var(--a-disc) 0 28%, transparent 30%),
+      repeating-conic-gradient(var(--a-tip) 0 12deg, transparent 12deg 24deg);
+    -webkit-mask: radial-gradient(circle, #000 0 70%, transparent 71%);
+    mask: radial-gradient(circle, #000 0 70%, transparent 71%);
+    filter: drop-shadow(0 0 6px var(--a-tip));
+  }
+
+  .study__features li:nth-child(6n + 1) { --a-disc: #8fe0b0; --a-tip: #c8ffd9; }
+  .study__features li:nth-child(6n + 2) { --a-disc: #ff6f8f; --a-tip: #ffd3de; }
+  .study__features li:nth-child(6n + 3) { --a-disc: #c9b4e8; --a-tip: #d36bff; }
+  .study__features li:nth-child(6n + 4) { --a-disc: #ffc28a; --a-tip: #fff0dc; }
+  .study__features li:nth-child(6n + 5) { --a-disc: #3a4a3f; --a-tip: #7dffcf; }
+  .study__features li:nth-child(6n + 6) { --a-disc: #ff3d6e; --a-tip: #ffd1dc; }
+
+  .study__feature-name {
+    color: var(--tp-foam);
+    font-weight: 600;
+  }
+
+  .study__feature-name a {
+    color: inherit;
+    text-decoration-color: rgba(255, 255, 255, 0.35);
+    text-underline-offset: 3px;
+  }
+
+  .study__tools {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1rem;
+  }
+
+  .study__tools summary {
+    cursor: pointer;
+    color: var(--tp-foam);
+    font: 500 1.05rem/1.3 var(--font-display);
+    list-style: none;
+  }
+
+  .study__tools summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .study__tools summary::before {
+    content: '+';
+    display: inline-block;
+    width: 1.2rem;
+    color: var(--tp-anemone);
+    transition: transform 300ms;
+  }
+
+  .study__tools[open] summary::before {
+    transform: rotate(45deg);
+  }
+
+  .study__tools summary span {
+    color: var(--tp-mist);
+    font: 400 0.85rem var(--font-sans);
+  }
+
+  .study__tools dl {
+    display: grid;
+    gap: 0.7rem;
+    margin: 1rem 0 0;
+  }
+
+  .study__tools div {
+    display: grid;
+    grid-template-columns: minmax(7rem, 10rem) 1fr;
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .study__tools dt {
+    color: var(--tp-foam);
+    font-weight: 600;
+  }
+
+  .study__tools dd {
+    margin: 0;
+    color: var(--tp-mist);
+  }
+
+  @media (max-width: 36rem) {
+    .study__tools div {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+</style>

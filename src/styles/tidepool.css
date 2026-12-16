@@ -1,0 +1,296 @@
+/*
+ * The tide-pool page's own look. It does not load base.css or tokens.css: the
+ * pool is a separate design, and nothing here leaks into the other pages.
+ */
+
+@property --tp-spin {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  --tp-abyss: #041619;
+  --tp-pool: #072a30;
+  --tp-foam: #eef6f2;
+  --tp-mist: #a9c9c3;
+  --tp-anemone: #ff7a9c;
+  --tp-kelp: #8fe0b0;
+  --tp-sand: #f2d7a6;
+  --tp-violet: #b7a6ff;
+  /* Abalone nacre, as a gradient: teal, periwinkle, orchid, pink, gold, mint. */
+  --tp-nacre: linear-gradient(
+    100deg,
+    #7fe3d4 0%,
+    #8aa6ff 18%,
+    #d79bff 34%,
+    #ff9ccf 50%,
+    #ffd89a 66%,
+    #9ff0c4 82%,
+    #7fe3d4 100%
+  );
+  --tp-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* Shown before the pool renders, and instead of it without WebGL. */
+  background:
+    radial-gradient(60rem 40rem at 80% 10%, rgba(127, 227, 212, 0.18), transparent 60%),
+    radial-gradient(50rem 40rem at 10% 60%, rgba(255, 122, 156, 0.12), transparent 60%),
+    radial-gradient(70rem 50rem at 60% 100%, rgba(183, 166, 255, 0.14), transparent 60%),
+    linear-gradient(180deg, #0a3a40 0%, var(--tp-abyss) 100%);
+  background-attachment: fixed;
+  color: var(--tp-foam);
+  font: 400 1rem/1.65 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--tp-sand);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(255, 122, 156, 0.45);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Type ------------------------------------------------------------------- */
+
+.tp-eyebrow {
+  margin: 0 0 0.6rem;
+  color: var(--tp-sand);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.tp-title,
+.tp-nacre-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  background: var(--tp-nacre);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tp-shimmer 14s linear infinite;
+}
+
+@keyframes tp-shimmer {
+  to {
+    background-position: 300% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-title,
+  .tp-nacre-text {
+    animation: none;
+  }
+}
+
+.tp-link {
+  color: var(--tp-sand);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(242, 215, 166, 0.4);
+  transition: border-color 200ms;
+}
+
+.tp-link:hover {
+  border-color: var(--tp-sand);
+}
+
+/* Panels: frosted water with a nacre edge --------------------------------- */
+
+.tp-panel {
+  position: relative;
+  padding: clamp(1.4rem, 3vw, 2.6rem);
+  border-radius: 34px 24px 38px 26px;
+  background: linear-gradient(160deg, rgba(10, 52, 60, 0.74), rgba(4, 22, 28, 0.82));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 40px 90px -40px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  pointer-events: auto;
+}
+
+.tp-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--tp-spin),
+    rgba(127, 227, 212, 0.9),
+    rgba(138, 166, 255, 0.5),
+    rgba(215, 155, 255, 0.85),
+    rgba(255, 156, 207, 0.4),
+    rgba(255, 216, 154, 0.85),
+    rgba(159, 240, 196, 0.4),
+    rgba(127, 227, 212, 0.9)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: tp-spin 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes tp-spin {
+  to {
+    --tp-spin: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-panel::before {
+    animation: none;
+  }
+}
+
+/* Lists, chips and strips ------------------------------------------------- */
+
+.tp-shells {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-shells li {
+  position: relative;
+  padding-left: 1.7rem;
+  font-size: 0.95rem;
+}
+
+/* A little abalone: an ear-shaped dab of nacre. */
+.tp-shells li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 1.05rem;
+  height: 0.75rem;
+  border-radius: 60% 45% 55% 40% / 60% 55% 45% 40%;
+  background: var(--tp-nacre);
+  background-size: 200% 100%;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.18);
+  transform: rotate(-14deg);
+}
+
+.tp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tp-chips li {
+  padding: 0.2rem 0.75rem;
+  border: 1px solid rgba(169, 201, 195, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--tp-mist);
+  font-size: 0.8rem;
+}
+
+.tp-strip {
+  display: flex;
+  gap: 1rem;
+  margin-inline: calc(-1 * clamp(1.4rem, 3vw, 2.6rem));
+  padding: 0.3rem clamp(1.4rem, 3vw, 2.6rem) 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: clamp(1.4rem, 3vw, 2.6rem);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(169, 201, 195, 0.4) transparent;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+
+.tp-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.35rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tp-nacre);
+  background-size: 250% 100%;
+  color: #0b2328;
+  font: 600 0.95rem/1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 12px 30px -12px rgba(255, 156, 207, 0.6);
+  transition:
+    background-position 900ms var(--tp-ease),
+    transform 300ms var(--tp-ease);
+}
+
+.tp-button:hover {
+  background-position: 100% 0;
+  transform: translateY(-2px);
+}
+
+.tp-button--ghost {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--tp-foam);
+  box-shadow: inset 0 0 0 1px rgba(238, 246, 242, 0.3);
+}
+
+.tp-button--ghost:hover {
+  background: rgba(255, 255, 255, 0.12);
+}

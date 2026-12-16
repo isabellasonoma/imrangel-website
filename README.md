@@ -199,7 +199,20 @@ detected by their height and framed from above.
 If you later want declarative 3D, add `@astrojs/react` and React Three Fiber
 and mount it as an island — the loading and teardown rules above still apply.
 
-## Deployment
+## The tide pool (`/tidepool`)
+
+The whole site on one page, as a walk through a tide pool. `src/pages/tidepool.astro`
+renders the same data as the other pages (`site.ts`, `projects.ts`) in its own layout
+(`TidepoolLayout.astro`, `styles/tidepool.css`, `components/tidepool/`); it shares
+nothing visual with the rest of the site.
+
+`src/lib/tidepool-scene.ts` is the WebGL pool behind it: anemones of nine species
+(instanced tentacles, swaying in the vertex shader, closing under the pointer),
+iridescent abalone, sea stars, snails, rocks and caustics, all generated from a seeded
+random stream, plus the real polka-dot jacket scan. Each `<section data-station>` is a
+station; the scene's `STATIONS` list must stay in the same order. Without WebGL the page
+falls back to a gradient and a still of the jacket; under reduced motion nothing moves.
+
 
 Configured for a **GitHub Pages project site**, which serves from a sub-path.
 

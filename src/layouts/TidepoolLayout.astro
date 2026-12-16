@@ -1,0 +1,106 @@
+---
+import { Font } from 'astro:assets';
+import BaseHead from '../components/BaseHead.astro';
+import Analytics from '../components/Analytics.astro';
+import PoolLightbox from '../components/tidepool/PoolLightbox.astro';
+import { site } from '../data/site';
+
+import '../styles/tidepool.css';
+
+/**
+ * The tide-pool page's shell: the same head, metadata and analytics as every
+ * other page, but its own stylesheet and no shared header or footer. The pool
+ * canvas sits fixed behind everything; the page's sections scroll over it.
+ */
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <BaseHead title={title} description={description} />
+    <Font cssVariable="--font-display" preload />
+    <meta name="theme-color" content="#0a3a40" />
+    <Analytics />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <canvas class="pool" data-pool aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <slot name="header" />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <PoolLightbox />
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    left: 1rem;
+    top: 1rem;
+    z-index: 50;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: var(--tp-sand);
+    color: #10262a;
+    transform: translateY(-300%);
+  }
+
+  .skip:focus-visible {
+    transform: none;
+  }
+
+  .pool {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100lvh;
+    display: block;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+  }
+
+  :global(.pool-ready) .pool {
+    opacity: 1;
+  }
+
+  /* Light from above, a darker rim, and a fine grain: a pool, not a screen. */
+  .veil {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255, 244, 220, 0.08), transparent 55%),
+      radial-gradient(140% 120% at 50% 50%, transparent 55%, rgba(2, 12, 14, 0.55) 100%);
+  }
+
+  .veil::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  main {
+    position: relative;
+    z-index: 2;
+    /* Clicks between panels reach the pool, so the anemones can be touched. */
+    pointer-events: none;
+  }
+
+  main:focus {
+    outline: none;
+  }
+</style>

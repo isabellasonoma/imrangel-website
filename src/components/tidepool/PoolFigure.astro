@@ -1,0 +1,129 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { resolve, type Photo } from '../../lib/images';
+
+/**
+ * A screenshot or figure on the tide-pool page: a thumbnail that opens a large
+ * copy in the page's lightbox (`PoolLightbox`). The large copy is built at
+ * 2000 px at most, so the lightbox never loads the full original.
+ */
+interface Props {
+  figure: Photo & { caption?: string };
+  /** Step number, shown on the thumbnail when a figure is part of a flow. */
+  step?: number;
+  /** Step name, shown above the caption. */
+  title?: string;
+  sizes?: string;
+  wide?: boolean;
+}
+
+const { figure, step, title, sizes = '(max-width: 56rem) 80vw, 20rem', wide = false } = Astro.props;
+const { src, alt } = resolve(figure);
+const large = await getImage({ src, width: Math.min(src.width, 2000), format: 'webp' });
+---
+
+<figure class:list={['pf', { 'pf--wide': wide }]}>
+  <button
+    type="button"
+    class="pf__open"
+    data-lightbox-src={large.src}
+    data-lightbox-alt={alt}
+    data-lightbox-caption={[title, figure.caption].filter(Boolean).join(' — ')}
+  >
+    <Image
+      src={src}
+      alt={alt}
+      widths={wide ? [480, 800, 1200] : [320, 560, 800]}
+      sizes={wide ? '(max-width: 56rem) 92vw, 42rem' : sizes}
+      loading="lazy"
+      decoding="async"
+    />
+    {step !== undefined && <span class="pf__step" aria-hidden="true">{step}</span>}
+    <span class="visually-hidden">Enlarge</span>
+  </button>
+  {
+    (title || figure.caption) && (
+      <figcaption>
+        {title && <strong>{title}</strong>}
+        {figure.caption && <span>{figure.caption}</span>}
+      </figcaption>
+    )
+  }
+  <slot />
+</figure>
+
+<style>
+  .pf {
+    position: relative;
+    margin: 0;
+    flex: 0 0 auto;
+    width: min(19rem, 78vw);
+    scroll-snap-align: start;
+  }
+
+  .pf--wide {
+    width: 100%;
+  }
+
+  .pf__open {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 18px 14px 20px 12px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+    cursor: zoom-in;
+    box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+    transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .pf__open:hover,
+  .pf__open:focus-visible {
+    transform: translateY(-3px) rotate(-0.4deg);
+  }
+
+  .pf__open :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  .pf--wide .pf__open :global(img) {
+    aspect-ratio: auto;
+  }
+
+  .pf__step {
+    position: absolute;
+    left: 0.6rem;
+    top: 0.6rem;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--tp-nacre);
+    background-size: 300% 100%;
+    color: #10262a;
+    font: 700 0.85rem/1 var(--font-sans);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  figcaption {
+    display: grid;
+    gap: 0.2rem;
+    margin-top: 0.6rem;
+    color: var(--tp-mist);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  figcaption strong {
+    color: var(--tp-foam);
+    font: 500 1.05rem/1.2 var(--font-display);
+  }
+</style>

@@ -78,6 +78,16 @@ export default defineConfig({
       subsets: ['latin'],
       fallbacks: ['Georgia', 'Times New Roman', 'serif'],
     },
+    {
+      // The tide-pool page's display face: a soft, slightly wonky serif.
+      provider: fontProviders.fontsource(),
+      name: 'Fraunces',
+      cssVariable: '--font-display',
+      weights: [300, 500, 700],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
   ],
 
   vite: {
