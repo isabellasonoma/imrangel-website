@@ -216,11 +216,21 @@ export const karstr: CaseStudy = {
       caption: 'A poster composed from cut-outs.',
     },
     {
-      file: 'work-karstr-notes-board.jpg',
+      file: 'work-karstr-board-collage.jpg',
       alt:
-        'A Karstr note in Board view: a collage of cut-out rocks, a starfish, seashells ' +
-        'and quartz on a cream page, beside a Sources column listing the plates they came from.',
+        'A collage on a cream page: a cut-out sea stack of dark blue-grey rock in front of ' +
+        'a cross-hatched texture framed in torn dark rock, with a starfish, a pink sea ' +
+        'anemone, a cluster of smoky quartz, coiled shells and three small ammonites around it.',
       caption: 'A notebook board, collaged from the plates’ cut-outs.',
+    },
+    {
+      file: 'work-karstr-goofy-e.jpg',
+      alt:
+        'A sparse, playful collage on cream: a pair of engraved ears from behind, set ' +
+        'between two coiled spiral shells like a face, a large black-ink jellyfish to the ' +
+        'right, a wave of blue engraved shells in the top corner and a coral-pink sea ' +
+        'creature in the bottom corner.',
+      caption: 'Goofy E: ears, shells and a jellyfish, all cut from the plates.',
     },
   ],
 };
