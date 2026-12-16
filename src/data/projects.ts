@@ -295,22 +295,13 @@ export const wardrobeSteps: readonly ProcessStep[] = [
     text:
       'An outline only describes what is in front. So each face of the mesh counts ' +
       'only the views that can actually see it: deep blue for open panels most ' +
-      'cameras see, pale for folds, sleeve sides and the inside of the collar.',
+      'cameras see, pale for folds, sleeve sides and the inside of the collar. Each ' +
+      'face then votes with those views, and the whole surface is labelled at once, ' +
+      'so the cut follows the garment’s edge.',
     alt:
       'The scan coloured by how many of the twelve views see each face: the shirt’s ' +
       'flat front panels and the form in deep blue-grey, folds, sleeve edges and the ' +
       'collar’s inner surface in pale sand and teal.',
-  },
-  {
-    file: 'work-wardrobe-step-decide.png',
-    title: 'Decide',
-    text:
-      'Each face votes with the views that see it, then the whole surface is labelled ' +
-      'at once, so the cut follows the garment’s edge. Amber marks where that ' +
-      'overruled the raw vote.',
-    alt:
-      'The scan with the shirt in green and the dress form, neck post and stand in a ' +
-      'pale clay colour, a few amber specks along the shirt’s edges.',
   },
   {
     file: 'work-wardrobe-step-smooth.jpg',
