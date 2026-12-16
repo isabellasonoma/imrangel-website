@@ -357,20 +357,20 @@ export const sctTracker: CaseStudy = {
     { name: 'Node' },
   ],
   lead: {
-    file: 'work-sct-people.jpg',
+    file: 'work-sct-home.jpg',
     alt:
-      'The People dashboard under the SCT Attendance Tracker header: a search box and two ' +
-      'filters above a grid of white tiles, one per member, each with a name, an invented ' +
-      'business and a role, and one attendance bar per committee in teal, gold or burgundy.',
-    caption: 'Every member at a glance, one bar per committee.',
+      'The home screen: a dark banner announcing the next meeting, Governance, with its ' +
+      'date, time and address and an Open meeting button, above a list of upcoming meetings.',
+    caption: 'Home leads with the next meeting.',
   },
   figures: [
     {
-      file: 'work-sct-home.jpg',
+      file: 'work-sct-people.jpg',
       alt:
-        'The home screen: a dark banner announcing the next meeting, Governance, with its ' +
-        'date, time and address and an Open meeting button, above a list of upcoming meetings.',
-      caption: 'Home leads with the next meeting.',
+        'The People dashboard: a search box and two filters above a grid of white tiles, ' +
+        'one per member, each with a name, an invented business and a role, and one ' +
+        'attendance bar per committee in teal, gold or burgundy.',
+      caption: 'Every member at a glance, one bar per committee.',
     },
     {
       file: 'work-sct-meeting.jpg',
