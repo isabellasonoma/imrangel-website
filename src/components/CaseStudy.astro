@@ -1,6 +1,7 @@
 ---
 import ZoomImage from './ZoomImage.astro';
 import FeatureList from './FeatureList.astro';
+import AppTour from './AppTour.astro';
 import ToolList from './ToolList.astro';
 import { resolve } from '../lib/images';
 import { url } from '../lib/paths';
@@ -16,6 +17,7 @@ const lead = study.lead ? resolve(study.lead) : null;
 const leadSlot = Astro.slots.has('lead');
 const side = Boolean(lead) || leadSlot;
 const flow = study.flow ?? [];
+const tour = study.tour;
 const headingId = `${study.id}-heading`;
 const figures = study.figures ?? [];
 // A lone extra figure stacks under the lead, filling the column beside the
@@ -108,7 +110,10 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
     )
   }
   {
-    flow.length > 0 && (
+    tour && flow.length > 0 && <AppTour id={study.id} steps={flow} tour={tour} />
+  }
+  {
+    !tour && flow.length > 0 && (
       <ol class="study__flow">
         {flow.map((figure, i) => {
           const { src, alt } = resolve(figure);

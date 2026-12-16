@@ -72,6 +72,15 @@ export interface CaseStudy {
   figures?: readonly Figure[];
   /** Screens in the order a user meets them, shown as numbered steps beneath. */
   flow?: readonly Figure[];
+  /** Show the flow as a tour, one screen at a time in one window. */
+  tour?: FlowTour;
+}
+
+/** Shows a flow as a tour: the steps listed beside one app window. */
+export interface FlowTour {
+  /** In a screenshot's pixels: its width and the app's left and right edges, so
+   *  the page margin around the app is trimmed off. */
+  crop: { width: number; left: number; right: number };
 }
 
 export interface Thesis {
@@ -351,6 +360,7 @@ export const sctTracker: CaseStudy = {
       'a rate counts only the meetings held while someone sat on that committee.',
   ],
   highlights: ['Screenshots use invented people and businesses'],
+  tour: { crop: { width: 1200, left: 37, right: 1163 } },
   tools: [
     { name: 'Google Apps Script' },
     { name: 'Google Sheets API' },
