@@ -199,13 +199,13 @@ export const karstr: CaseStudy = {
   tools: [{ name: 'SAM' }, { name: 'GroundingDINO' }, { name: 'PyTorch' }],
   more: { href: '/karstr', label: 'Every feature, with screenshots' },
   lead: {
-    file: 'work-karstr-octopus.jpg',
+    file: 'work-karstr-anemones.jpg',
     alt:
-      'The Cut out sheet over Vérany’s 1851 plate of Octopus catenulatus: one click on ' +
-      'the octopus’s head, and a gold outline runs round the whole animal, down every ' +
-      'thin, curling tentacle, while the rest of the plate dims; the status reads ' +
-      '“Outline found (320 ms)”.',
-    caption: 'One click on the head: SAM outlines the whole octopus, every tentacle, in 320 ms.',
+      'The Cut out sheet over Saville-Kent’s 1893 plate of Great Barrier Reef anemones, ' +
+      'packed edge to edge with corals, anemones and urchins: one click on a round green ' +
+      'anemone, and a gold outline runs round it alone while the rest of the plate dims; ' +
+      'the status reads “Outline found (290 ms)”.',
+    caption: 'One click picks one anemone out of a packed plate, in 290 ms.',
   },
   figures: [
     {
