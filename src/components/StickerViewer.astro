@@ -1,0 +1,225 @@
+---
+import { url } from '../lib/paths';
+import type { Sticker } from '../data/projects';
+
+/**
+ * One garment, turning. Until it is clicked it is a looping video, rendered by
+ * `scripts/make_turntable.py`, so the page loads no 3D code and no 2 MB model.
+ * A click loads the model into the scan viewer at the angle the video had
+ * reached, and from then on the reader turns and zooms it.
+ *
+ * The video does not play under reduced motion; the poster stands still.
+ * Without WebGL it stays a video.
+ */
+interface Props {
+  sticker: Sticker;
+}
+
+const { sticker } = Astro.props;
+---
+
+<figure class="sticker" data-sticker data-model={url(sticker.model)}>
+  <div class="sticker__stage" data-sticker-stage>
+    <video
+      class="sticker__video"
+      data-sticker-video
+      src={url(sticker.video)}
+      poster={url(sticker.poster)}
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-label={sticker.alt}
+    ></video>
+    <canvas
+      class="sticker__canvas"
+      data-sticker-canvas
+      aria-label="The shirt in 3D. Drag to turn it, scroll or pinch to zoom."></canvas>
+    <button class="sticker__start" type="button" data-sticker-start hidden>
+      <span class="visually-hidden">Turn the shirt yourself in 3D</span>
+    </button>
+    <p class="sticker__hint" data-sticker-hint hidden>Click to turn it yourself</p>
+    <p class="sticker__status" data-sticker-status role="status" aria-live="polite"></p>
+  </div>
+  {sticker.caption && <figcaption>{sticker.caption}</figcaption>}
+</figure>
+
+<style>
+  .sticker {
+    margin: 0;
+  }
+
+  .sticker__stage {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    /* The video is rendered on white; the stage must be the same white. */
+    background-color: #fff;
+  }
+
+  .sticker__video,
+  .sticker__canvas,
+  .sticker__start {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sticker__video {
+    object-fit: contain;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .sticker__canvas {
+    opacity: 0;
+    pointer-events: none;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .sticker__canvas:active {
+    cursor: grabbing;
+  }
+
+  .sticker[data-active] .sticker__canvas {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .sticker[data-active] .sticker__video {
+    opacity: 0;
+  }
+
+  .sticker__start {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .sticker__start:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -4px;
+  }
+
+  .sticker__start[hidden],
+  .sticker__hint[hidden] {
+    display: none;
+  }
+
+  .sticker__hint,
+  .sticker__status {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-sm);
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .sticker__hint {
+    border: 1px solid var(--color-border);
+    background-color: var(--color-surface);
+  }
+
+  .sticker__status:empty {
+    display: none;
+  }
+
+  .sticker figcaption {
+    margin-top: var(--space-2xs);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
+  }
+</style>
+
+<script>
+  import { supportsWebGL } from '../lib/hero-scene';
+  import type { ScanViewerHandle } from '../lib/scan-viewer';
+
+  function mount(root: HTMLElement) {
+    const stage = root.querySelector<HTMLElement>('[data-sticker-stage]');
+    const video = root.querySelector<HTMLVideoElement>('[data-sticker-video]');
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-sticker-canvas]');
+    const start = root.querySelector<HTMLButtonElement>('[data-sticker-start]');
+    const hint = root.querySelector<HTMLElement>('[data-sticker-hint]');
+    const status = root.querySelector<HTMLElement>('[data-sticker-status]');
+    const model = root.dataset.model;
+    if (!stage || !video || !canvas || !start || !hint || !status || !model) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion) {
+      video.autoplay = true;
+      void video.play().catch(() => {});
+    }
+    if (!supportsWebGL()) return;
+
+    let handle: ScanViewerHandle | undefined;
+    let disposed = false;
+
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (handle) return void (entry?.isIntersecting ? handle.play() : handle.stop());
+      if (reducedMotion) return;
+      if (entry?.isIntersecting) void video.play().catch(() => {});
+      else video.pause();
+    });
+    visibility.observe(root);
+    const onVisibilityChange = () => (document.hidden ? handle?.stop() : handle?.play());
+
+    start.hidden = false;
+    hint.hidden = false;
+    start.addEventListener(
+      'click',
+      async () => {
+        start.hidden = true;
+        hint.hidden = true;
+        video.pause();
+        // Where the video's one turn had got to, so the model starts there.
+        const turn = video.duration ? (video.currentTime / video.duration) * Math.PI * 2 : 0;
+        status.textContent = 'Loading the 3D model…';
+        try {
+          const { createScanViewer } = await import('../lib/scan-viewer');
+          const viewer = await createScanViewer(stage, canvas, { autoRotate: false });
+          if (disposed) {
+            viewer.destroy();
+            return;
+          }
+          handle = viewer;
+          await viewer.show(model, turn);
+          status.textContent = '';
+          root.setAttribute('data-active', '');
+          document.addEventListener('visibilitychange', onVisibilityChange);
+        } catch {
+          // The video is still showing; let it carry on, and say so.
+          status.textContent = 'The 3D model could not load in this browser.';
+          if (!reducedMotion) void video.play().catch(() => {});
+        }
+      },
+      { once: true },
+    );
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        disposed = true;
+        visibility.disconnect();
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        handle?.destroy();
+        handle = undefined;
+      },
+      { once: true },
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sticker]').forEach(mount);
+</script>

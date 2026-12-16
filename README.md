@@ -118,8 +118,7 @@ also:
 - strips EXIF, which on camera files includes GPS coordinates;
 - bounds each image to the largest size the site would ever serve.
 
-The Wardrobe Robot figures (the before/after hero, the three pipeline steps
-and the viewer poster) are rendered in the site's palette by
+The 3D Wardrobe Stickers figures (the pipeline steps) are rendered in the site's palette by
 `scripts/make_wardrobe_figures.py --source ../wardrobe-robot`, which rebuilds
 the striped shirt's cut from that checkout's local scan data and writes into
 `raw-images/Images/`. It needs numpy, Pillow, scipy and PyMaxflow.
@@ -168,13 +167,24 @@ const handle = await createHeroScene(rootEl, canvasEl, { reducedMotion: true });
 handle.destroy();
 ```
 
-### The scan viewer
+### The sticker viewer
 
-`src/lib/scan-viewer.ts` and `src/components/ScanViewer.astro` follow the same
-rules, with one change: the models are 2–3 MB each, so nothing is fetched until
-the reader presses **View in 3D**. The poster image is the page until then.
+`src/lib/scan-viewer.ts` and `src/components/StickerViewer.astro` follow the
+same rules, with one change: the model is about 2 MB, so nothing 3D is fetched
+until the reader clicks the shirt. Until then the lead is a looping turntable
+video (about 1 MB); on click the model loads at the angle the video had
+reached, and the reader turns and zooms it.
 
-The models in `public/models/wardrobe/` are built from a wardrobe-robot
+The video and its poster are rendered by headless Chrome from the model itself,
+with the viewer's framing, and encoded to VP9 by Chrome's WebCodecs (no FFmpeg;
+needs Chrome and Pillow). `scripts/turntable.html` copies the viewer's camera,
+so change both together:
+
+```bash
+python scripts/make_turntable.py blueshirt-isolated
+```
+
+The model in `public/models/wardrobe/` is built from a wardrobe-robot
 checkout (needs `pymeshlab`, `trimesh`, `numpy`, `Pillow`):
 
 ```bash

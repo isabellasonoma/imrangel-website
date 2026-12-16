@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CaseStudy from '../components/CaseStudy.astro';
-import ScanViewer from '../components/ScanViewer.astro';
+import StickerViewer from '../components/StickerViewer.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import { resolve, image } from '../lib/images';
 import { url } from '../lib/paths';
@@ -15,7 +15,7 @@ import {
   patternYardage,
   wardrobe,
   wardrobeSteps,
-  wardrobeScans,
+  wardrobeSticker,
   designProjects,
 } from '../data/projects';
 
@@ -31,7 +31,7 @@ const cover = resolve(thesis.cover);
 
 <BaseLayout
   title="Portfolio"
-  description="Software, research and data science work by Isabella Maria Rangel: the Karstr web clipper, 3D garment scanning, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
+  description="Software, research and data science work by Isabella Maria Rangel: the Karstr web clipper, 3D wardrobe stickers, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
 >
   <div class="container">
     <h1 class="page-title">Portfolio</h1>
@@ -61,8 +61,8 @@ const cover = resolve(thesis.cover);
     <CaseStudy study={patternYardage} />
 
     <CaseStudy study={wardrobe}>
+      <StickerViewer slot="lead" sticker={wardrobeSticker} />
       <ProcessSteps title="How the cut is made" steps={wardrobeSteps} />
-      <ScanViewer scans={wardrobeScans} heading="Explore the result" />
     </CaseStudy>
 
     {

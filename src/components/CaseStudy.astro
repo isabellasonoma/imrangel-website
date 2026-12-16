@@ -12,17 +12,20 @@ interface Props {
 
 const { study } = Astro.props;
 const lead = study.lead ? resolve(study.lead) : null;
+// A component in the `lead` slot, such as a 3D viewer, takes the lead's place.
+const leadSlot = Astro.slots.has('lead');
+const side = Boolean(lead) || leadSlot;
 const flow = study.flow ?? [];
 const headingId = `${study.id}-heading`;
 const figures = study.figures ?? [];
 // A lone extra figure stacks under the lead, filling the column beside the
 // text; two or more get their own row beneath.
-const aside = lead && figures.length === 1 ? figures : [];
-const row = figures.length > 1 || !lead ? figures : [];
+const aside = lead && !leadSlot && figures.length === 1 ? figures : [];
+const row = figures.length > 1 || !lead || leadSlot ? figures : [];
 ---
 
 <article class="study" id={study.id} aria-labelledby={headingId}>
-  <div class={lead ? 'study__intro' : 'study__intro study__intro--text'}>
+  <div class={side ? 'study__intro' : 'study__intro study__intro--text'}>
     <div class="study__body">
       <p class="study__context">{study.context}</p>
       <h3 class="study__title" id={headingId}>{study.title}</h3>
@@ -42,7 +45,13 @@ const row = figures.length > 1 || !lead ? figures : [];
       )}
     </div>
 
-    {lead && (
+    {leadSlot && (
+    <div class="study__side">
+      <slot name="lead" />
+    </div>
+    )}
+
+    {lead && !leadSlot && (
     <div class="study__side">
     <figure class="study__figure study__lead">
       <ZoomImage

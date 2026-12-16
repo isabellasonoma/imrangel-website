@@ -1,6 +1,10 @@
 /**
- * A turntable viewer for the Wardrobe Robot scans, kept separate from the
+ * A turntable viewer for the 3D Wardrobe Stickers scans, kept separate from the
  * component that mounts it, as `hero-scene.ts` is.
+ *
+ * `scripts/turntable.html` renders the looping video that stands in for this
+ * viewer until it is clicked; it copies the framing below, so keep the two in
+ * step.
  *
  * The models are GLBs built by `scripts/make_scan_models.py`: decimated
  * Scaniverse meshes with their texture atlas and no normals. Lighting is baked
@@ -10,8 +14,11 @@
 import type * as THREE_NS from 'three';
 
 export interface ScanViewerHandle {
-  /** Swap to another model. Resolves once it is on screen. */
-  show: (src: string) => Promise<void>;
+  /**
+   * Swap to another model. Resolves once it is on screen. `turn` starts the
+   * camera that many radians round, in the direction auto-rotation turns.
+   */
+  show: (src: string, turn?: number) => Promise<void>;
   play: () => void;
   stop: () => void;
   destroy: () => void;
@@ -20,6 +27,8 @@ export interface ScanViewerHandle {
 export interface ScanViewerOptions {
   /** Overrides the OS reduced-motion preference. Used by tests. */
   reducedMotion?: boolean;
+  /** Turn on its own. Default true; off when the reader asked to hold it. */
+  autoRotate?: boolean;
 }
 
 export async function createScanViewer(
@@ -47,7 +56,7 @@ export async function createScanViewer(
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.enablePan = false;
-  controls.autoRotate = !reducedMotion;
+  controls.autoRotate = !reducedMotion && (options.autoRotate ?? true);
   controls.autoRotateSpeed = 1.2;
 
   const loader = new GLTFLoader();
@@ -67,7 +76,7 @@ export async function createScanViewer(
     });
   };
 
-  const show = async (src: string) => {
+  const show = async (src: string, turn = 0) => {
     const mine = ++request;
     const gltf = await loader.loadAsync(src);
     // A newer request won the race; drop this one.
@@ -101,6 +110,11 @@ export async function createScanViewer(
     const flat = size.y < 0.25 * Math.max(size.x, size.z);
     if (flat) camera.position.set(0, distance * 0.95, distance * 0.35);
     else camera.position.set(0, sphere.radius * 0.15, distance * 1.05);
+    if (turn) {
+      const orbit = new THREE.Spherical().setFromVector3(camera.position);
+      orbit.theta -= turn;
+      camera.position.setFromSpherical(orbit);
+    }
     camera.near = distance / 100;
     camera.far = distance * 10;
     camera.updateProjectionMatrix();

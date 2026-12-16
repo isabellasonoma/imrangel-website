@@ -1,0 +1,98 @@
+<!doctype html>
+<!--
+  Frame renderer for make_turntable.py. Draws one GLB the way
+  src/lib/scan-viewer.ts does (unlit, framed by bounding sphere, same camera)
+  and turns the camera once around it, in the direction OrbitControls'
+  autoRotate turns. Frames are encoded to VP9 here, with WebCodecs, and the
+  chunks posted back to the script, which writes the WebM.
+-->
+<meta charset="utf-8" />
+<style>html, body { margin: 0; background: #fff; }</style>
+<canvas id="c"></canvas>
+<script type="importmap">
+  { "imports": {
+      "three": "/node_modules/three/build/three.module.js",
+      "three/addons/": "/node_modules/three/examples/jsm/"
+  } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+  const params = new URLSearchParams(location.search);
+  const model = params.get('model');
+  const frames = Number(params.get('frames'));
+  const width = Number(params.get('width'));
+  const height = Number(params.get('height'));
+
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(width, height, false);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.setClearColor(0xffffff, 1);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, width / height, 0.01, 100);
+
+  const gltf = await new GLTFLoader().loadAsync(model);
+  gltf.scene.traverse((child) => {
+    if (!child.isMesh) return;
+    child.material = new THREE.MeshBasicMaterial({ map: child.material.map, side: THREE.DoubleSide });
+  });
+  scene.add(gltf.scene);
+
+  // Same framing as scan-viewer.ts.
+  const box = new THREE.Box3().setFromObject(gltf.scene);
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  gltf.scene.position.sub(sphere.center);
+  const distance = sphere.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
+  const start = new THREE.Vector3(0, sphere.radius * 0.15, distance * 1.05);
+  const orbit = new THREE.Spherical().setFromVector3(start);
+  camera.near = distance / 100;
+  camera.far = distance * 10;
+  camera.updateProjectionMatrix();
+
+  // Chrome's own VP9 encoder, so the video is small without installing FFmpeg.
+  const fps = Number(params.get('fps'));
+  const chunks = [];
+  const encoder = new VideoEncoder({
+    output: (chunk) => {
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      chunks.push({ data, timestamp: chunk.timestamp, key: chunk.type === 'key' });
+    },
+    error: (e) => fetch('/error', { method: 'POST', body: String(e) }),
+  });
+  encoder.configure({
+    codec: 'vp09.00.10.08',
+    width,
+    height,
+    bitrate: Number(params.get('bitrate')),
+    framerate: fps,
+    latencyMode: 'quality',
+  });
+
+  for (let i = 0; i < frames; i++) {
+    const s = orbit.clone();
+    s.theta -= (i / frames) * Math.PI * 2;
+    camera.position.setFromSpherical(s);
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+    if (i === 0) {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      await fetch('/poster', { method: 'POST', body: blob });
+    }
+    const frame = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps) });
+    encoder.encode(frame, { keyFrame: i === 0 });
+    frame.close();
+    if (encoder.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 20));
+  }
+  await encoder.flush();
+
+  for (const [i, chunk] of chunks.entries()) {
+    const head = `${chunk.timestamp}/${chunk.key ? 1 : 0}`;
+    await fetch(`/chunk/${i}/${head}`, { method: 'POST', body: chunk.data });
+  }
+  await fetch('/done', { method: 'POST' });
+</script>

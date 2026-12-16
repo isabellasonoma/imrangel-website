@@ -284,14 +284,14 @@ export const karstr: CaseStudy = {
 };
 
 export const wardrobe: CaseStudy = {
-  id: 'wardrobe-robot',
-  title: 'Wardrobe Robot',
+  id: 'wardrobe-stickers',
+  title: '3D Wardrobe Stickers',
   context: 'Personal research · June 2026',
   summary: [
     'The first step toward a robot that can handle clothes is a digital wardrobe: ' +
       'every garment as a clean, textured 3D model. I scan my own clothes on a dress ' +
       'form with an iPhone’s LiDAR, and a pipeline cuts each garment away from the ' +
-      'form, catalogues it, and shows it in a Three.js viewer.',
+      'form, catalogues it, and shows it in the browser as a 3D sticker you can pick up and turn.',
     'The cut is the hard part. A scan is one surface — shirt, dress form, neck post ' +
       'and stand fused together. Colour thresholds and hand-placed SAM points each ' +
       'worked on one garment at a time, and the click-based version still left the ' +
@@ -309,7 +309,7 @@ export const wardrobe: CaseStudy = {
   features: [
     { name: 'Scan', text: 'A garment on a dress form, captured with an iPhone’s LiDAR as one textured mesh.' },
     { name: 'Isolate', text: 'The garment is cut away from the form and stand automatically, in the steps below.' },
-    { name: 'View', text: 'Each result can be turned and zoomed in the browser, before and after the cut.' },
+    { name: 'View', text: 'Each cut garment can be turned and zoomed in the browser. Click the shirt to try it.' },
   ],
   tools: [
     { name: 'GroundingDINO', role: 'Finds the garment in each rendered view from one word, such as “shirt”.' },
@@ -317,16 +317,8 @@ export const wardrobe: CaseStudy = {
     { name: 'Graph cut', role: 'Labels the whole surface at once, so the cut follows the garment’s edge.' },
     { name: 'trimesh', role: 'Cuts the mesh without touching its UVs, so the fabric texture survives.' },
     { name: 'PyTorch', role: 'Runs both models, on a CPU.' },
-    { name: 'Three.js', role: 'Shows the scans and the cut garments in the viewer below.' },
+    { name: 'Three.js', role: 'Shows the cut shirt in 3D, and renders the turntable video that stands in for it until it is clicked.' },
   ],
-  lead: {
-    file: 'work-wardrobe-hero.jpg',
-    alt:
-      'Two renders of the same scan side by side. Left, a striped blue shirt on a ' +
-      'beige dress form, with the form’s neck post above it and the stand’s legs ' +
-      'below. Right, the shirt alone, its stripes intact and the form gone.',
-    caption: 'Left, the scan as captured: shirt, form and stand in one mesh. Right, what the pipeline keeps.',
-  },
 };
 
 /** The isolation pipeline, step by step, shown under the case study. */
@@ -381,69 +373,26 @@ export const wardrobeSteps: readonly ProcessStep[] = [
   },
 ];
 
-/** Scans shown in the 3D viewer under the Wardrobe Robot case study. */
-export interface ScanStage {
-  label: string;
-  /** Site-relative path to a GLB under `public/`. */
+/** One cut garment, shown turning beside a case study, and in 3D once clicked. */
+export interface Sticker {
+  /** Site-relative paths under `public/`. */
   model: string;
+  video: string;
+  poster: string;
+  /** Describes the video, which carries the meaning until it is clicked. */
+  alt: string;
+  caption?: string;
 }
 
-export interface ScanSet {
-  poster: Photo;
-  caption: string;
-  garments: readonly {
-    id: string;
-    label: string;
-    note: string;
-    stages: readonly ScanStage[];
-  }[];
-}
-
-const scan = (name: string) => `/models/wardrobe/${name}.glb`;
-
-export const wardrobeScans: ScanSet = {
-  poster: {
-    file: 'work-wardrobe-scan.jpg',
-    alt: 'A LiDAR scan of a striped blue shirt on a beige dress form, with the form’s neck post and stand legs showing.',
-  },
-  caption:
-    'Drag to turn, scroll or pinch to zoom. Switch between the scan and the isolated ' +
-    'garment. Meshes are lightened to about a quarter of their faces for the web.',
-  garments: [
-    {
-      id: 'blue',
-      label: 'Striped shirt',
-      note:
-        'The test garment for every isolation method. The stripes survive the cut ' +
-        'because UVs are untouched.',
-      stages: [
-        { label: 'Scan', model: scan('blueshirt-scan') },
-        { label: 'Isolated', model: scan('blueshirt-isolated') },
-      ],
-    },
-    {
-      id: 'polka',
-      label: 'Polka-dot jacket',
-      note:
-        'A patterned jacket colour cannot separate. Its bow was missed by half the ' +
-        'views and kept by the vote.',
-      stages: [
-        { label: 'Scan', model: scan('polkajacket-scan') },
-        { label: 'Isolated', model: scan('polkajacket-isolated') },
-      ],
-    },
-    {
-      id: 'green',
-      label: 'Green shirt',
-      note:
-        'Turn it into the neckline: the dress form behind the open front is gone, ' +
-        'cut away along with the neck post.',
-      stages: [
-        { label: 'Scan', model: scan('greenshirt-scan') },
-        { label: 'Isolated', model: scan('greenshirt-isolated') },
-      ],
-    },
-  ],
+/** Built by `scripts/make_turntable.py` from the isolated striped shirt. */
+export const wardrobeSticker: Sticker = {
+  model: '/models/wardrobe/blueshirt-isolated.glb',
+  video: '/models/wardrobe/blueshirt-isolated-turntable.webm',
+  poster: '/models/wardrobe/blueshirt-isolated-turntable.jpg',
+  alt:
+    'A striped blue shirt, cut out of its scan with no dress form inside, turning ' +
+    'slowly on a white ground: front, side, back and round again.',
+  caption: 'The striped shirt after the cut. Click it, then drag to turn it and scroll or pinch to zoom.',
 };
 
 export const designProjects: readonly Project[] = [
