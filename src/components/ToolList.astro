@@ -11,16 +11,18 @@ interface Props {
 }
 
 const { tools, heading = 'Models & tools' } = Astro.props;
+// With no roles, the names wrap as a row of bubbles instead of a two-column list.
+const bare = tools.every((tool) => !tool.role);
 ---
 
 <section class="tools" aria-label={heading}>
   <h4 class="tools__heading">{heading}</h4>
-  <ul class="tools__list">
+  <ul class:list={['tools__list', { 'tools__list--bare': bare }]}>
     {
       tools.map((tool) => (
         <li>
           <span class="tools__name">{tool.name}</span>
-          <span class="tools__role">{tool.role}</span>
+          {tool.role && <span class="tools__role">{tool.role}</span>}
         </li>
       ))
     }
@@ -58,6 +60,15 @@ const { tools, heading = 'Models & tools' } = Astro.props;
     grid-template-columns: 9.5rem 1fr;
     gap: var(--space-sm);
     align-items: baseline;
+  }
+
+  .tools__list--bare {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .tools__list--bare li {
+    display: block;
   }
 
   .tools__name {

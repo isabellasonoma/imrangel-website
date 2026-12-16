@@ -88,7 +88,7 @@ const headingId = `${study.id}-title`;
           study.tools.map((tool) => (
             <div>
               <dt>{tool.name}</dt>
-              <dd>{tool.role}</dd>
+              {tool.role && <dd>{tool.role}</dd>}
             </div>
           ))
         }

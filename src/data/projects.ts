@@ -28,8 +28,9 @@ export interface Figure extends Photo {
 /** A model, library or service, and the job it does in the project. */
 export interface Tool {
   name: string;
-  /** One plain sentence: what it does here, not what it is in general. */
-  role: string;
+  /** One plain sentence: what it does here, not what it is in general. Leave
+   *  out to show the name alone, as a bubble. */
+  role?: string;
 }
 
 /** One thing the product does, named and explained in a sentence. */
@@ -288,17 +289,11 @@ export const wardrobe: CaseStudy = {
   title: '3D Wardrobe Stickers',
   context: 'Personal research · June 2026',
   summary: [
-    'The first step toward a robot that can handle clothes is a digital wardrobe: ' +
-      'every garment as a clean, textured 3D model. I scan my own clothes on a dress ' +
-      'form with an iPhone’s LiDAR, and a pipeline cuts each garment away from the ' +
-      'form, catalogues it, and shows it in the browser as a 3D sticker you can pick up and turn.',
-    'The cut is the hard part. A scan is one surface — shirt, dress form, neck post ' +
-      'and stand fused together. Colour thresholds and hand-placed SAM points each ' +
-      'worked on one garment at a time, and the click-based version still left the ' +
-      'form showing inside two necklines. The pipeline now does it unattended, in the ' +
-      'three steps below.',
-    'The same Grounded-SAM step also cuts garments out of product photos, and later ' +
-      'became the asset pipeline behind Karstr.',
+    'A digital wardrobe, as a first step toward a robot that handles clothes. I scan ' +
+      'my clothes on a dress form with an iPhone’s LiDAR, and a pipeline cuts each ' +
+      'garment away from the form into a 3D sticker you can turn in the browser.',
+    'The cut is the hard part: a scan is one surface, garment and form fused ' +
+      'together. The steps below show how it is made, unattended.',
   ],
   highlights: [
     'Five garments scanned, up to 346,000 faces and an 8K texture atlas each',
@@ -306,18 +301,13 @@ export const wardrobe: CaseStudy = {
     'No dress form left on any of three test garments',
     'The texture is never re-baked: every cut keeps the scan’s own fabric',
   ],
-  features: [
-    { name: 'Scan', text: 'A garment on a dress form, captured with an iPhone’s LiDAR as one textured mesh.' },
-    { name: 'Isolate', text: 'The garment is cut away from the form and stand automatically, in the steps below.' },
-    { name: 'View', text: 'Each cut garment can be turned and zoomed in the browser.' },
-  ],
   tools: [
-    { name: 'GroundingDINO', role: 'Finds the garment in each rendered view from one word, such as “shirt”.' },
-    { name: 'SAM', role: 'Traces the garment’s outline inside the box GroundingDINO found.' },
-    { name: 'Graph cut', role: 'Labels the whole surface at once, so the cut follows the garment’s edge.' },
-    { name: 'trimesh', role: 'Cuts the mesh without touching its UVs, so the fabric texture survives.' },
-    { name: 'PyTorch', role: 'Runs both models, on a CPU.' },
-    { name: 'Three.js', role: 'Shows the cut jacket in 3D, and renders the turntable video that stands in for it until it is clicked.' },
+    { name: 'GroundingDINO' },
+    { name: 'SAM' },
+    { name: 'Graph cut' },
+    { name: 'trimesh' },
+    { name: 'PyTorch' },
+    { name: 'Three.js' },
   ],
 };
 
