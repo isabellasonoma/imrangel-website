@@ -64,8 +64,6 @@ export interface CaseStudy {
   highlights: readonly string[];
   /** Models and tools, each with the job it does here. */
   tools: readonly Tool[];
-  /** A page with the whole story, linked under the summary. */
-  more?: { href: string; label: string };
   /** Shown beside the text. */
   lead?: Figure;
   /** Shown in a grid beneath. */
@@ -195,7 +193,6 @@ export const karstr: CaseStudy = {
     'Runs locally: no picture is sent to an AI service',
   ],
   tools: [{ name: 'SAM' }, { name: 'GroundingDINO' }, { name: 'PyTorch' }],
-  more: { href: '/karstr', label: 'Every feature, with screenshots' },
   lead: {
     file: 'work-karstr-anemones.jpg',
     alt:

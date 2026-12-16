@@ -1,7 +1,6 @@
 ---
 import PoolFigure from './PoolFigure.astro';
 import AnemoneDiagram from './AnemoneDiagram.astro';
-import { url } from '../../lib/paths';
 import type { CaseStudy } from '../../data/projects';
 
 /**
@@ -60,15 +59,6 @@ const headingId = `${study.id}-title`;
   <div class="study__body">
     <div class="study__summary">
       {study.summary.map((paragraph) => <p>{paragraph}</p>)}
-      {
-        study.more && (
-          <p>
-            <a class="link" href={url(study.more.href)}>
-              {study.more.label} <span aria-hidden="true">→</span>
-            </a>
-          </p>
-        )
-      }
     </div>
 
     <aside class="study__aside">

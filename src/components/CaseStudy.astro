@@ -3,7 +3,6 @@ import ZoomImage from './ZoomImage.astro';
 import FeatureList from './FeatureList.astro';
 import ToolList from './ToolList.astro';
 import { resolve } from '../lib/images';
-import { url } from '../lib/paths';
 import type { CaseStudy } from '../data/projects';
 
 interface Props {
@@ -32,12 +31,7 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
 
       {study.features && <FeatureList features={study.features} />}
 
-
       <ToolList tools={study.tools} />
-
-      {study.more && (
-        <a class="button study__more" href={url(study.more.href)}>{study.more.label} →</a>
-      )}
     </div>
 
     {leadSlot && (
@@ -139,10 +133,6 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
   .study__summary {
     color: var(--color-ink-muted);
     margin-bottom: var(--space-sm);
-  }
-
-  .study__more {
-    margin-top: var(--space-md);
   }
 
   .study__figure :global(img) {

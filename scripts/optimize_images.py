@@ -95,29 +95,12 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("IMG1607-R01-027A.jpg", "project-vaccine.jpg"),
     # Portfolio: personal and freelance work. Screenshots are of the user's
     # own apps and data.
-    Asset("work-karstr-browse.png", "work-karstr-browse.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-clip-card.png", "work-karstr-clip-card.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-md-preview.png", "work-karstr-md-preview.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-annotator.png", "work-karstr-annotator.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-notes-board.png", "work-karstr-notes-board.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-notes-grid.png", "work-karstr-notes-grid.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-sam-board.png", "work-karstr-sam-board.jpg", quality=86),
-    # The Karstr page: captured headless at 1440x900 @2x from a scratch copy of the vault.
-    Asset("work-karstr-page-items.png", "work-karstr-page-items.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-connected.png", "work-karstr-connected.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-museum-record.png", "work-karstr-museum-record.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-reader.png", "work-karstr-reader.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-vocab.png", "work-karstr-vocab.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-recipe.png", "work-karstr-recipe.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-calendar.png", "work-karstr-calendar.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-notes-flow.png", "work-karstr-notes-flow.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-notes-poster.png", "work-karstr-notes-poster.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    Asset("work-karstr-trace.png", "work-karstr-trace.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
+    # Karstr: the anemones trace captured headless at 1440x900 @2x from a scratch copy of the vault.
     Asset("work-karstr-anemones.png", "work-karstr-anemones.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    # Collages only, no app around them: the board cropped to its canvas, the poster re-rendered
-    # by wishlist-clipper prototypes/kelp/collage.py from collages.json "evren" without
-    # its date, time and venue text layers.
-    # The auction poster: note 34 (NSS V3)'s board preview, wishlist-clipper server/journal-previews/34.png.
+    # Collages only, no app around them. The auction poster is note 34 (NSS V3)'s board preview,
+    # wishlist-clipper server/journal-previews/34.png; the board is cropped to its canvas; the
+    # Goofy E poster is re-rendered by wishlist-clipper prototypes/kelp/collage.py from
+    # collages.json "evren" without its date, time and venue text layers.
     Asset("work-karstr-poster.png", "work-karstr-poster.jpg", quality=88),
     Asset("work-karstr-board-collage.png", "work-karstr-board-collage.jpg", quality=88),
     Asset("work-karstr-evren.png", "work-karstr-evren.jpg", quality=88),
