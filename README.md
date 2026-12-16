@@ -201,18 +201,27 @@ and mount it as an island — the loading and teardown rules above still apply.
 
 ## The tide pool (`/tidepool`)
 
-The whole site on one page, as a walk through a tide pool. `src/pages/tidepool.astro`
-renders the same data as the other pages (`site.ts`, `projects.ts`) in its own layout
-(`TidepoolLayout.astro`, `styles/tidepool.css`, `components/tidepool/`); it shares
-nothing visual with the rest of the site.
+The whole site on one page, designed from abalone and sea anemones.
+`src/pages/tidepool.astro` renders the same data as the other pages (`site.ts`,
+`projects.ts`) in its own layout (`TidepoolLayout.astro`, `styles/tidepool.css`,
+`components/tidepool/`); it shares nothing visual with the rest of the site.
 
-`src/lib/tidepool-scene.ts` is the WebGL pool behind it: anemones of nine species
-(instanced tentacles, swaying in the vertex shader, closing under the pointer),
-iridescent abalone, sea stars, snails, rocks and caustics, all generated from a seeded
-random stream, plus the real polka-dot jacket scan. Each `<section data-station>` is a
-station; the scene's `STATIONS` list must stay in the same order. Without WebGL the page
-falls back to a gradient and a still of the jacket; under reduced motion nothing moves.
+The shapes are part of the layout, not a backdrop:
 
+- the hero's navigation rides the respiratory holes of a 3D abalone (`data-pore`);
+- each case study's features ring its own 3D anemone (`AnemoneDiagram.astro`), joined
+  by drawn tentacles; the contact links ring one too;
+- data cards each carry a small anemone; growth-line dividers, pore bullets, nacre
+  frames and an abalone-shaped crop for the portrait and thesis cover.
+
+`src/lib/pool/stage.ts` draws every `data-specimen` slot from one WebGL canvas
+(scissored viewports), with `anemone.ts` and `abalone.ts` building the specimens from a
+seeded random stream; the wardrobe slot loads the real jacket scan. Anemones open as
+they scroll into view and close under the pointer. Without WebGL the slots show flat
+anemone discs and the shell's links become a plain list; under reduced motion nothing
+sways or turns.
+
+## Deployment
 
 Configured for a **GitHub Pages project site**, which serves from a sub-path.
 
