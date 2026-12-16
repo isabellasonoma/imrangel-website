@@ -66,21 +66,10 @@ export interface CaseStudy {
   tools: readonly Tool[];
   /** A page with the whole story, linked under the summary. */
   more?: { href: string; label: string };
-  /** Shown beside the text. Optional when the study shows a flow instead. */
+  /** Shown beside the text. */
   lead?: Figure;
   /** Shown in a grid beneath. */
   figures?: readonly Figure[];
-  /** Screens in the order a user meets them, shown as numbered steps beneath. */
-  flow?: readonly Figure[];
-  /** Show the flow as a tour, one screen at a time in one window. */
-  tour?: FlowTour;
-}
-
-/** Shows a flow as a tour: the steps listed beside one app window. */
-export interface FlowTour {
-  /** In a screenshot's pixels: its width and the app's left and right edges, so
-   *  the page margin around the app is trimmed off. */
-  crop: { width: number; left: number; right: number };
 }
 
 export interface Thesis {
@@ -364,20 +353,27 @@ export const sctTracker: CaseStudy = {
       'The screenshots use invented people and businesses.',
   ],
   highlights: ['Screenshots use invented people and businesses'],
-  tour: { crop: { width: 1200, left: 37, right: 1163 } },
   tools: [
     { name: 'Google Apps Script' },
     { name: 'Google Sheets API' },
     { name: 'JavaScript' },
     { name: 'Node' },
   ],
-  flow: [
+  lead: {
+    file: 'work-sct-people.jpg',
+    alt:
+      'The People dashboard under the SCT Attendance Tracker header: a search box and two ' +
+      'filters above a grid of white tiles, one per member, each with a name, an invented ' +
+      'business and a role, and one attendance bar per committee in teal, gold or burgundy.',
+    caption: 'Every member at a glance, one bar per committee.',
+  },
+  figures: [
     {
       file: 'work-sct-home.jpg',
       alt:
-        'The home screen: a dark hero announcing the next meeting, Governance, with its ' +
+        'The home screen: a dark banner announcing the next meeting, Governance, with its ' +
         'date, time and address and an Open meeting button, above a list of upcoming meetings.',
-      caption: 'Home shows the next meeting.',
+      caption: 'Home leads with the next meeting.',
     },
     {
       file: 'work-sct-meeting.jpg',
@@ -385,22 +381,14 @@ export const sctTracker: CaseStudy = {
         'A Board of Directors meeting: date, time and address on the left, and on the ' +
         'right an attendance list of directors with checkboxes, most ticked, under a note ' +
         'that the record is closed and can be reopened to make a correction.',
-      caption: 'Take attendance with one tick per person.',
-    },
-    {
-      file: 'work-sct-people.jpg',
-      alt:
-        'The People dashboard: a search box and two filters above a grid of white tiles, ' +
-        'one per member, each with a name, an invented business and a role, and one ' +
-        'attendance bar per committee in teal, gold or burgundy.',
-      caption: 'People: every member, one bar per committee.',
+      caption: 'Attendance taken with one tick per person.',
     },
     {
       file: 'work-sct-person.jpg',
       alt:
-        'One member’s page: a dark hero with role, name, business, email and five ' +
-        'committee chips, then a bar per committee with a square per meeting — gold ' +
-        'for present, outlined for absent — and the count and rate at the end of each row.',
+        'One member’s page: a dark banner with role, name, business, email and five ' +
+        'committee chips, then a bar per committee with a square per meeting, gold ' +
+        'for present and outlined for absent, and the count and rate at the end of each row.',
       caption: 'A member’s record, meeting by meeting.',
     },
   ],

@@ -99,17 +99,6 @@ const headingId = `${study.id}-title`;
   {study.lead && <div class="study__lead"><PoolFigure figure={study.lead} wide /></div>}
 
   {
-    study.flow && (
-      <>
-        <h3 class="study__label">In use</h3>
-        <div class="strip">
-          {study.flow.map((figure, index) => <PoolFigure figure={figure} step={index + 1} />)}
-        </div>
-      </>
-    )
-  }
-
-  {
     study.figures && study.figures.length > 0 && (
       <div class="strip">
         {study.figures.map((figure) => <PoolFigure figure={figure} />)}
