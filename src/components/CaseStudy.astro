@@ -2,6 +2,7 @@
 import ZoomImage from './ZoomImage.astro';
 import FeatureList from './FeatureList.astro';
 import ToolList from './ToolList.astro';
+import ProcessSteps from './ProcessSteps.astro';
 import { resolve } from '../lib/images';
 import type { CaseStudy } from '../data/projects';
 
@@ -20,6 +21,8 @@ const figures = study.figures ?? [];
 // text; two or more get their own row beneath.
 const aside = lead && !leadSlot && figures.length === 1 ? figures : [];
 const row = figures.length > 1 || !lead || leadSlot ? figures : [];
+// Figures with a heading are shown as cards, the way the wardrobe's steps are.
+const cards = Boolean(study.figuresTitle) && row.length > 0;
 ---
 
 <article class="study" id={study.id} aria-labelledby={headingId}>
@@ -74,7 +77,19 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
   </div>
 
   {
-    row.length > 0 && (
+    cards && (
+      <ProcessSteps
+        title={study.figuresTitle!}
+        steps={row.map((figure) => ({ ...figure, text: figure.caption }))}
+        numbered={study.numbered ?? false}
+        aspect="4 / 3"
+        position="top left"
+      />
+    )
+  }
+
+  {
+    !cards && row.length > 0 && (
       <ul class="study__figures">
         {row.map((figure) => {
           const { src, alt } = resolve(figure);

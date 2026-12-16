@@ -1,42 +1,58 @@
 ---
 import ZoomImage from './ZoomImage.astro';
 import { resolve } from '../lib/images';
-import type { ProcessStep } from '../data/projects';
+import type { Photo } from '../lib/images';
 
 /**
- * A numbered, left-to-right walkthrough: one image per step, with a short
- * title and a sentence or two of plain explanation beneath it. On narrow
- * screens the steps stack.
+ * A left-to-right row of cards: one image each, with a short title and a
+ * sentence or two of plain explanation beneath it. Numbered as steps for a
+ * walkthrough; unnumbered for a set of examples. On narrow screens the cards
+ * stack.
  */
-interface Props {
-  title: string;
-  steps: readonly ProcessStep[];
+interface Step extends Photo {
+  title?: string;
+  text?: string;
+  /** Which part of the image the cropped card keeps, as CSS object-position. */
+  position?: string;
 }
 
-const { title, steps } = Astro.props;
+interface Props {
+  title: string;
+  steps: readonly Step[];
+  /** Label each card "Step 1", "Step 2"… */
+  numbered?: boolean;
+  /** Card shape, as a CSS aspect-ratio. */
+  aspect?: string;
+  /** Default crop for images that set no position. */
+  position?: string;
+}
+
+const { title, steps, numbered = true, aspect = '1', position = 'center' } = Astro.props;
+// Three cards sit three across; otherwise one, two or four, never a lone card on a row.
+const three = steps.length === 3;
 const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 ---
 
 <section class="process" aria-labelledby={id}>
   <h4 class="process__title" id={id}>{title}</h4>
-  <ol class="process__steps">
+  <ol class:list={['process__steps', { 'process__steps--three': three }]}>
     {
       steps.map((step, index) => {
         const { src, alt } = resolve(step);
         return (
           <li class="process__step">
-            <div class="process__image">
+            <div class="process__image" style={`--aspect: ${aspect}; --pos: ${step.position ?? position}`}>
               <ZoomImage
                 src={src}
                 alt={alt}
                 widths={[360, 640, 1000]}
                 sizes="(max-width: 36rem) 100vw, (max-width: 62rem) 50vw, 25vw"
-                caption={`${step.title}: ${step.text}`}
+                caption={[step.title, step.text].filter(Boolean).join(': ')}
               />
             </div>
-            <p class="process__num">Step {index + 1}</p>
-            <h5 class="process__name">{step.title}</h5>
-            <p class="process__text">{step.text}</p>
+            {numbered && <p class="process__num">Step {index + 1}</p>}
+            {step.title && <h5 class:list={['process__name', { 'process__name--first': !numbered }]}>{step.title}</h5>}
+            {step.text && <p class="process__text">{step.text}</p>}
           </li>
         );
       })
@@ -76,12 +92,30 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     }
   }
 
+  /* Three cards: one column until there is room for all three. */
+  @media (min-width: 36rem) {
+    .process__steps--three {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .process__steps--three {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
   .process__image {
     overflow: hidden;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     background-color: var(--color-surface-sunken);
-    aspect-ratio: 1;
+    aspect-ratio: var(--aspect, 1);
+  }
+
+  /* The zoom link fills the card, so an image of any shape covers it. */
+  .process__image :global(.zoom) {
+    height: 100%;
   }
 
   .process__image :global(img) {
@@ -89,6 +123,7 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: var(--pos, center);
   }
 
   .process__num {
@@ -102,6 +137,10 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   .process__name {
     margin-bottom: var(--space-2xs);
     font-size: var(--text-lg);
+  }
+
+  .process__name--first {
+    margin-top: var(--space-sm);
   }
 
   .process__text {
