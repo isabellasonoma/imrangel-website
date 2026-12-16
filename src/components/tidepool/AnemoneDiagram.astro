@@ -37,7 +37,9 @@ interface Props {
 const { items, specimen, kind, count, seed, src, tint, tipTint, label, heading = 'What it does' } = Astro.props;
 
 const n = items.length;
-const rx = 39;
+// Side labels start (or end) at the ring and are up to 24% wide, so the ring
+// stays within 50 - 24 of the centre or they run off the page.
+const rx = 26;
 const ry = 41;
 const placed = items.map((item, i) => {
   const a = (-90 + (360 / n) * i) * (Math.PI / 180);

@@ -5,9 +5,11 @@ import type { CaseStudy } from '../../data/projects';
 
 /**
  * One case study on the tide-pool page, from the same `CaseStudy` data the
- * main portfolio renders. Its features ring a 3D specimen chosen for it; the
- * write-up, highlights (as shell pores) and tools follow, then its pictures.
- * Extra content (the wardrobe's process steps) goes in the default slot.
+ * main portfolio renders. Its features ring a 3D specimen chosen for it.
+ * With a lead picture, the write-up sits beside it like the thesis, and the
+ * other pictures follow as a row of named steps. Without one, the write-up
+ * sits beside a card of highlights and tools. Extra content (the wardrobe's
+ * process steps) goes in the default slot.
  */
 interface Props {
   study: CaseStudy;
@@ -28,6 +30,7 @@ interface Props {
 
 const { study, number, eyebrow, specimen } = Astro.props;
 const headingId = `${study.id}-title`;
+const figures = study.figures ?? [];
 ---
 
 <article class="study" aria-labelledby={headingId} style={`--tint: ${specimen.tint}`}>
@@ -56,43 +59,67 @@ const headingId = `${study.id}-title`;
     )
   }
 
-  <div class="study__body">
-    <div class="study__summary">
-      {study.summary.map((paragraph) => <p>{paragraph}</p>)}
-    </div>
-
-    <aside class="study__aside">
-      {
-        study.highlights.length > 0 && (
-          <>
-            <h3 class="study__label">Highlights</h3>
-            <ul class="pores">
-              {study.highlights.map((item) => <li>{item}</li>)}
-            </ul>
-          </>
-        )
-      }
-      <h3 class="study__label">Models &amp; tools</h3>
-      <dl class="study__tools">
-        {
-          study.tools.map((tool) => (
-            <div>
-              <dt>{tool.name}</dt>
-              {tool.role && <dd>{tool.role}</dd>}
-            </div>
-          ))
-        }
-      </dl>
-    </aside>
-  </div>
-
-  {study.lead && <div class="study__lead"><PoolFigure figure={study.lead} wide /></div>}
-
   {
-    study.figures && study.figures.length > 0 && (
-      <div class="strip">
-        {study.figures.map((figure) => <PoolFigure figure={figure} />)}
+    study.lead ? (
+      <div class="study__pair">
+        <div class="study__lead">
+          <PoolFigure figure={study.lead} wide />
+        </div>
+        <div class="study__text">
+          <div class="study__summary">
+            {study.summary.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+          {study.highlights.length > 0 && (
+            <>
+              <h3 class="visually-hidden">Highlights</h3>
+              <ul class="pores study__facts">
+                {study.highlights.map((item) => <li>{item}</li>)}
+              </ul>
+            </>
+          )}
+          <h3 class="visually-hidden">Models &amp; tools</h3>
+          <ul class="pebbles">{study.tools.map((tool) => <li>{tool.name}</li>)}</ul>
+        </div>
       </div>
+    ) : (
+      <div class="study__body">
+        <div class="study__summary">
+          {study.summary.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <aside class="study__aside">
+          {study.highlights.length > 0 && (
+            <>
+              <h3 class="study__label">Highlights</h3>
+              <ul class="pores">
+                {study.highlights.map((item) => <li>{item}</li>)}
+              </ul>
+            </>
+          )}
+          <h3 class="study__label">Models &amp; tools</h3>
+          <dl class="study__tools">
+            {study.tools.map((tool) => (
+              <div>
+                <dt>{tool.name}</dt>
+                {tool.role && <dd>{tool.role}</dd>}
+              </div>
+            ))}
+          </dl>
+        </aside>
+      </div>
+    )
+  }
+
+  {study.figuresTitle && figures.length > 0 && <h3 class="steps__title">{study.figuresTitle}</h3>}
+  {
+    figures.length > 0 && (
+      <ol class="steps">
+        {figures.map((figure, i) => (
+          <li>
+            <PoolFigure figure={figure} step={study.numbered ? i + 1 : undefined} title={figure.title} />
+          </li>
+        ))}
+      </ol>
     )
   }
 
@@ -204,12 +231,30 @@ const headingId = `${study.id}-title`;
     color: var(--ink-2);
   }
 
-  .study__lead {
-    max-width: 58rem;
+  /* Lead picture beside the write-up, as the thesis cover sits beside its text. */
+  .study__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+  }
+
+  .study__text {
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .study__text .study__summary p:last-child {
+    margin-bottom: 0;
+  }
+
+  .study__facts {
+    font-size: 0.95rem;
   }
 
   @media (max-width: 56rem) {
-    .study__body {
+    .study__body,
+    .study__pair {
       grid-template-columns: 1fr;
     }
 

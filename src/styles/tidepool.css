@@ -227,6 +227,33 @@ a {
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 
+/* Steps: a row of named, optionally numbered figures (case studies, wardrobe). */
+
+.steps__title {
+  margin: 1rem 0 0;
+  font: 400 1.8rem/1.1 var(--font-display);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li .pf {
+  width: 100%;
+}
+
+.steps__text {
+  margin: 0.35rem 0 0;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
 /* Strips of figures -------------------------------------------------------- */
 
 .strip {

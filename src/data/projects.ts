@@ -22,7 +22,11 @@ export interface Project {
 
 /** A figure with an optional caption shown beneath it. */
 export interface Figure extends Photo {
+  /** Short name, shown above the caption when the figures are steps. */
+  title?: string;
   caption?: string;
+  /** Which part a cropped thumbnail keeps, as CSS object-position. Default: top left. */
+  position?: string;
 }
 
 /** A model, library or service, and the job it does in the project. */
@@ -68,6 +72,10 @@ export interface CaseStudy {
   lead?: Figure;
   /** Shown in a grid beneath. */
   figures?: readonly Figure[];
+  /** Heading over the figures, e.g. "How it works". */
+  figuresTitle?: string;
+  /** Number the figures as the steps of a flow. */
+  numbered?: boolean;
 }
 
 export interface Thesis {
@@ -210,6 +218,8 @@ export const karstr: CaseStudy = {
         'Regional 2026, Tecopa, CA, above the words Charity Auction, framed by cut-out ' +
         'dark cave rock, crystal clusters along the top, a hanging fruit bat, mineral ' +
         'specimens and shells, and flocks of small bats circling the emblem.',
+      title: 'Auction poster',
+      position: 'center',
       caption: 'A charity-auction poster, composed from cut-outs.',
     },
     {
@@ -218,7 +228,8 @@ export const karstr: CaseStudy = {
         'A collage on a cream page: a cut-out sea stack of dark blue-grey rock in front of ' +
         'a cross-hatched texture framed in torn dark rock, with a starfish, a pink sea ' +
         'anemone, a cluster of smoky quartz, coiled shells and three small ammonites around it.',
-      caption: 'A notebook board, collaged from the plates’ cut-outs.',
+      title: 'Notebook board',
+      caption: 'A page in the notebook, collaged from the plates’ cut-outs.',
     },
     {
       file: 'work-karstr-evren.jpg',
@@ -228,9 +239,12 @@ export const karstr: CaseStudy = {
         'tree rings and pink rays, reef fish, a bird-skull creature in green fronds and ' +
         'blue flowers over a piano, a flying car with a horn, a butterfly on a harp, a ' +
         'crab, a squid, and a border of corals and anemones.',
-      caption: 'A gig poster for Goofy E, collaged from the plates’ cut-outs.',
+      title: 'Gig poster',
+      position: 'center',
+      caption: 'A DJ debut poster for Goofy E, from the same cut-outs.',
     },
   ],
+  figuresTitle: 'Made from the cut-outs',
 };
 
 export const wardrobe: CaseStudy = {
@@ -349,7 +363,7 @@ export const sctTracker: CaseStudy = {
       'a rate counts only the meetings held while someone sat on that committee. ' +
       'The screenshots use invented people and businesses.',
   ],
-  highlights: ['Screenshots use invented people and businesses'],
+  highlights: [],
   tools: [
     { name: 'Google Apps Script' },
     { name: 'Google Sheets API' },
@@ -365,20 +379,22 @@ export const sctTracker: CaseStudy = {
   },
   figures: [
     {
-      file: 'work-sct-people.jpg',
-      alt:
-        'The People dashboard: a search box and two filters above a grid of white tiles, ' +
-        'one per member, each with a name, an invented business and a role, and one ' +
-        'attendance bar per committee in teal, gold or burgundy.',
-      caption: 'Every member at a glance, one bar per committee.',
-    },
-    {
       file: 'work-sct-meeting.jpg',
       alt:
         'A Board of Directors meeting: date, time and address on the left, and on the ' +
         'right an attendance list of directors with checkboxes, most ticked, under a note ' +
         'that the record is closed and can be reopened to make a correction.',
-      caption: 'Attendance taken with one tick per person.',
+      title: 'Take attendance',
+      caption: 'One tick per person; a closed record reopens only for a correction.',
+    },
+    {
+      file: 'work-sct-people.jpg',
+      alt:
+        'The People dashboard: a search box and two filters above a grid of white tiles, ' +
+        'one per member, each with a name, an invented business and a role, and one ' +
+        'attendance bar per committee in teal, gold or burgundy.',
+      title: 'See everyone',
+      caption: 'Every member at a glance, one bar per committee.',
     },
     {
       file: 'work-sct-person.jpg',
@@ -386,9 +402,12 @@ export const sctTracker: CaseStudy = {
         'One member’s page: a dark banner with role, name, business, email and five ' +
         'committee chips, then a bar per committee with a square per meeting, gold ' +
         'for present and outlined for absent, and the count and rate at the end of each row.',
-      caption: 'A member’s record, meeting by meeting.',
+      title: 'Follow one member',
+      caption: 'A member’s record, meeting by meeting: gold for present.',
     },
   ],
+  figuresTitle: 'How it works',
+  numbered: true,
 };
 
 /** Products and design: the sewing-pattern marker, with screenshots of real patterns. */
@@ -430,7 +449,8 @@ export const patternYardage: CaseStudy = {
         'stack of orange cutting lines, one per size, filled in tan, with a green ' +
         'grainline down its middle. Page one holds a trouser leg, a long waistband strip ' +
         'and the size key; page two holds the other leg and a frill strip.',
-      caption: 'Every size’s cutting line read from the pattern’s own PDF.',
+      title: 'Read the pattern',
+      caption: 'Every size’s cutting line, read from the pattern’s own PDF.',
     },
     {
       file: 'work-yardage-scale.jpg',
@@ -438,7 +458,9 @@ export const patternYardage: CaseStudy = {
         'A photo of a red and cream check fabric with a dashed box drawn over it and an ' +
         'on-screen inch ruler laid along the box’s bottom edge, its pink handles set to ' +
         '5 inches.',
-      caption: 'A fabric photo set to true scale with a ruler.',
+      title: 'Set the fabric',
+      position: 'center 72%',
+      caption: 'A fabric photo set to true scale with an on-screen ruler.',
     },
     {
       file: 'work-yardage-cut.jpg',
@@ -446,7 +468,10 @@ export const patternYardage: CaseStudy = {
         'A layout on a 57-inch plaid, marked cut at 1⅝ yards, with a pink tick beside each ' +
         'piece already cut: two back yokes and two front yokes fade to white, while the ' +
         'front ruffles, back ruffle and remaining front yokes still show the plaid.',
+      title: 'Cut',
       caption: 'Pieces ticked off as they are cut.',
     },
   ],
+  figuresTitle: 'How a layout is made',
+  numbered: true,
 };

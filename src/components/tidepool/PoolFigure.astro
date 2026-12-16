@@ -8,7 +8,7 @@ import { resolve, type Photo } from '../../lib/images';
  * 2000 px at most, so the lightbox never loads the full original.
  */
 interface Props {
-  figure: Photo & { caption?: string };
+  figure: Photo & { caption?: string; position?: string };
   /** Step number, shown on the thumbnail when a figure is part of a flow. */
   step?: number;
   /** Step name, shown above the caption. */
@@ -37,6 +37,7 @@ const large = await getImage({ src, width: Math.min(src.width, 2000), format: 'w
       sizes={wide ? '(max-width: 56rem) 92vw, 42rem' : sizes}
       loading="lazy"
       decoding="async"
+      style={figure.position && !wide ? `object-position: ${figure.position}` : undefined}
     />
     {step !== undefined && <span class="pf__step" aria-hidden="true">{step}</span>}
     <span class="visually-hidden">Enlarge</span>

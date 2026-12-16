@@ -325,9 +325,21 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<StageHandl
     const p = new THREE.Vector3();
     const c = new THREE.Vector3();
     const minGap = 0.24; // radians between neighbouring labels
+    const edge = 12; // px kept clear between a label and the page's side
+    let labelWidths: number[] = [];
+    let measuredAt = -1;
     return () => {
       const w = el.clientWidth;
       const h = el.clientHeight;
+      // Label widths only change with the layout: measure once per width.
+      if (measuredAt !== w) {
+        labelWidths = links.map((link) => link.querySelector<HTMLElement>('.pore__label')?.offsetWidth ?? 0);
+        measuredAt = w;
+      }
+      // Where the page's sides are, in the shell's own coordinates.
+      const left = el.getBoundingClientRect().left;
+      const minX = edge - left;
+      const maxX = document.documentElement.clientWidth - edge - left;
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
       holes[0].parent!.getWorldPosition(c).project(camera);
       const cx = (c.x * 0.5 + 0.5) * w;
@@ -355,14 +367,19 @@ export async function createStage(canvas: HTMLCanvasElement): Promise<StageHandl
       const ry = h * 0.43;
       order.forEach((o, k) => {
         const a = angles[k];
-        const lx = cx + Math.cos(a) * rx;
+        const side = Math.cos(a) < -0.2 ? 'left' : Math.cos(a) > 0.2 ? 'right' : 'middle';
+        // Keep the whole label on the page, so it never makes the page scroll sideways.
+        const lw = labelWidths[o.i];
+        const lo = side === 'right' ? minX : side === 'left' ? minX + lw : minX + lw / 2;
+        const hi = side === 'right' ? maxX - lw : side === 'left' ? maxX : maxX - lw / 2;
+        const lx = Math.min(Math.max(cx + Math.cos(a) * rx, lo), hi);
         const ly = cy + Math.sin(a) * ry;
         const link = links[o.i];
         link.style.setProperty('--x', `${o.x.toFixed(1)}px`);
         link.style.setProperty('--y', `${o.y.toFixed(1)}px`);
         link.style.setProperty('--lx', `${lx.toFixed(1)}px`);
         link.style.setProperty('--ly', `${ly.toFixed(1)}px`);
-        link.dataset.side = Math.cos(a) < -0.2 ? 'left' : Math.cos(a) > 0.2 ? 'right' : 'middle';
+        link.dataset.side = side;
         const line = lines[o.i];
         line.setAttribute('x1', o.x.toFixed(1));
         line.setAttribute('y1', o.y.toFixed(1));
