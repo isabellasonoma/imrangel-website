@@ -20,6 +20,8 @@ export const site = {
   name: 'Isabella Maria Rangel',
   shortName: 'Isabella Rangel',
   tagline: 'Student, data analyst, and film photographer.',
+  /** The home page's one-sentence introduction. */
+  headline: 'I am a student who loves the outdoors and is passionate about data.',
   description:
     'Portfolio and photo journal of Isabella Maria Rangel — a USC senior studying ' +
     'International Business and Mathematics, working in geospatial analysis, ' +
@@ -29,6 +31,20 @@ export const site = {
   /** Used for the Open Graph locale and the <html lang> attribute. */
   locale: 'en',
 } as const;
+
+/** The About page's paragraphs, one string each. */
+export const about: readonly string[] = [
+  'I was raised on the property of my family restaurant and inn, on the Sonoma ' +
+    'Coast in Northern California. I was an active participant in the family ' +
+    'business and filled nearly every role through the years. I grew up cycling, ' +
+    'hiking, and kayaking, taking advantage of the gorgeous nature around me. My ' +
+    'current favorites are rock climbing, reading, film photography, and sailing.',
+  'I’m currently a senior at USC studying International Business and ' +
+    'Mathematics. In the world of information we live in, I’m excited about ' +
+    'data science because it allows us to extract insights from data that’s ' +
+    'already being collected. I love the interdisciplinary nature of my studies, ' +
+    'and I’m excited to continue learning.',
+];
 
 export const navigation: readonly NavLink[] = [
   { label: 'Home', path: '/' },
