@@ -1,0 +1,29 @@
+---
+/**
+ * A corner bracket at the top left of a project: the old chevron's two
+ * tapered blades, one running right above the title and one running down
+ * beside it, meeting in a tab that reaches a little into the left margin.
+ * Place it inside a positioned box whose top-left is the project's corner.
+ */
+---
+
+<svg class="corner geo-shadow" viewBox="0 0 600 300" aria-hidden="true">
+  <polygon points="0,24 120,0 600,22 62,22 16,69" />
+  <polygon points="3,96 66,30 586,40 74,46 38,78" />
+  <polygon points="24,0 0,60 22,300 22,31 69,8" />
+  <polygon points="96,3 30,33 40,293 46,37 78,19" />
+</svg>
+
+<style>
+  .corner {
+    position: absolute;
+    top: -3.4rem;
+    /* The box is the padded container: start at its content edge, then reach
+       up to 3.2rem into the margin (on a phone, just past the screen's edge). */
+    left: calc(var(--gutter) - min(3.2rem, var(--gutter) + 0.6rem));
+    width: min(26rem, 70%);
+    height: auto;
+    fill: var(--color-brand);
+    pointer-events: none;
+  }
+</style>

@@ -6,7 +6,7 @@ import CaseStudy from '../components/CaseStudy.astro';
 import StickerViewer from '../components/StickerViewer.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import Wings from '../components/geo/Wings.astro';
-import Blade from '../components/geo/Blade.astro';
+import Corner from '../components/geo/Corner.astro';
 import Spikes from '../components/geo/Spikes.astro';
 import { resolve, image } from '../lib/images';
 import { url } from '../lib/paths';
@@ -61,29 +61,27 @@ const cover = resolve(thesis.cover);
       <Wings id="products-heading">Products &amp; design</Wings>
     </div>
 
-    <!-- Each project: spikes in the margin, alternating sides, and a blade
-         sweeping between it and the next, alternating direction. -->
+    <!-- Each project: spikes in the margin, alternating sides, and a corner
+         bracket at the top left of its title. -->
     <div class="project">
       <Spikes side="left" />
-      <div class="container"><CaseStudy study={karstr} /></div>
+      <div class="container project__body"><Corner /><CaseStudy study={karstr} /></div>
     </div>
-    <div class="container"><Blade /></div>
 
     <div class="project">
       <Spikes side="right" />
-      <div class="container"><CaseStudy study={sctTracker} /></div>
+      <div class="container project__body"><Corner /><CaseStudy study={sctTracker} /></div>
     </div>
-    <div class="container"><Blade flip /></div>
 
     <div class="project">
       <Spikes side="left" />
-      <div class="container"><CaseStudy study={patternYardage} /></div>
+      <div class="container project__body"><Corner /><CaseStudy study={patternYardage} /></div>
     </div>
-    <div class="container"><Blade /></div>
 
     <div class="project">
       <Spikes side="right" />
-      <div class="container">
+      <div class="container project__body">
+        <Corner />
         <CaseStudy study={wardrobe}>
           <StickerViewer slot="lead" sticker={wardrobeSticker} />
           <ProcessSteps title="How the cut is made" steps={wardrobeSteps} />
@@ -206,6 +204,12 @@ const cover = resolve(thesis.cover);
   /* A project's spikes hang in the page margin, level with its title. */
   .project {
     position: relative;
+  }
+
+  /* Room above each project for its corner bracket. */
+  .project__body {
+    position: relative;
+    margin-top: var(--space-2xl);
   }
 
   .thesis {
