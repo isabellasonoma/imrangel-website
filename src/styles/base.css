@@ -177,6 +177,18 @@ a:hover {
   border-color: var(--color-ink-subtle);
 }
 
+/* A tool or skill name as a small pill: every tool bubble on the site. */
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background-color: var(--color-surface-sunken);
+  color: var(--color-ink-subtle);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
 /*
  * The soft shadow under the geometric shapes (components/geo): light from
  * above, so each blade seems to float a little off the page.
