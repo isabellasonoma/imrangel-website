@@ -106,24 +106,17 @@ export const thesis: Thesis = {
         'the road network in grey, and existing storage sites marked in red.',
     },
     {
-      file: 'thesis-figure-2.png',
+      file: 'thesis-figure-4.png',
       alt:
-        'Map of Ethiopian farmland as a node graph, each 10 by 10 kilometre cell ' +
-        'coloured by its dominant cereal crop — wheat, maize, barley, sorghum, ' +
-        'millet, rice, or other.',
+        'Transport cost map radiating from one storage node, with the 150 closest ' +
+        'farms in red, the next 300 in orange, and the next 600 in yellow across ' +
+        'the blue road network.',
     },
     {
       file: 'thesis-figure-3.png',
       alt:
         'Baseline model output: farmland cells colour-coded by which of the 25 ' +
         'selected storage facilities serves them, on a 25 by 25 kilometre grid.',
-    },
-    {
-      file: 'thesis-figure-4.png',
-      alt:
-        'Transport cost map radiating from one storage node, with the 150 closest ' +
-        'farms in red, the next 300 in orange, and the next 600 in yellow across ' +
-        'the blue road network.',
     },
   ],
 };
