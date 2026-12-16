@@ -47,12 +47,6 @@ export const karstrIntro = {
     { step: 'Keep', text: 'The vault files it as a record with its own page, linked to related records.' },
     { step: 'Use', text: 'Read it, cook it, put it on the calendar, quote it in a note or cut a picture out of it.' },
   ],
-  facts: [
-    'Published on the Chrome Web Store; version 2.4.1',
-    'About 25 site-specific scrapers, plus readers for recipes, books and articles on any site',
-    '964 figures cut from 117 plates, unattended',
-    'An MCP server with 13 read-only tools, so AI assistants can search the vault',
-  ],
   lead: {
     file: 'work-karstr-browse.jpg',
     alt:

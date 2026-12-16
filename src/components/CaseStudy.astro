@@ -35,10 +35,6 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
 
       {study.features && <FeatureList features={study.features} />}
 
-      <h4 class="visually-hidden">Highlights</h4>
-      <ul class="study__highlights">
-        {study.highlights.map((item) => <li>{item}</li>)}
-      </ul>
 
       <ToolList tools={study.tools} />
 
@@ -175,19 +171,6 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
   .study__summary {
     color: var(--color-ink-muted);
     margin-bottom: var(--space-sm);
-  }
-
-  .study__highlights {
-    margin: var(--space-md) 0;
-    padding: var(--space-sm) var(--space-md);
-    border-left: 2px solid var(--color-brand);
-    background-color: var(--color-surface-sunken);
-    font-size: var(--text-sm);
-    list-style: none;
-  }
-
-  .study__highlights li + li {
-    margin-top: var(--space-3xs);
   }
 
   .study__more {

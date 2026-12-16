@@ -22,9 +22,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
         <h1 class="intro__title">Karstr</h1>
         <p class="intro__tagline">{karstrIntro.tagline}</p>
         {karstrIntro.purpose.map((paragraph) => <p class="intro__purpose">{paragraph}</p>)}
-        <ul class="intro__facts">
-          {karstrIntro.facts.map((fact) => <li>{fact}</li>)}
-        </ul>
       </div>
       <figure class="shot intro__lead">
         <ZoomImage
@@ -191,19 +188,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   .intro__purpose {
     margin-bottom: var(--space-sm);
     color: var(--color-ink-muted);
-  }
-
-  .intro__facts {
-    margin: var(--space-md) 0 0;
-    padding: var(--space-sm) var(--space-md);
-    border-left: 2px solid var(--color-brand);
-    background-color: var(--color-surface-sunken);
-    font-size: var(--text-sm);
-    list-style: none;
-  }
-
-  .intro__facts li + li {
-    margin-top: var(--space-3xs);
   }
 
   .intro__lead {

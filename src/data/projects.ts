@@ -60,7 +60,7 @@ export interface CaseStudy {
   summary: readonly string[];
   /** What it does, one named feature per entry. */
   features?: readonly Feature[];
-  /** Headline facts, rendered as a short list. */
+  /** Headline facts. Shown only on the tide-pool page, as shell pores. */
   highlights: readonly string[];
   /** Models and tools, each with the job it does here. */
   tools: readonly Tool[];
@@ -360,7 +360,8 @@ export const sctTracker: CaseStudy = {
   summary: [
     'Attendance for Sonoma County Tourism’s board and seven committees: one Apps Script ' +
       'web app over one Google Sheet. Dashboards update the moment a box is ticked, and ' +
-      'a rate counts only the meetings held while someone sat on that committee.',
+      'a rate counts only the meetings held while someone sat on that committee. ' +
+      'The screenshots use invented people and businesses.',
   ],
   highlights: ['Screenshots use invented people and businesses'],
   tour: { crop: { width: 1200, left: 37, right: 1163 } },
