@@ -171,7 +171,7 @@ handle.destroy();
 
 `src/lib/scan-viewer.ts` and `src/components/StickerViewer.astro` follow the
 same rules, with one change: the model is about 2 MB, so nothing 3D is fetched
-until the reader clicks the shirt. Until then the lead is a looping turntable
+until the reader clicks the jacket. Until then the lead is a looping turntable
 video (about 1 MB); on click the model loads at the angle the video had
 reached, and the reader turns and zooms it.
 
@@ -181,7 +181,7 @@ needs Chrome and Pillow). `scripts/turntable.html` copies the viewer's camera,
 so change both together:
 
 ```bash
-python scripts/make_turntable.py blueshirt-isolated
+python scripts/make_turntable.py polkajacket-isolated
 ```
 
 The model in `public/models/wardrobe/` is built from a wardrobe-robot

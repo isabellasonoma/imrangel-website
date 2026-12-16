@@ -3,7 +3,8 @@ import { url } from '../lib/paths';
 import type { Sticker } from '../data/projects';
 
 /**
- * One garment, turning. Until it is clicked it is a looping video, rendered by
+ * One garment, turning on the page itself: no frame, no caption, no hint.
+ * The video is rendered on the page's white, so it has no visible edge. Until it is clicked it is a looping video, rendered by
  * `scripts/make_turntable.py`, so the page loads no 3D code and no 2 MB model.
  * A click loads the model into the scan viewer at the angle the video had
  * reached, and from then on the reader turns and zooms it.
@@ -34,14 +35,12 @@ const { sticker } = Astro.props;
     <canvas
       class="sticker__canvas"
       data-sticker-canvas
-      aria-label="The shirt in 3D. Drag to turn it, scroll or pinch to zoom."></canvas>
+      aria-label={sticker.label}></canvas>
     <button class="sticker__start" type="button" data-sticker-start hidden>
-      <span class="visually-hidden">Turn the shirt yourself in 3D</span>
+      <span class="visually-hidden">Turn it yourself in 3D</span>
     </button>
-    <p class="sticker__hint" data-sticker-hint hidden>Click to turn it yourself</p>
     <p class="sticker__status" data-sticker-status role="status" aria-live="polite"></p>
   </div>
-  {sticker.caption && <figcaption>{sticker.caption}</figcaption>}
 </figure>
 
 <style>
@@ -54,9 +53,7 @@ const { sticker } = Astro.props;
     aspect-ratio: 4 / 3;
     width: 100%;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    /* The video is rendered on white; the stage must be the same white. */
+    /* The video is rendered on white, the page's own surface: no edge shows. */
     background-color: #fff;
   }
 
@@ -107,39 +104,24 @@ const { sticker } = Astro.props;
     outline-offset: -4px;
   }
 
-  .sticker__start[hidden],
-  .sticker__hint[hidden] {
+  .sticker__start[hidden] {
     display: none;
   }
 
-  .sticker__hint,
   .sticker__status {
     position: absolute;
     left: 50%;
     bottom: var(--space-sm);
     transform: translateX(-50%);
     margin: 0;
-    padding: 0.25rem 0.75rem;
-    border-radius: 999px;
     color: var(--color-ink-subtle);
     font-size: var(--text-xs);
     white-space: nowrap;
     pointer-events: none;
   }
 
-  .sticker__hint {
-    border: 1px solid var(--color-border);
-    background-color: var(--color-surface);
-  }
-
   .sticker__status:empty {
     display: none;
-  }
-
-  .sticker figcaption {
-    margin-top: var(--space-2xs);
-    color: var(--color-ink-subtle);
-    font-size: var(--text-xs);
   }
 </style>
 
@@ -152,10 +134,9 @@ const { sticker } = Astro.props;
     const video = root.querySelector<HTMLVideoElement>('[data-sticker-video]');
     const canvas = root.querySelector<HTMLCanvasElement>('[data-sticker-canvas]');
     const start = root.querySelector<HTMLButtonElement>('[data-sticker-start]');
-    const hint = root.querySelector<HTMLElement>('[data-sticker-hint]');
     const status = root.querySelector<HTMLElement>('[data-sticker-status]');
     const model = root.dataset.model;
-    if (!stage || !video || !canvas || !start || !hint || !status || !model) return;
+    if (!stage || !video || !canvas || !start || !status || !model) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!reducedMotion) {
@@ -177,12 +158,10 @@ const { sticker } = Astro.props;
     const onVisibilityChange = () => (document.hidden ? handle?.stop() : handle?.play());
 
     start.hidden = false;
-    hint.hidden = false;
     start.addEventListener(
       'click',
       async () => {
         start.hidden = true;
-        hint.hidden = true;
         video.pause();
         // Where the video's one turn had got to, so the model starts there.
         const turn = video.duration ? (video.currentTime / video.duration) * Math.PI * 2 : 0;

@@ -12,7 +12,7 @@ turntable.html mirrors src/lib/scan-viewer.ts.
 
 Needs Chrome and Pillow; nothing else (no FFmpeg).
 
-    python scripts/make_turntable.py blueshirt-isolated
+    python scripts/make_turntable.py polkajacket-isolated
 """
 
 from __future__ import annotations

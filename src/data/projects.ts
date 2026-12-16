@@ -309,7 +309,7 @@ export const wardrobe: CaseStudy = {
   features: [
     { name: 'Scan', text: 'A garment on a dress form, captured with an iPhone’s LiDAR as one textured mesh.' },
     { name: 'Isolate', text: 'The garment is cut away from the form and stand automatically, in the steps below.' },
-    { name: 'View', text: 'Each cut garment can be turned and zoomed in the browser. Click the shirt to try it.' },
+    { name: 'View', text: 'Each cut garment can be turned and zoomed in the browser.' },
   ],
   tools: [
     { name: 'GroundingDINO', role: 'Finds the garment in each rendered view from one word, such as “shirt”.' },
@@ -317,7 +317,7 @@ export const wardrobe: CaseStudy = {
     { name: 'Graph cut', role: 'Labels the whole surface at once, so the cut follows the garment’s edge.' },
     { name: 'trimesh', role: 'Cuts the mesh without touching its UVs, so the fabric texture survives.' },
     { name: 'PyTorch', role: 'Runs both models, on a CPU.' },
-    { name: 'Three.js', role: 'Shows the cut shirt in 3D, and renders the turntable video that stands in for it until it is clicked.' },
+    { name: 'Three.js', role: 'Shows the cut jacket in 3D, and renders the turntable video that stands in for it until it is clicked.' },
   ],
 };
 
@@ -381,18 +381,19 @@ export interface Sticker {
   poster: string;
   /** Describes the video, which carries the meaning until it is clicked. */
   alt: string;
-  caption?: string;
+  /** Names the live model for screen readers once it has replaced the video. */
+  label: string;
 }
 
-/** Built by `scripts/make_turntable.py` from the isolated striped shirt. */
+/** Built by `scripts/make_turntable.py` from the isolated polka-dot jacket. */
 export const wardrobeSticker: Sticker = {
-  model: '/models/wardrobe/blueshirt-isolated.glb',
-  video: '/models/wardrobe/blueshirt-isolated-turntable.webm',
-  poster: '/models/wardrobe/blueshirt-isolated-turntable.jpg',
+  model: '/models/wardrobe/polkajacket-isolated.glb',
+  video: '/models/wardrobe/polkajacket-isolated-turntable.webm',
+  poster: '/models/wardrobe/polkajacket-isolated-turntable.jpg',
   alt:
-    'A striped blue shirt, cut out of its scan with no dress form inside, turning ' +
-    'slowly on a white ground: front, side, back and round again.',
-  caption: 'The striped shirt after the cut. Click it, then drag to turn it and scroll or pinch to zoom.',
+    'A navy polka-dot jacket with a cream floral hem and a bow at the collar, cut out ' +
+    'of its scan with no dress form inside, turning slowly: front, side, back and round again.',
+  label: 'The polka-dot jacket in 3D. Drag to turn it, scroll or pinch to zoom.',
 };
 
 export const designProjects: readonly Project[] = [
