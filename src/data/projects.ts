@@ -235,8 +235,8 @@ export const karstr: CaseStudy = {
     {
       file: 'work-karstr-evren.jpg',
       alt:
-        'A square gig poster on bright aqua: “Goofy E, DJ debut, Friday 9/4, 5:30 PM, ' +
-        '@ Venice Skatepark”, surrounded by cut-outs from the plates: a sun made of ' +
+        'A square gig poster on bright aqua: “Goofy E, DJ debut”, surrounded by ' +
+        'cut-outs from the plates: a sun made of ' +
         'tree rings and pink rays, reef fish, a bird-skull creature in green fronds and ' +
         'blue flowers over a piano, a flying car with a horn, a butterfly on a harp, a ' +
         'crab, a squid, and a border of corals and anemones.',

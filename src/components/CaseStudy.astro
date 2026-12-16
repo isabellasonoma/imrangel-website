@@ -92,7 +92,7 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
         {row.map((figure) => {
           const { src, alt } = resolve(figure);
           return (
-            <li>
+            <li style={`--ar: ${(src.width / src.height).toFixed(4)}`}>
               <figure class="study__figure">
                 <ZoomImage
                   src={src}
@@ -259,12 +259,19 @@ const row = figures.length > 1 || !lead || leadSlot ? figures : [];
     font-weight: 600;
   }
 
+  /* A justified row: each figure grows in proportion to its width-to-height
+     ratio, so pictures of different shapes share one height. */
   .study__figures {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-md);
     margin: var(--space-lg) 0 0;
     padding: 0;
     list-style: none;
+  }
+
+  .study__figures > li {
+    flex: var(--ar, 1) 1 0;
+    min-width: min(14rem, 100%);
   }
 </style>
