@@ -233,13 +233,14 @@ export const karstr: CaseStudy = {
       caption: 'A notebook board, collaged from the plates’ cut-outs.',
     },
     {
-      file: 'work-karstr-goofy-e.jpg',
+      file: 'work-karstr-evren.jpg',
       alt:
-        'A sparse, playful collage on cream: a pair of engraved ears from behind, set ' +
-        'between two coiled spiral shells like a face, a large black-ink jellyfish to the ' +
-        'right, a wave of blue engraved shells in the top corner and a coral-pink sea ' +
-        'creature in the bottom corner.',
-      caption: 'Goofy E: ears, shells and a jellyfish, all cut from the plates.',
+        'A square gig poster on bright aqua: “Goofy E, DJ debut, Friday 9/4, 5:30 PM, ' +
+        '@ Venice Skatepark”, surrounded by cut-outs from the plates: a sun made of ' +
+        'tree rings and pink rays, reef fish, a bird-skull creature in green fronds and ' +
+        'blue flowers over a piano, a flying car with a horn, a butterfly on a harp, a ' +
+        'crab, a squid, and a border of corals and anemones.',
+      caption: 'A gig poster for Goofy E, collaged from the plates’ cut-outs.',
     },
   ],
 };

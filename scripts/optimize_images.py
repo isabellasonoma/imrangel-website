@@ -114,10 +114,10 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     Asset("work-karstr-notes-poster.png", "work-karstr-notes-poster.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-trace.png", "work-karstr-trace.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
     Asset("work-karstr-anemones.png", "work-karstr-anemones.jpg", max_edge=SCREEN_MAX_EDGE, quality=86),
-    # Collages only, no app around them: the board cropped to its canvas, goofy-e from
-    # wishlist-clipper prototypes/kelp/collages/goofy-e.png.
+    # Collages only, no app around them: the board cropped to its canvas, the poster from
+    # wishlist-clipper prototypes/kelp/collages/evren.png.
     Asset("work-karstr-board-collage.png", "work-karstr-board-collage.jpg", quality=88),
-    Asset("work-karstr-goofy-e.png", "work-karstr-goofy-e.jpg", quality=88),
+    Asset("work-karstr-evren.png", "work-karstr-evren.jpg", quality=88),
     # Wardrobe Robot boards come from scripts/make_wardrobe_figures.py.
     Asset("work-wardrobe-hero.jpg", "work-wardrobe-hero.jpg", quality=86),
     Asset("work-wardrobe-scan.jpg", "work-wardrobe-scan.jpg", quality=86),
