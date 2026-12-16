@@ -395,22 +395,16 @@ export const sctTracker: CaseStudy = {
   title: 'Board Attendance Tracker',
   context: 'Google Apps Script web app · Sonoma County Tourism · 2026',
   summary: [
-    'Attendance for Sonoma County Tourism’s board and seven committees, rebuilt as one ' +
-      'Apps Script web app over one Google Sheet. The same model runs on the server and ' +
-      'in the page, so every dashboard updates the moment a box is ticked.',
-  ],
-  features: [
-    { name: 'Next meeting', text: 'Home opens on the next meeting, with its time and place.' },
-    { name: 'Attendance', text: 'One tick per person. A record closes after a grace period and reopens only with a reason.' },
-    { name: 'Fair rates', text: 'A rate counts only the meetings held while someone sat on that committee.' },
-    { name: 'Member record', text: 'Every member’s attendance, meeting by meeting, for each committee they sit on.' },
+    'Attendance for Sonoma County Tourism’s board and seven committees: one Apps Script ' +
+      'web app over one Google Sheet. Dashboards update the moment a box is ticked, and ' +
+      'a rate counts only the meetings held while someone sat on that committee.',
   ],
   highlights: ['Screenshots use invented people and businesses'],
   tools: [
-    { name: 'Google Apps Script', role: 'Hosts the web app and its server side, inside the organisation’s Google account.' },
-    { name: 'Google Sheets API', role: 'One workbook is the database: people, committees, meetings and marks.' },
-    { name: 'JavaScript', role: 'One attendance model runs on the server and in the page, so dashboards update instantly.' },
-    { name: 'Node', role: 'Tests that shared model, and builds the demo with invented data.' },
+    { name: 'Google Apps Script' },
+    { name: 'Google Sheets API' },
+    { name: 'JavaScript' },
+    { name: 'Node' },
   ],
   flow: [
     {
@@ -453,35 +447,20 @@ export const patternYardage: CaseStudy = {
   title: 'Pattern Yardage',
   context: 'Python web app · personal project · 2026',
   summary: [
-    'A sewing pattern says how much fabric to buy, and the figure is usually generous. ' +
-      'Pattern Yardage reads the pattern’s own PDF — a projector file, an A0 sheet or ' +
-      'dozens of tiled print-at-home pages — and finds every piece, how many to cut and ' +
-      'each size’s outline. It then lays every copy on its fabric, the layout cutters ' +
-      'call a marker, and searches for the shortest one. Each fabric is a photo, scaled ' +
-      'from a ruler in the picture and saved with its price, so the result is what to ' +
-      'buy and what it costs, and the layout goes to a projector at true scale.',
-    'Grain is treated as a rule, not a preference: pieces only turn end for end unless ' +
-      'one is wider than the fabric. Every layout is checked against the exact outlines ' +
-      'for overlap, and the app says what it assumed — a seam allowance it could not ' +
-      'read, a piece with no grainline, a file it refuses because the pages are pictures.',
-  ],
-  features: [
-    { name: 'Import', text: 'Reads a projector file, an A0 sheet or tiled print-at-home pages, joined by the lines they repeat.' },
-    { name: 'Check', text: 'Suggests a role for every line (cutting, fold, grain, tile border) with a reason, before anything is kept.' },
-    { name: 'Cutting list', text: 'Every piece, how many to cut, and each size’s outline.' },
-    { name: 'Fabrics', text: 'A photo of each fabric, scaled from a ruler in the picture, with the pieces cut from it.' },
-    { name: 'Marker', text: 'Lays every copy on its fabric and searches for the shortest layout.' },
-    { name: 'What to buy', text: 'Yardage and cost per fabric, rounded up to what the shop sells.' },
-    { name: 'Project', text: 'The layout as a true-scale PDF, ready for a projector over the cutting table.' },
+    'A sewing pattern’s fabric estimate is usually generous. Pattern Yardage reads the ' +
+      'pattern’s own PDF, finds every piece and how many to cut, then searches for the ' +
+      'shortest layout on each fabric.',
+    'Each fabric is a photo with its price, so the result is what to buy and what it ' +
+      'costs, and the layout goes to a projector at true scale.',
   ],
   highlights: [
     'On one trouser pattern, shorter than the designer’s own lay plan in seven of nine sizes, by up to 0.28 yd',
   ],
   tools: [
-    { name: 'PyMuPDF', role: 'Reads the PDF’s vector lines, so outlines are exact rather than traced from pixels.' },
-    { name: 'FFT placement', role: 'Finds where each piece fits without overlap, as low and as far left as it can go.' },
-    { name: 'Simulated annealing', role: 'Searches the order and turns of the pieces for the shortest marker.' },
-    { name: 'FastAPI', role: 'Serves the web app and the cached layouts.' },
+    { name: 'PyMuPDF' },
+    { name: 'FFT placement' },
+    { name: 'Simulated annealing' },
+    { name: 'FastAPI' },
   ],
   lead: {
     file: 'work-yardage-layout.jpg',
