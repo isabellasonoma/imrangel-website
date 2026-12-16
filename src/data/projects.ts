@@ -444,8 +444,9 @@ export const patternYardage: CaseStudy = {
     {
       file: 'work-yardage-cut.jpg',
       alt:
-        'The same layout on white and brown checkerboard, with a pink tick beside each ' +
-        'piece already cut: those pieces fade to white, the rest still show the fabric.',
+        'A layout on a 57-inch plaid, marked cut at 1⅝ yards, with a pink tick beside each ' +
+        'piece already cut: two back yokes and two front yokes fade to white, while the ' +
+        'front ruffles, back ruffle and remaining front yokes still show the plaid.',
       caption: 'Pieces ticked off as they are cut.',
     },
   ],
