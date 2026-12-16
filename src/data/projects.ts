@@ -191,36 +191,28 @@ export const karstr: CaseStudy = {
   title: 'Karstr',
   context: 'Chrome extension and web app · May 2026 – present',
   summary: [
-    'A Chrome extension and private vault that keeps what a page says, not just its ' +
-      'link: a recipe’s ingredients, a film’s cast, a product’s specifications, saved ' +
-      'as fields to search, read, plan with and write about.',
-    'Any saved picture becomes collage material. Click a figure and SAM traces its ' +
-      'outline in under a second, on my own machine. The vault’s natural-history plates ' +
-      'were cut the same way, unattended, with GroundingDINO finding what each record’s ' +
-      'title names, and those figures became the app’s identity and its collage boards.',
+    'Karstr is my Chrome extension and private vault for saving what pages say. Any ' +
+      'picture in it can become collage material: click a figure and SAM traces its ' +
+      'outline in under a second, on my own machine.',
+    'The vault’s natural-history plates were cut the same way, unattended: GroundingDINO ' +
+      'found what each record’s title names, SAM traced it, and the figures became the ' +
+      'app’s visual identity and the pieces of its collage boards.',
   ],
   highlights: [
-    'Published on the Chrome Web Store',
     'One click, one outline: under a second per click on a CPU',
     '964 figures cut from 117 plates, unattended',
     'Runs locally: no picture is sent to an AI service',
   ],
-  tools: [
-    { name: 'SAM' },
-    { name: 'GroundingDINO' },
-    { name: 'PyTorch' },
-    { name: 'FastAPI' },
-    { name: 'SQLite' },
-    { name: 'Chrome MV3' },
-  ],
+  tools: [{ name: 'SAM' }, { name: 'GroundingDINO' }, { name: 'PyTorch' }],
   more: { href: '/karstr', label: 'Every feature, with screenshots' },
   lead: {
-    file: 'work-karstr-trace.jpg',
+    file: 'work-karstr-octopus.jpg',
     alt:
-      'The Cut out sheet over Christie’s Auction Room: tools down the left set to auto, ' +
-      'and on the print one framed painting on the right wall lit up, outlined by SAM ' +
-      'after a single click; the status reads “Outline found (420 ms)”.',
-    caption: 'One click on a painting: SAM finds its outline in 420 ms.',
+      'The Cut out sheet over Vérany’s 1851 plate of Octopus catenulatus: one click on ' +
+      'the octopus’s head, and a gold outline runs round the whole animal, down every ' +
+      'thin, curling tentacle, while the rest of the plate dims; the status reads ' +
+      '“Outline found (320 ms)”.',
+    caption: 'One click on the head: SAM outlines the whole octopus, every tentacle, in 320 ms.',
   },
   figures: [
     {
@@ -228,15 +220,14 @@ export const karstr: CaseStudy = {
       alt:
         'A tall board: a charity-auction poster for a caving club’s 2026 Western Regional, ' +
         'with cut-out bats, shells and rock around a round emblem, all composed in the notebook.',
-      caption: 'A poster composed in the notebook from cut-outs.',
+      caption: 'A poster composed from cut-outs.',
     },
     {
-      file: 'work-karstr-clip-card.jpg',
+      file: 'work-karstr-notes-board.jpg',
       alt:
-        'The Karstr clip card open over an REI product page for a NEMO sleeping pad, with ' +
-        'price, brand, category, image and 12 specifications — R-value, packed size, ' +
-        'weight — filled in from the page.',
-      caption: 'The clip card: 12 specifications captured in one click.',
+        'A Karstr note in Board view: a collage of cut-out rocks, a starfish, seashells ' +
+        'and quartz on a cream page, beside a Sources column listing the plates they came from.',
+      caption: 'A notebook board, collaged from the plates’ cut-outs.',
     },
   ],
 };
