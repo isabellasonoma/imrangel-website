@@ -427,19 +427,19 @@ export const patternYardage: CaseStudy = {
     {
       file: 'work-yardage-roles.jpg',
       alt:
-        'The Check roles screen for a blouse’s print-at-home PDF: 25 tiled pages joined ' +
-        'into one sheet, the cutting lines in orange over the blue tile grid, a legend ' +
-        'counting each kind of line along the top, page thumbnails on the left, and on ' +
-        'the right the six pieces the lines give, with how many to cut of each.',
-      caption: 'Tiled pages joined into one sheet, every line given a role to check.',
+        'Two pages of a trouser pattern as the app reads them: each piece drawn as a ' +
+        'stack of orange cutting lines, one per size, filled in tan, with a green ' +
+        'grainline down its middle. Page one holds a trouser leg, a long waistband strip ' +
+        'and the size key; page two holds the other leg and a frill strip.',
+      caption: 'Every size’s cutting line read from the pattern’s own PDF.',
     },
     {
-      file: 'work-yardage-fabrics.jpg',
+      file: 'work-yardage-scale.jpg',
       alt:
-        'The Fabrics page: seven fabric cards, among them a white, a gingham, a plaid, a ' +
-        'pink floral and a brown checkerboard, each with its photo, width, price per yard, ' +
-        'how it is sold and the patterns that use it.',
-      caption: 'Each fabric’s photo, width and price.',
+        'A photo of a red and cream check fabric with a dashed box drawn over it and an ' +
+        'on-screen inch ruler laid along the box’s bottom edge, its pink handles set to ' +
+        '5 inches.',
+      caption: 'A fabric photo set to true scale with a ruler.',
     },
     {
       file: 'work-yardage-cut.jpg',
