@@ -1,81 +1,108 @@
 ---
 import PoolFigure from './PoolFigure.astro';
+import AnemoneDiagram from './AnemoneDiagram.astro';
 import { url } from '../../lib/paths';
 import type { CaseStudy } from '../../data/projects';
 
 /**
- * One case study as a tide-pool panel: the same `CaseStudy` data the main
- * portfolio renders, laid out for the pool. Extra content (the wardrobe's
- * process steps) goes in the default slot, after the figures.
+ * One case study on the tide-pool page, from the same `CaseStudy` data the
+ * main portfolio renders. Its features ring a 3D specimen chosen for it; the
+ * write-up, highlights (as shell pores) and tools follow, then its pictures.
+ * Extra content (the wardrobe's process steps) goes in the default slot.
  */
 interface Props {
   study: CaseStudy;
-  /** A small label above the title, e.g. the section the study opens. */
-  eyebrow?: string;
+  number: string;
+  eyebrow: string;
+  specimen: {
+    type: string;
+    kind?: string;
+    count?: number;
+    seed?: number;
+    src?: string;
+    tint: string;
+    tip: string;
+    /** What the specimen is, for screen readers. */
+    label: string;
+  };
 }
 
-const { study, eyebrow } = Astro.props;
+const { study, number, eyebrow, specimen } = Astro.props;
 const headingId = `${study.id}-title`;
 ---
 
-<article class="study" aria-labelledby={headingId}>
-  <header>
-    {eyebrow && <p class="tp-eyebrow">{eyebrow}</p>}
-    <h2 class="tp-title" id={headingId}>{study.title}</h2>
-    <p class="study__context">{study.context}</p>
+<article class="study" aria-labelledby={headingId} style={`--tint: ${specimen.tint}`}>
+  <header class="study__head">
+    <span class="study__num" aria-hidden="true">{number}</span>
+    <div>
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="display" id={headingId}>{study.title}</h2>
+      <p class="study__context">{study.context}</p>
+    </div>
   </header>
-
-  <slot name="lead" />
-  {study.lead && <PoolFigure figure={study.lead} wide />}
-
-  <div class="study__summary">
-    {study.summary.map((paragraph) => <p>{paragraph}</p>)}
-  </div>
-
-  {
-    study.more && (
-      <p>
-        <a class="tp-link" href={url(study.more.href)}>
-          {study.more.label} <span aria-hidden="true">→</span>
-        </a>
-      </p>
-    )
-  }
 
   {
     study.features && (
-      <>
-        <h3 class="visually-hidden">What it does</h3>
-        <ul class="study__features">
-          {study.features.map((feature) => (
-            <li>
-              <span class="study__feature-name">
-                {feature.href ? <a href={url(feature.href)}>{feature.name}</a> : feature.name}
-              </span>
-              <span>{feature.text}</span>
-            </li>
-          ))}
-        </ul>
-      </>
+      <AnemoneDiagram
+        items={study.features}
+        specimen={specimen.type}
+        kind={specimen.kind}
+        count={specimen.count}
+        seed={specimen.seed}
+        src={specimen.src}
+        tint={specimen.tint}
+        tipTint={specimen.tip}
+        label={specimen.label}
+      />
     )
   }
 
-  {
-    study.highlights.length > 0 && (
-      <>
-        <h3 class="visually-hidden">Highlights</h3>
-        <ul class="tp-shells">
-          {study.highlights.map((item) => <li>{item}</li>)}
-        </ul>
-      </>
-    )
-  }
+  <div class="study__body">
+    <div class="study__summary">
+      {study.summary.map((paragraph) => <p>{paragraph}</p>)}
+      {
+        study.more && (
+          <p>
+            <a class="link" href={url(study.more.href)}>
+              {study.more.label} <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        )
+      }
+    </div>
+
+    <aside class="study__aside">
+      {
+        study.highlights.length > 0 && (
+          <>
+            <h3 class="study__label">Highlights</h3>
+            <ul class="pores">
+              {study.highlights.map((item) => <li>{item}</li>)}
+            </ul>
+          </>
+        )
+      }
+      <h3 class="study__label">Models &amp; tools</h3>
+      <dl class="study__tools">
+        {
+          study.tools.map((tool) => (
+            <div>
+              <dt>{tool.name}</dt>
+              <dd>{tool.role}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </aside>
+  </div>
+
+  {study.lead && <div class="study__lead"><PoolFigure figure={study.lead} wide /></div>}
 
   {
     study.flow && (
       <>
-        <h3 class="study__subhead">In use</h3>
-        <div class="tp-strip">
+        <h3 class="study__label">In use</h3>
+        <div class="strip">
           {study.flow.map((figure, index) => <PoolFigure figure={figure} step={index + 1} />)}
         </div>
       </>
@@ -84,165 +111,134 @@ const headingId = `${study.id}-title`;
 
   {
     study.figures && study.figures.length > 0 && (
-      <>
-        <h3 class="visually-hidden">Figures</h3>
-        <div class="tp-strip">
-          {study.figures.map((figure) => <PoolFigure figure={figure} />)}
-        </div>
-      </>
+      <div class="strip">
+        {study.figures.map((figure) => <PoolFigure figure={figure} />)}
+      </div>
     )
   }
 
   <slot />
-
-  <details class="study__tools">
-    <summary>Models &amp; tools <span>({study.tools.length})</span></summary>
-    <dl>
-      {
-        study.tools.map((tool) => (
-          <div>
-            <dt>{tool.name}</dt>
-            <dd>{tool.role}</dd>
-          </div>
-        ))
-      }
-    </dl>
-  </details>
 </article>
 
 <style>
   .study {
     display: grid;
-    gap: 1.4rem;
+    gap: 1.6rem;
+  }
+
+  .study__head {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.6rem;
+    align-items: end;
+  }
+
+  /* The number, set like a growth ring: outlined, with a nacre fill on hover. */
+  .study__num {
+    font: 300 clamp(4.5rem, 10vw, 8.5rem) / 0.8 var(--font-display);
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--tint);
+    background: var(--nacre-ink);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: color 600ms var(--ease);
+  }
+
+  .study:hover .study__num {
+    color: rgba(255, 255, 255, 0);
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 10s linear infinite;
+    -webkit-text-stroke-color: transparent;
   }
 
   .study__context {
-    margin: 0.4rem 0 0;
-    color: var(--tp-mist);
-    font-size: 0.9rem;
-    letter-spacing: 0.02em;
+    margin: 0.6rem 0 0;
+    color: var(--ink-2);
+  }
+
+  .study__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: start;
   }
 
   .study__summary p {
-    margin: 0 0 0.9rem;
+    margin: 0 0 1rem;
+    font-size: 1.06rem;
+    line-height: 1.7;
   }
 
-  .study__subhead {
-    margin: 0.4rem 0 -0.4rem;
-    font: 500 1.2rem/1.2 var(--font-display);
-    color: var(--tp-foam);
+  .study__summary p:first-child::first-letter {
+    float: left;
+    margin: 0.35rem 0.6rem 0 0;
+    font: 400 3.6rem/0.8 var(--font-display);
+    color: var(--tint);
   }
 
-  .study__features {
+  .study__aside {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-    gap: 0.9rem 1.4rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    gap: 0.9rem;
+    padding: 1.6rem;
+    border-radius: 30px 18px 34px 20px;
+    background: var(--shell);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 24px 50px -36px rgba(60, 40, 25, 0.6);
   }
 
-  .study__features li {
-    position: relative;
-    display: grid;
-    gap: 0.15rem;
-    padding-left: 1.6rem;
-    font-size: 0.92rem;
-    color: var(--tp-mist);
+  .study__label {
+    margin: 0.4rem 0 0;
+    color: var(--ink-3);
+    font: 600 0.72rem/1 var(--font-sans);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
   }
 
-  /* An anemone, seen from above: a coloured disc with a ring of tentacles. */
-  .study__features li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.2rem;
-    width: 0.95rem;
-    height: 0.95rem;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle, var(--a-disc) 0 28%, transparent 30%),
-      repeating-conic-gradient(var(--a-tip) 0 12deg, transparent 12deg 24deg);
-    -webkit-mask: radial-gradient(circle, #000 0 70%, transparent 71%);
-    mask: radial-gradient(circle, #000 0 70%, transparent 71%);
-    filter: drop-shadow(0 0 6px var(--a-tip));
-  }
-
-  .study__features li:nth-child(6n + 1) { --a-disc: #8fe0b0; --a-tip: #c8ffd9; }
-  .study__features li:nth-child(6n + 2) { --a-disc: #ff6f8f; --a-tip: #ffd3de; }
-  .study__features li:nth-child(6n + 3) { --a-disc: #c9b4e8; --a-tip: #d36bff; }
-  .study__features li:nth-child(6n + 4) { --a-disc: #ffc28a; --a-tip: #fff0dc; }
-  .study__features li:nth-child(6n + 5) { --a-disc: #3a4a3f; --a-tip: #7dffcf; }
-  .study__features li:nth-child(6n + 6) { --a-disc: #ff3d6e; --a-tip: #ffd1dc; }
-
-  .study__feature-name {
-    color: var(--tp-foam);
-    font-weight: 600;
-  }
-
-  .study__feature-name a {
-    color: inherit;
-    text-decoration-color: rgba(255, 255, 255, 0.35);
-    text-underline-offset: 3px;
+  .study__aside .pores {
+    font-size: 0.95rem;
   }
 
   .study__tools {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 1rem;
-  }
-
-  .study__tools summary {
-    cursor: pointer;
-    color: var(--tp-foam);
-    font: 500 1.05rem/1.3 var(--font-display);
-    list-style: none;
-  }
-
-  .study__tools summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .study__tools summary::before {
-    content: '+';
-    display: inline-block;
-    width: 1.2rem;
-    color: var(--tp-anemone);
-    transition: transform 300ms;
-  }
-
-  .study__tools[open] summary::before {
-    transform: rotate(45deg);
-  }
-
-  .study__tools summary span {
-    color: var(--tp-mist);
-    font: 400 0.85rem var(--font-sans);
-  }
-
-  .study__tools dl {
     display: grid;
-    gap: 0.7rem;
-    margin: 1rem 0 0;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 0.88rem;
   }
 
   .study__tools div {
     display: grid;
-    grid-template-columns: minmax(7rem, 10rem) 1fr;
-    gap: 1rem;
-    font-size: 0.9rem;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.8rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--line);
   }
 
   .study__tools dt {
-    color: var(--tp-foam);
     font-weight: 600;
   }
 
   .study__tools dd {
     margin: 0;
-    color: var(--tp-mist);
+    color: var(--ink-2);
   }
 
-  @media (max-width: 36rem) {
+  .study__lead {
+    max-width: 58rem;
+  }
+
+  @media (max-width: 56rem) {
+    .study__body {
+      grid-template-columns: 1fr;
+    }
+
+    .study__head {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+
     .study__tools div {
       grid-template-columns: 1fr;
       gap: 0.1rem;

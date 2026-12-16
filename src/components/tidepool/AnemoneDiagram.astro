@@ -1,0 +1,295 @@
+---
+import { url } from '../../lib/paths';
+
+/**
+ * A 3D specimen in the middle, its items arranged round it like tentacles: a
+ * drawn tentacle runs from the specimen out to each item, and grows when the
+ * specimen first opens (the stage adds `is-open` to the slot).
+ *
+ * The specimen slot is empty markup; src/lib/pool/stage.ts draws into it. The
+ * geometry of the ring is computed here at build time. Below 56rem the ring
+ * folds into a list under the specimen.
+ */
+interface Item {
+  name: string;
+  text?: string;
+  href?: string;
+  /** Internal hrefs go through url(); set for links off the site. */
+  external?: boolean;
+  download?: boolean;
+}
+
+interface Props {
+  items: readonly Item[];
+  /** `data-specimen` and friends for the slot. */
+  specimen: string;
+  kind?: string;
+  count?: number;
+  seed?: number;
+  src?: string;
+  /** Stroke colour of the tentacles, from the species. */
+  tint: string;
+  tipTint: string;
+  label: string;
+  heading?: string;
+}
+
+const { items, specimen, kind, count, seed, src, tint, tipTint, label, heading = 'What it does' } = Astro.props;
+
+const n = items.length;
+const rx = 39;
+const ry = 41;
+const placed = items.map((item, i) => {
+  const a = (-90 + (360 / n) * i) * (Math.PI / 180);
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const x = 50 + rx * cos;
+  const y = 50 + ry * sin;
+  // A tentacle from just outside the specimen to just short of the label.
+  const sx = 50 + 13 * cos;
+  const sy = 50 + 19 * sin;
+  // Top and bottom labels are centred over the line's end: stop shorter there.
+  const reach = Math.abs(cos) > 0.35 ? 0.9 : 0.66;
+  const ex = 50 + rx * reach * cos;
+  const ey = 50 + ry * reach * sin;
+  const px = -sin;
+  const py = cos;
+  const wave = i % 2 === 0 ? 5 : -5;
+  const d =
+    `M ${sx.toFixed(2)} ${sy.toFixed(2)} ` +
+    `C ${(sx + (ex - sx) * 0.35 + px * wave).toFixed(2)} ${(sy + (ey - sy) * 0.35 + py * wave).toFixed(2)}, ` +
+    `${(sx + (ex - sx) * 0.7 - px * wave).toFixed(2)} ${(sy + (ey - sy) * 0.7 - py * wave).toFixed(2)}, ` +
+    `${ex.toFixed(2)} ${ey.toFixed(2)}`;
+  const align = cos > 0.35 ? 'start' : cos < -0.35 ? 'end' : 'middle';
+  return { item, x, y, d, align, i };
+});
+
+const hrefFor = (item: Item) => (item.href ? (item.external ? item.href : url(item.href)) : undefined);
+---
+
+<div class="diagram" style={`--tint: ${tint}; --tip: ${tipTint}`}>
+  <h3 class="visually-hidden">{heading}</h3>
+  <svg class="diagram__tentacles" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    {
+      placed.map((p) => (
+        <path d={p.d} style={`--i: ${p.i}`} vector-effect="non-scaling-stroke" />
+      ))
+    }
+  </svg>
+
+  <div
+    class="diagram__specimen"
+    data-specimen={specimen}
+    data-kind={kind}
+    data-count={count}
+    data-seed={seed}
+    data-src={src}
+    role="img"
+    aria-label={label}
+  >
+  </div>
+
+  <ul class="diagram__items">
+    {
+      placed.map((p) => {
+        const href = hrefFor(p.item);
+        return (
+          <li class="diagram__item" data-align={p.align} style={`--x: ${p.x.toFixed(2)}%; --y: ${p.y.toFixed(2)}%; --i: ${p.i}`}>
+            <span class="diagram__name">
+              {href ? (
+                <a
+                  href={href}
+                  {...(p.item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  {...(p.item.download ? { download: '' } : {})}
+                >
+                  {p.item.name}
+                </a>
+              ) : (
+                p.item.name
+              )}
+            </span>
+            {p.item.text && <span class="diagram__text">{p.item.text}</span>}
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .diagram {
+    position: relative;
+    height: clamp(30rem, 46vw, 40rem);
+    margin-block: 1rem 2rem;
+  }
+
+  .diagram__tentacles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .diagram__tentacles path {
+    fill: none;
+    stroke: var(--tint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease) calc(var(--i) * 90ms + 300ms);
+  }
+
+  .diagram:has(.is-open) .diagram__tentacles path,
+  :global(html:not(.stage-ready)) .diagram__tentacles path {
+    opacity: 0.6;
+  }
+
+  .diagram__specimen {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(34%, 26rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    touch-action: pan-y;
+  }
+
+  /* Until the stage draws, the slot shows a pale disc in the species' colours. */
+  :global(html:not(.stage-ready)) .diagram__specimen {
+    background:
+      radial-gradient(circle, var(--tint) 0 18%, transparent 19%),
+      repeating-conic-gradient(var(--tip) 0 5deg, transparent 5deg 10deg);
+    -webkit-mask: radial-gradient(circle, #000 0 46%, transparent 47%);
+    mask: radial-gradient(circle, #000 0 46%, transparent 47%);
+    opacity: 0.6;
+  }
+
+  .diagram__specimen[data-specimen='jacket'] {
+    cursor: grab;
+  }
+
+  .diagram__specimen:global(.is-dragging) {
+    cursor: grabbing;
+  }
+
+  .diagram__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .diagram__item {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    display: grid;
+    gap: 0.2rem;
+    width: min(15rem, 24%);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition:
+      opacity 800ms var(--ease) calc(var(--i) * 90ms + 700ms),
+      transform 800ms var(--ease) calc(var(--i) * 90ms + 700ms);
+  }
+
+  .diagram:has(.is-open) .diagram__item,
+  :global(html:not(.stage-ready)) .diagram__item {
+    opacity: 1;
+  }
+
+  .diagram__item[data-align='start'] {
+    transform: translate(0, -50%);
+    text-align: left;
+  }
+
+  .diagram__item[data-align='end'] {
+    transform: translate(-100%, -50%);
+    text-align: right;
+  }
+
+  .diagram__item[data-align='middle'] {
+    text-align: center;
+  }
+
+  .diagram__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: 500 1.3rem/1.15 var(--font-display);
+  }
+
+  .diagram__item[data-align='middle'] .diagram__name {
+    justify-content: center;
+  }
+
+  .diagram__item[data-align='end'] .diagram__name {
+    flex-direction: row-reverse;
+  }
+
+  /* A tentacle tip: the bulb at the end of every arm. */
+  .diagram__name::before {
+    content: '';
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, var(--tip) 45%, var(--tint));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tip) 35%, transparent);
+  }
+
+  .diagram__name a {
+    text-decoration: none;
+    background: linear-gradient(var(--tint), var(--tint)) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 400ms var(--ease);
+  }
+
+  .diagram__name a:hover {
+    background-size: 100% 1.5px;
+  }
+
+  .diagram__text {
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 56rem) {
+    .diagram {
+      height: auto;
+    }
+
+    .diagram__tentacles {
+      display: none;
+    }
+
+    .diagram__specimen {
+      position: relative;
+      left: auto;
+      top: auto;
+      width: min(18rem, 80%);
+      margin: 0 auto 1.4rem;
+      transform: none;
+    }
+
+    .diagram__items {
+      display: grid;
+      gap: 1.1rem;
+    }
+
+    .diagram__item,
+    .diagram__item[data-align] {
+      position: static;
+      width: auto;
+      transform: none;
+      text-align: left;
+      opacity: 1;
+    }
+
+    .diagram__item[data-align] .diagram__name {
+      flex-direction: row;
+      justify-content: flex-start;
+    }
+  }
+</style>

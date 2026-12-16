@@ -57,7 +57,7 @@ const large = await getImage({ src, width: Math.min(src.width, 2000), format: 'w
     position: relative;
     margin: 0;
     flex: 0 0 auto;
-    width: min(19rem, 78vw);
+    width: min(20rem, 78vw);
     scroll-snap-align: start;
   }
 
@@ -65,23 +65,27 @@ const large = await getImage({ src, width: Math.min(src.width, 2000), format: 'w
     width: 100%;
   }
 
+  /* A frame with a nacre lip, like the edge of an open shell. */
   .pf__open {
     position: relative;
     display: block;
     width: 100%;
-    padding: 0;
+    padding: 5px;
     border: 0;
-    border-radius: 18px 14px 20px 12px;
-    overflow: hidden;
-    background: rgba(255, 255, 255, 0.04);
+    border-radius: 22px 16px 24px 14px;
+    background: var(--nacre);
+    background-size: 300% 100%;
     cursor: zoom-in;
-    box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
-    transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    box-shadow: 0 22px 40px -26px rgba(60, 40, 25, 0.55);
+    transition:
+      transform 500ms var(--ease),
+      background-position 1.4s var(--ease);
   }
 
   .pf__open:hover,
   .pf__open:focus-visible {
     transform: translateY(-3px) rotate(-0.4deg);
+    background-position: 100% 0;
   }
 
   .pf__open :global(img) {
@@ -91,6 +95,8 @@ const large = await getImage({ src, width: Math.min(src.width, 2000), format: 'w
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top left;
+    border-radius: 18px 12px 20px 10px;
+    background: var(--shell);
   }
 
   .pf--wide .pf__open :global(img) {
@@ -99,31 +105,30 @@ const large = await getImage({ src, width: Math.min(src.width, 2000), format: 'w
 
   .pf__step {
     position: absolute;
-    left: 0.6rem;
-    top: 0.6rem;
+    left: -0.6rem;
+    top: -0.6rem;
     display: grid;
     place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
+    width: 2rem;
+    height: 2rem;
     border-radius: 50%;
-    background: var(--tp-nacre);
-    background-size: 300% 100%;
-    color: #10262a;
-    font: 700 0.85rem/1 var(--font-sans);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    background: var(--ink);
+    color: var(--pearl);
+    font: 500 1rem/1 var(--font-display);
+    box-shadow: 0 0 0 4px var(--pearl);
   }
 
   figcaption {
     display: grid;
-    gap: 0.2rem;
-    margin-top: 0.6rem;
-    color: var(--tp-mist);
-    font-size: 0.86rem;
-    line-height: 1.45;
+    gap: 0.25rem;
+    margin-top: 0.7rem;
+    color: var(--ink-2);
+    font-size: 0.88rem;
+    line-height: 1.5;
   }
 
   figcaption strong {
-    color: var(--tp-foam);
-    font: 500 1.05rem/1.2 var(--font-display);
+    color: var(--ink);
+    font: 500 1.15rem/1.2 var(--font-display);
   }
 </style>

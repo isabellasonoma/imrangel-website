@@ -1,0 +1,68 @@
+---
+/**
+ * A divider drawn like the growth ridges on an abalone's back: a bundle of
+ * slow, nearly parallel curves that bunch and spread. Generated at build time
+ * from `seed`, so each divider is different and every build is the same.
+ */
+interface Props {
+  seed?: number;
+  lines?: number;
+}
+
+const { seed = 1, lines = 9 } = Astro.props;
+
+let a = seed * 9301 + 49297;
+const rand = () => {
+  a = (a * 9301 + 49297) % 233280;
+  return a / 233280;
+};
+
+const phase = rand() * Math.PI * 2;
+const paths = Array.from({ length: lines }, (_, i) => {
+  const t = i / (lines - 1);
+  const pts: string[] = [];
+  for (let x = 0; x <= 100; x += 2) {
+    const k = x / 100;
+    const y =
+      40 +
+      (t - 0.5) * 44 * (0.55 + 0.45 * Math.sin(k * Math.PI * 1.3 + phase)) +
+      Math.sin(k * Math.PI * 2 + phase + t * 0.6) * 9 +
+      Math.sin(k * Math.PI * 5.2 + phase * 2) * 1.6 * (1 - t);
+    pts.push(`${x === 0 ? 'M' : 'L'} ${x} ${y.toFixed(2)}`);
+  }
+  return pts.join(' ');
+});
+---
+
+<svg class="growth" viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id={`growth-${seed}`} x1="0" x2="1">
+      <stop offset="0" stop-color="#1f8a80" />
+      <stop offset="0.3" stop-color="#9b42c4" />
+      <stop offset="0.55" stop-color="#d13f78" />
+      <stop offset="0.8" stop-color="#b77a22" />
+      <stop offset="1" stop-color="#2c8f63" />
+    </linearGradient>
+  </defs>
+  {
+    paths.map((d, i) => (
+      <path
+        d={d}
+        stroke={i % 3 === 0 ? `url(#growth-${seed})` : '#9a3d2c'}
+        stroke-opacity={i % 3 === 0 ? 0.55 : 0.16}
+        vector-effect="non-scaling-stroke"
+      />
+    ))
+  }
+</svg>
+
+<style>
+  .growth {
+    display: block;
+    width: 100%;
+    height: clamp(4rem, 9vw, 7rem);
+    margin-block: clamp(3rem, 7vw, 6rem);
+    fill: none;
+    stroke-width: 1.2;
+  }
+</style>
