@@ -466,8 +466,10 @@ export const patternYardage: CaseStudy = {
     'A sewing pattern says how much fabric to buy, and the figure is usually generous. ' +
       'Pattern Yardage reads the pattern’s own PDF — a projector file, an A0 sheet or ' +
       'dozens of tiled print-at-home pages — and finds every piece, how many to cut and ' +
-      'each size’s outline. It then lays every copy on one strip of fabric, the layout ' +
-      'cutters call a marker, and searches for the shortest one.',
+      'each size’s outline. It then lays every copy on its fabric, the layout cutters ' +
+      'call a marker, and searches for the shortest one. Each fabric is a photo, scaled ' +
+      'from a ruler in the picture and saved with its price, so the result is what to ' +
+      'buy and what it costs, and the layout goes to a projector at true scale.',
     'Grain is treated as a rule, not a preference: pieces only turn end for end unless ' +
       'one is wider than the fabric. Every layout is checked against the exact outlines ' +
       'for overlap, and the app says what it assumed — a seam allowance it could not ' +
@@ -477,8 +479,10 @@ export const patternYardage: CaseStudy = {
     { name: 'Import', text: 'Reads a projector file, an A0 sheet or tiled print-at-home pages, joined by the lines they repeat.' },
     { name: 'Check', text: 'Suggests a role for every line (cutting, fold, grain, tile border) with a reason, before anything is kept.' },
     { name: 'Cutting list', text: 'Every piece, how many to cut, and each size’s outline.' },
-    { name: 'Marker', text: 'Lays every copy on one strip of fabric and searches for the shortest layout.' },
-    { name: 'Compare', text: 'Every size against the designer’s own yardage, with the saving and a lower bound.' },
+    { name: 'Fabrics', text: 'A photo of each fabric, scaled from a ruler in the picture, with the pieces cut from it.' },
+    { name: 'Marker', text: 'Lays every copy on its fabric and searches for the shortest layout.' },
+    { name: 'What to buy', text: 'Yardage and cost per fabric, rounded up to what the shop sells.' },
+    { name: 'Project', text: 'The layout as a true-scale PDF, ready for a projector over the cutting table.' },
   ],
   highlights: [
     'On one trouser pattern, shorter than the designer’s own lay plan in seven of nine sizes, by up to 0.28 yd',
@@ -490,23 +494,41 @@ export const patternYardage: CaseStudy = {
     { name: 'FastAPI', role: 'Serves the web app and the cached layouts.' },
   ],
   lead: {
-    file: 'work-yardage-marker.jpg',
+    file: 'work-yardage-layout.jpg',
     alt:
-      'The Pattern Yardage app with a trouser pattern in size XL on 59-inch fabric: ' +
-      'two fronts, two backs and two frill strips nested on a strip of fabric, above ' +
-      'the result — 1½ yards to buy, 0.29 less than the pattern’s 1.74, 74% of the ' +
-      'fabric used. Size, fabric width, seam allowance and search controls run down the left.',
-    caption: 'A trouser marker in size XL: 1½ yards where the pattern asks for 1.74.',
+      'The Pattern Yardage app laying out a top in size XS on two fabrics side by side: ' +
+      'back yokes, front yokes, sleeves and ties nested on a 58-inch cream fabric, and the ' +
+      'front ruffles, back ruffle and collars on a brown checkerboard. A panel on the left ' +
+      'picks the fabric and seam allowance; the bar below gives the result — 3⅛ yards to ' +
+      'buy, 2 of the cream and 1½ of the checkerboard, $63 in all.',
+    caption: 'One top on two fabrics: 3⅛ yards to buy, $63, each fabric on its own width.',
   },
   figures: [
     {
+      file: 'work-yardage-fabrics.jpg',
+      alt:
+        'The Fabrics card for a top cut from five fabrics — a cream, a gingham, a plaid, a ' +
+        'pink block print and one with no picture yet — each with its swatch, width, price ' +
+        'per yard and whether a ruler in its photo sets the scale, and the pieces cut from it ' +
+        'outlined among the rest.',
+      caption: 'Each fabric’s photo, width and price, and the pieces cut from it.',
+    },
+    {
       file: 'work-yardage-roles.jpg',
       alt:
-        'The import preview for an apron’s print-at-home file: pages 2 to 8 joined into ' +
-        'one 40 by 15 inch sheet, the cutting line in orange, the fold in purple, tile ' +
-        'borders and alignment circles in blue and illustrations in pink, with page ' +
-        'thumbnails on the left and the piece it gives on the right.',
-      caption: 'Seven tiled pages joined into one sheet, each line given a role to check.',
+        'The import preview for an apron’s print-at-home file: the tiled pages joined into ' +
+        'one sheet, the cutting line in orange over the faint tile grid, page thumbnails ' +
+        'with their suggested kind on the left, a legend counting each role along the top, ' +
+        'and the piece it gives, with the reasons, on the right.',
+      caption: 'Tiled pages joined into one sheet, each line given a role to check.',
+    },
+    {
+      file: 'work-yardage-board.jpg',
+      alt:
+        'The Patterns page: every stored pattern as a card showing its fabrics cut to ' +
+        'length, one under the next, with the pieces laid on them, all at the same scale — ' +
+        'a top on cream and checkerboard, the same top on four fabrics, trousers, and aprons.',
+      caption: 'Every pattern’s fabrics cut to length, all at one scale.',
     },
     {
       file: 'work-yardage-sizes.jpg',
