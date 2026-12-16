@@ -176,3 +176,11 @@ a:hover {
   background-color: var(--color-surface-sunken);
   border-color: var(--color-ink-subtle);
 }
+
+/*
+ * The soft shadow under the geometric shapes (components/geo): light from
+ * above, so each blade seems to float a little off the page.
+ */
+.geo-shadow {
+  filter: drop-shadow(2px 7px 5px rgb(0 0 0 / 22%));
+}

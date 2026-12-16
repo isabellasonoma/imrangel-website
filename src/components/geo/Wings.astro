@@ -1,0 +1,56 @@
+---
+/**
+ * A section title between two swept wings: the green chevron from the old
+ * site (Images/Polygon 37.png), redrawn as SVG so it stays sharp at any size.
+ * Each wing is two tapered blades, and a soft shadow lifts them off the page.
+ */
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const wing =
+  '<polygon points="75,0 328,72 1226,582 195,56 62,103"/>' +
+  '<polygon points="10,142 196,76 1181,603 196,114 95,142"/>';
+---
+
+<div class="wings">
+  <svg class="wings__art geo-shadow" viewBox="0 0 2576 622" aria-hidden="true">
+    <g set:html={wing} />
+    <g transform="translate(2576,0) scale(-1,1)" set:html={wing} />
+  </svg>
+  <h2 class="wings__title" id={id}><slot /></h2>
+</div>
+
+<style>
+  .wings {
+    position: relative;
+    width: min(56rem, 100%);
+    margin: 0 auto var(--space-xl);
+    aspect-ratio: 2576 / 622;
+  }
+
+  .wings__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: var(--color-brand);
+  }
+
+  /* The title sits in the open V between the wings. */
+  .wings__title {
+    position: absolute;
+    inset: 26% 0 auto;
+    margin: 0;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 36rem) {
+    .wings__title {
+      inset-block-start: 4%;
+      font-size: var(--text-xl);
+    }
+  }
+</style>
