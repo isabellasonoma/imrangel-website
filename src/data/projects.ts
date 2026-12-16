@@ -415,13 +415,12 @@ export const patternYardage: CaseStudy = {
   lead: {
     file: 'work-yardage-layout.jpg',
     alt:
-      'The Pattern Yardage app laying out a top in size XS on two fabrics side by side: ' +
-      'back yokes, front yokes, sleeves and ties nested on a 58-inch white fabric, and the ' +
-      'front ruffles, back ruffle and collars on a brown checkerboard, each marked cut at ' +
-      '1⅞ yards. A panel on the left picks the size, fabric and seam allowance; the bar ' +
-      'below gives the result: 3⅛ yards to buy, 2 of the white and 1⅛ of the ' +
-      'checkerboard, $63 in all.',
-    caption: 'One top on two fabrics: 3⅛ yards to buy, $63.',
+      'The Pattern Yardage app laying out a trouser pattern in size XS on a 58-inch white ' +
+      'fabric: two fronts, two backs and two bottom frills nested between the selvages, ' +
+      'with a yard ruler down the side marking the cut at 1½ yards. A panel on the left ' +
+      'picks the size, fabric and seam allowance; the bar below gives the result: 1½ ' +
+      'yards to buy, 1.41 yards exact, $27, using 64% of the fabric.',
+    caption: 'Trousers on one fabric: 1½ yards to buy, $27.',
   },
   figures: [
     {
