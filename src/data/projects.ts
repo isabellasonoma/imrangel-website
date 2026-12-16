@@ -218,11 +218,13 @@ export const karstr: CaseStudy = {
   },
   figures: [
     {
-      file: 'work-karstr-notes-poster.jpg',
+      file: 'work-karstr-poster.jpg',
       alt:
-        'A tall board: a charity-auction poster for a caving club’s 2026 Western Regional, ' +
-        'with cut-out bats, shells and rock around a round emblem, all composed in the notebook.',
-      caption: 'A poster composed from cut-outs.',
+        'A tall poster on deep teal: the round brown-and-cream emblem of the NSS Western ' +
+        'Regional 2026, Tecopa, CA, above the words Charity Auction, framed by cut-out ' +
+        'dark cave rock, crystal clusters along the top, a hanging fruit bat, mineral ' +
+        'specimens and shells, and flocks of small bats circling the emblem.',
+      caption: 'A charity-auction poster, composed from cut-outs.',
     },
     {
       file: 'work-karstr-board-collage.jpg',

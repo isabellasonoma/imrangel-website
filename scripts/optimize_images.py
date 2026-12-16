@@ -117,6 +117,8 @@ NAMED_ASSETS: tuple[Asset, ...] = (
     # Collages only, no app around them: the board cropped to its canvas, the poster re-rendered
     # by wishlist-clipper prototypes/kelp/collage.py from collages.json "evren" without
     # its date, time and venue text layers.
+    # The auction poster: note 34 (NSS V3)'s board preview, wishlist-clipper server/journal-previews/34.png.
+    Asset("work-karstr-poster.png", "work-karstr-poster.jpg", quality=88),
     Asset("work-karstr-board-collage.png", "work-karstr-board-collage.jpg", quality=88),
     Asset("work-karstr-evren.png", "work-karstr-evren.jpg", quality=88),
     # Wardrobe Robot boards come from scripts/make_wardrobe_figures.py.
