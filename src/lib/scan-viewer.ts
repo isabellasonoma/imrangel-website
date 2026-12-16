@@ -1,6 +1,6 @@
 /**
  * A turntable viewer for the 3D Wardrobe Stickers scans, kept separate from the
- * component that mounts it, as `hero-scene.ts` is.
+ * component that mounts it.
  *
  * `scripts/turntable.html` renders the looping video that stands in for this
  * viewer until it is clicked; it copies the framing below, so keep the two in

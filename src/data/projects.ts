@@ -182,7 +182,7 @@ export const projects: readonly Project[] = [
   },
 ];
 
-/** Products and design: personal and freelance work. */
+/** Projects: personal and freelance work. */
 export const karstr: CaseStudy = {
   id: 'karstr',
   title: 'Karstr',
@@ -340,10 +340,7 @@ export const wardrobeSticker: Sticker = {
   label: 'The polka-dot jacket in 3D. Drag to turn it, scroll or pinch to zoom.',
 };
 
-export const designProjects: readonly Project[] = [
-];
-
-/** Products and design: the board attendance app, with screenshots of invented data. */
+/** Projects: the board attendance app, with screenshots of invented data. */
 export const sctTracker: CaseStudy = {
   id: 'sct-tracker',
   title: 'Board Attendance Tracker',
@@ -401,7 +398,7 @@ export const sctTracker: CaseStudy = {
   numbered: true,
 };
 
-/** Products and design: the sewing-pattern marker, with screenshots of real patterns. */
+/** Projects: the sewing-pattern marker, with screenshots of real patterns. */
 export const patternYardage: CaseStudy = {
   id: 'pattern-yardage',
   title: 'Pattern Yardage',

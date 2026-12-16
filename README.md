@@ -133,35 +133,18 @@ links start working:
 
 Their paths are declared in `src/data/site.ts`.
 
-## The WebGL hero
+## The home hero
 
-`src/lib/hero-scene.ts` holds the scene; `src/components/HeroScene.astro`
-decides when to mount it. Anything 3D added later should follow the same split,
-because the component layer is where the guarantees live:
+`src/components/HeroScene.astro` shows the original green polygon artwork
+(`polygon-left.png`, `polygon-right.png`) either side of the heading. No
+JavaScript.
 
-- The static polygon artwork renders first. No JavaScript, no WebGL, or a
-  failure during setup all leave a complete-looking hero.
-- `three` sits behind a dynamic `import()` inside an IntersectionObserver, so it
-  is fetched only when the canvas nears the viewport, and it is bundled as its
-  own chunk (~700 KB) that no other page pays for.
-- The animation loop stops when the canvas scrolls away or the tab is hidden.
-- Under `prefers-reduced-motion` the scene renders one still frame instead of
-  animating.
-- `destroy()` disposes geometries, materials and the renderer. WebGL contexts
-  are a finite resource.
-
-Because the scene is a plain module, it can be driven directly for testing:
-
-```js
-const { createHeroScene } = await import('/src/lib/hero-scene.ts');
-const handle = await createHeroScene(rootEl, canvasEl, { reducedMotion: true });
-handle.destroy();
-```
+## 3D
 
 ### The sticker viewer
 
-`src/lib/scan-viewer.ts` and `src/components/StickerViewer.astro` follow the
-same rules, with one change: the model is about 2 MB, so nothing 3D is fetched
+`src/lib/scan-viewer.ts` holds the scene and `src/components/StickerViewer.astro`
+decides when to mount it. The model is about 2 MB, so nothing 3D is fetched
 until the reader clicks the jacket. Until then the lead is a looping turntable
 video (about 1 MB); on click the model loads at the angle the video had
 reached, and the reader turns and zooms it.

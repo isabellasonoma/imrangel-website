@@ -6,8 +6,6 @@ import CaseStudy from '../components/CaseStudy.astro';
 import StickerViewer from '../components/StickerViewer.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import Wings from '../components/geo/Wings.astro';
-import Corner from '../components/geo/Corner.astro';
-import Spikes from '../components/geo/Spikes.astro';
 import { resolve, image } from '../lib/images';
 import { url } from '../lib/paths';
 import {
@@ -19,13 +17,11 @@ import {
   wardrobe,
   wardrobeSteps,
   wardrobeSticker,
-  designProjects,
 } from '../data/projects';
 
 const sections = [
-  { id: 'products', label: 'Products & design' },
   { id: 'thesis', label: 'Thesis' },
-  { id: 'data', label: 'Data' },
+  { id: 'projects', label: 'Projects' },
 ];
 
 const hero = image('portfolio-hero.jpg');
@@ -55,50 +51,6 @@ const cover = resolve(thesis.cover);
     fetchpriority="high"
     decoding="async"
   />
-
-  <section class="section" id="products" aria-labelledby="products-heading">
-    <div class="container">
-      <Wings id="products-heading">Products &amp; design</Wings>
-    </div>
-
-    <!-- Each project: spikes in the margin, alternating sides, and a corner
-         bracket at the top left of its title. -->
-    <div class="project">
-      <Spikes side="left" />
-      <div class="container project__body"><Corner /><CaseStudy study={karstr} /></div>
-    </div>
-
-    <div class="project">
-      <Spikes side="right" />
-      <div class="container project__body"><Corner /><CaseStudy study={sctTracker} /></div>
-    </div>
-
-    <div class="project">
-      <Spikes side="left" />
-      <div class="container project__body"><Corner /><CaseStudy study={patternYardage} /></div>
-    </div>
-
-    <div class="project">
-      <Spikes side="right" />
-      <div class="container project__body">
-        <Corner />
-        <CaseStudy study={wardrobe}>
-          <StickerViewer slot="lead" sticker={wardrobeSticker} />
-          <ProcessSteps title="How the cut is made" steps={wardrobeSteps} />
-        </CaseStudy>
-      </div>
-    </div>
-
-    {
-      designProjects.length > 0 && (
-        <div class="container">
-          <div class="projects projects--follow">
-            {designProjects.map((project) => <ProjectCard project={project} />)}
-          </div>
-        </div>
-      )
-    }
-  </section>
 
   <section class="container section" id="thesis" aria-labelledby="thesis-heading">
     <Wings id="thesis-heading">Thesis</Wings>
@@ -151,11 +103,28 @@ const cover = resolve(thesis.cover);
     </ul>
   </section>
 
-  <section class="container section" id="data" aria-labelledby="data-heading">
-    <Wings id="data-heading">Data</Wings>
+  <section class="section" id="projects" aria-labelledby="projects-heading">
+    <div class="container">
+      <Wings id="projects-heading">Projects</Wings>
+    </div>
 
-    <div class="projects">
-      {projects.map((project) => <ProjectCard project={project} />)}
+    <div class="container project">
+      <CaseStudy study={wardrobe}>
+        <StickerViewer slot="lead" sticker={wardrobeSticker} />
+        <ProcessSteps title="How the cut is made" steps={wardrobeSteps} />
+      </CaseStudy>
+    </div>
+
+    <div class="container project"><CaseStudy study={patternYardage} /></div>
+
+    <div class="container project"><CaseStudy study={karstr} /></div>
+
+    <div class="container project"><CaseStudy study={sctTracker} /></div>
+
+    <div class="container project">
+      <div class="projects">
+        {projects.map((project) => <ProjectCard project={project} />)}
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -197,18 +166,7 @@ const cover = resolve(thesis.cover);
     color: var(--color-brand);
   }
 
-  .projects--follow {
-    margin-top: var(--space-2xl);
-  }
-
-  /* A project's spikes hang in the page margin, level with its title. */
   .project {
-    position: relative;
-  }
-
-  /* Room above each project for its corner bracket. */
-  .project__body {
-    position: relative;
     margin-top: var(--space-2xl);
   }
 
