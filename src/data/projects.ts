@@ -466,47 +466,37 @@ export const patternYardage: CaseStudy = {
     file: 'work-yardage-layout.jpg',
     alt:
       'The Pattern Yardage app laying out a top in size XS on two fabrics side by side: ' +
-      'back yokes, front yokes, sleeves and ties nested on a 58-inch cream fabric, and the ' +
-      'front ruffles, back ruffle and collars on a brown checkerboard. A panel on the left ' +
-      'picks the fabric and seam allowance; the bar below gives the result — 3⅛ yards to ' +
-      'buy, 2 of the cream and 1½ of the checkerboard, $63 in all.',
-    caption: 'One top on two fabrics: 3⅛ yards to buy, $63, each fabric on its own width.',
+      'back yokes, front yokes, sleeves and ties nested on a 58-inch white fabric, and the ' +
+      'front ruffles, back ruffle and collars on a brown checkerboard, each marked cut at ' +
+      '1⅞ yards. A panel on the left picks the size, fabric and seam allowance; the bar ' +
+      'below gives the result: 3⅛ yards to buy, 2 of the white and 1⅛ of the ' +
+      'checkerboard, $63 in all.',
+    caption: 'One top on two fabrics: 3⅛ yards to buy, $63.',
   },
   figures: [
     {
-      file: 'work-yardage-fabrics.jpg',
-      alt:
-        'The Fabrics card for a top cut from five fabrics — a cream, a gingham, a plaid, a ' +
-        'pink block print and one with no picture yet — each with its swatch, width, price ' +
-        'per yard and whether a ruler in its photo sets the scale, and the pieces cut from it ' +
-        'outlined among the rest.',
-      caption: 'Each fabric’s photo, width and price, and the pieces cut from it.',
-    },
-    {
       file: 'work-yardage-roles.jpg',
       alt:
-        'The import preview for an apron’s print-at-home file: the tiled pages joined into ' +
-        'one sheet, the cutting line in orange over the faint tile grid, page thumbnails ' +
-        'with their suggested kind on the left, a legend counting each role along the top, ' +
-        'and the piece it gives, with the reasons, on the right.',
-      caption: 'Tiled pages joined into one sheet, each line given a role to check.',
+        'The Check roles screen for a blouse’s print-at-home PDF: 25 tiled pages joined ' +
+        'into one sheet, the cutting lines in orange over the blue tile grid, a legend ' +
+        'counting each kind of line along the top, page thumbnails on the left, and on ' +
+        'the right the six pieces the lines give, with how many to cut of each.',
+      caption: 'Tiled pages joined into one sheet, every line given a role to check.',
     },
     {
-      file: 'work-yardage-board.jpg',
+      file: 'work-yardage-fabrics.jpg',
       alt:
-        'The Patterns page: every stored pattern as a card showing its fabrics cut to ' +
-        'length, one under the next, with the pieces laid on them, all at the same scale — ' +
-        'a top on cream and checkerboard, the same top on four fabrics, trousers, and aprons.',
-      caption: 'Every pattern’s fabrics cut to length, all at one scale.',
+        'The Fabrics page: seven fabric cards, among them a white, a gingham, a plaid, a ' +
+        'pink floral and a brown checkerboard, each with its photo, width, price per yard, ' +
+        'how it is sold and the patterns that use it.',
+      caption: 'Each fabric’s photo, width and price.',
     },
     {
-      file: 'work-yardage-sizes.jpg',
+      file: 'work-yardage-cut.jpg',
       alt:
-        'The cutting list — waist elastic, back, bottom frill and front with their printed ' +
-        'cut counts — and a table of every size from XS to 5XL on 59-inch fabric comparing ' +
-        'the pattern’s yardage with the optimised layout, the saving, the fabric used and ' +
-        'the lower bound.',
-      caption: 'Every size against the designer’s lay plan: shorter in seven, longer in the two largest.',
+        'The same layout on white and brown checkerboard, with a pink tick beside each ' +
+        'piece already cut: those pieces fade to white, the rest still show the fabric.',
+      caption: 'Pieces ticked off as they are cut.',
     },
   ],
 };
