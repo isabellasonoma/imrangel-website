@@ -191,95 +191,52 @@ export const karstr: CaseStudy = {
   title: 'Karstr',
   context: 'Chrome extension and web app · May 2026 – present',
   summary: [
-    'Karstr is a Chrome extension and private web app for keeping things worth keeping: ' +
-      'products, recipes, films, books, articles, places, YouTube videos with ' +
-      'transcripts, knitting patterns. About 25 site-specific scrapers fill a clip card ' +
-      'with structured fields — a recipe’s ingredients parsed into quantity, unit and ' +
-      'item; a film’s director and cast — and the vault turns them into a moodboard, ' +
-      'a meal and event calendar, a reader with highlights, and a notebook.',
-    'I designed its identity, Kelp Forest, from public-domain natural-history plates. ' +
-      'To get the figures off those plates I adapted the segmentation pipeline from my ' +
-      'garment-scanning project: Grounded-SAM, prompted with each record’s own title, ' +
-      'alongside SAM’s automatic masks, then eight derived forms — stickers, stamps, ' +
-      'silhouettes, textures — that the app uses as buttons, badges and collage material.',
-  ],
-  features: [
-    {
-      name: 'Clip',
-      text: 'One card on any page saves it as structured fields, from a computer or a phone.',
-      href: '/karstr#clip',
-    },
-    {
-      name: 'Keep',
-      text: 'Every record gets its own page, and records link themselves with the reason shown.',
-      href: '/karstr#records',
-    },
-    {
-      name: 'Read',
-      text: 'Saved pages, books and PDFs open in a reader with highlights, notes and a dictionary.',
-      href: '/karstr#read',
-    },
-    {
-      name: 'Plan',
-      text: 'Recipes are parsed into ingredients and steps, and meals, films and books go on a calendar.',
-      href: '/karstr#plan',
-    },
-    {
-      name: 'Write',
-      text: 'A notebook with three views: prose with citations, a collage board and a grid of cards.',
-      href: '/karstr#notebook',
-    },
-    {
-      name: 'Cut out',
-      text: 'Segmentation models cut figures out of saved pictures to use in collages.',
-      href: '/karstr#cutouts',
-    },
+    'A Chrome extension and private vault that keeps what a page says, not just its ' +
+      'link: a recipe’s ingredients, a film’s cast, a product’s specifications, saved ' +
+      'as fields to search, read, plan with and write about.',
+    'Any saved picture becomes collage material. Click a figure and SAM traces its ' +
+      'outline in under a second, on my own machine. The vault’s natural-history plates ' +
+      'were cut the same way, unattended, with GroundingDINO finding what each record’s ' +
+      'title names, and those figures became the app’s identity and its collage boards.',
   ],
   highlights: [
-    'Published on the Chrome Web Store; version 2.4.1',
-    'Self-hosted FastAPI and SQLite server with full-text search behind Google sign-in',
-    'An MCP server with 13 read-only tools so AI assistants can search the vault',
+    'Published on the Chrome Web Store',
+    'One click, one outline: under a second per click on a CPU',
     '964 figures cut from 117 plates, unattended',
+    'Runs locally: no picture is sent to an AI service',
   ],
   tools: [
-    { name: 'SAM', role: 'Traces the outline of a figure from a click, or from a box it is given.' },
-    { name: 'GroundingDINO', role: 'Finds what a record’s title names, so SAM knows where to look.' },
-    { name: 'Defuddle', role: 'Turns an article into clean Markdown when it is clipped.' },
-    { name: 'FastAPI + SQLite', role: 'The private server: records, search and every write.' },
-    { name: 'Chrome MV3', role: 'The extension: site scrapers and the clip card.' },
+    { name: 'SAM' },
+    { name: 'GroundingDINO' },
+    { name: 'PyTorch' },
+    { name: 'FastAPI' },
+    { name: 'SQLite' },
+    { name: 'Chrome MV3' },
   ],
   more: { href: '/karstr', label: 'Every feature, with screenshots' },
   lead: {
-    file: 'work-karstr-browse.jpg',
+    file: 'work-karstr-trace.jpg',
     alt:
-      'The Karstr vault’s Browse page in the Kelp Forest identity: a collection tree ' +
-      'down the left with counts per category, and a grid of saved records — two ' +
-      'gravel bikes, Etsy curtains with prices, natural-history plates and film ' +
-      'scans of the Sonoma Coast.',
-    caption: 'The vault, in the Kelp Forest identity.',
+      'The Cut out sheet over Christie’s Auction Room: tools down the left set to auto, ' +
+      'and on the print one framed painting on the right wall lit up, outlined by SAM ' +
+      'after a single click; the status reads “Outline found (420 ms)”.',
+    caption: 'One click on a painting: SAM finds its outline in 420 ms.',
   },
   figures: [
+    {
+      file: 'work-karstr-notes-poster.jpg',
+      alt:
+        'A tall board: a charity-auction poster for a caving club’s 2026 Western Regional, ' +
+        'with cut-out bats, shells and rock around a round emblem, all composed in the notebook.',
+      caption: 'A poster composed in the notebook from cut-outs.',
+    },
     {
       file: 'work-karstr-clip-card.jpg',
       alt:
         'The Karstr clip card open over an REI product page for a NEMO sleeping pad, with ' +
         'price, brand, category, image and 12 specifications — R-value, packed size, ' +
         'weight — filled in from the page.',
-      caption: 'The clip card on a product page: 12 specifications captured in one click.',
-    },
-    {
-      file: 'work-karstr-notes-board.jpg',
-      alt:
-        'A Karstr note in Board view: a collage of cut-out rocks, a starfish, seashells ' +
-        'and quartz on a cream page, beside a Sources column listing the plates they came from.',
-      caption: 'A notebook board, collaged from figures cut out of the vault’s plates.',
-    },
-    {
-      file: 'work-karstr-sam-board.jpg',
-      alt:
-        'A dark green board titled “Eight Ways Off a Plate”: 117 records, 964 ' +
-        'entities kept, 164 named by title, and a pair of sandals cut out of a photograph.',
-      caption: 'The segmentation run over the vault’s own images.',
+      caption: 'The clip card: 12 specifications captured in one click.',
     },
   ],
 };
