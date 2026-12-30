@@ -90,7 +90,7 @@ const cards = Boolean(study.figuresTitle) && row.length > 0;
 
   {
     !cards && row.length > 0 && (
-      <ul class="study__figures">
+      <ul class:list={['study__figures', { 'study__figures--four': row.length === 4 }]}>
         {row.map((figure) => {
           const { src, alt } = resolve(figure);
           return (
@@ -193,5 +193,12 @@ const cards = Boolean(study.figuresTitle) && row.length > 0;
   .study__figures > li {
     flex: var(--ar, 1) 1 0;
     min-width: min(14rem, 100%);
+  }
+
+  /* Four figures sit two by two, so each stays large enough to read. */
+  @media (min-width: 48rem) {
+    .study__figures--four > li {
+      min-width: calc(50% - var(--space-md));
+    }
   }
 </style>

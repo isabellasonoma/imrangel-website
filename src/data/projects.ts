@@ -616,16 +616,18 @@ export const caveNav: CaseStudy = {
   summary: [
     'Caves have no GPS and no signal. I built a phone app that scans a passage once, then ' +
       'compares what the camera sees with every place in the scan, entirely offline. A vision ' +
-      'model scores the similarity, and a hidden Markov model follows the matches along the map.',
+      'model scores each picture. A hidden Markov model then weighs the score against where you ' +
+      'were a moment ago, so the answer fits the walk as well as the view.',
     'In its first cave it recognized the firepit when I came back to it, matching the right ' +
-      'stretch of the scan in all 15 views. Plain rock is harder: on a separate video the app ' +
-      'was as confident with the frames shuffled as in order, so it is not ready to navigate ' +
-      'by. Next, a match will have to agree on the rock’s details, not only its overall look.',
+      'stretch of the scan in all 15 views. Plain rock is harder, because distant passages can ' +
+      'look alike. In a replay of the scan, using the sequence cut wrong locations from 46% to ' +
+      '37%. That is still too many, and the app can be confident when it is wrong, so it is not ' +
+      'ready to navigate by. Next, matches will have to agree on the rock’s details too.',
   ],
   highlights: [
     '483 places scanned in one cave visit',
     'Returning to the firepit scored 0.95; the next closest landmark, 0.67',
-    'Runs on the phone with no signal',
+    'Using the sequence cut wrong locations from 46% to 37%; shuffling it raised them to 56%',
   ],
   tools: [
     { name: 'DINOv2' },
@@ -663,6 +665,26 @@ export const caveNav: CaseStudy = {
       caption:
         'Similarity to each named landmark, where 1 is identical. The firepit wins clearly; the ' +
         'backpacks only just.',
+    },
+    {
+      file: 'work-cave-lookalikes.jpg',
+      alt:
+        'Two pairs of cave pictures. Each pair shows pale rock on the left and a brown slope on ' +
+        'the right, scoring 0.90 and 0.86, but the places are about 43 m apart on foot.',
+      caption:
+        'Look-alikes: high scores, different places, each pair about 43 m apart on foot. The ' +
+        'score alone does not give them away. Pictures brightened.',
+    },
+    {
+      file: 'work-cave-sequence.jpg',
+      alt:
+        'Three rows of cave pictures: the camera view, the best match by picture alone, and the ' +
+        'match using the sequence. By picture alone the matches are 11 to 15 m away; with the ' +
+        'sequence, each shows the same rock or graffiti as the camera.',
+      caption:
+        'The sequence decides: three times the highest score was the wrong place, and the frames ' +
+        'before it led to the right one. In this test, pictures from the same moment were hidden. ' +
+        'Pictures brightened.',
     },
   ],
 };
