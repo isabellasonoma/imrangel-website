@@ -463,3 +463,147 @@ export const patternYardage: CaseStudy = {
   figuresTitle: 'How a layout is made',
   numbered: true,
 };
+
+/** Projects: the engineless sled, with pictures from its replay page. */
+export const mountainSled: CaseStudy = {
+  id: 'mountain-sled',
+  title: 'A Sled Finds Its Way Down Mount Rainier',
+  context: 'Robotics simulation · personal project · 2026',
+  summary: [
+    'An 80 kg cargo sled with no engine steers and brakes itself from Camp Muir to ' +
+      'Paradise, in simulation. The terrain is USGS elevation, the snow comes from a real ' +
+      'winter at the Paradise SNOTEL station, and MuJoCo handles the physics.',
+    'Knowing where the sled is matters more than how it steers. I ran each sled 273 ' +
+      'times. With GPS cut for 20 seconds in every 100, LQR and PD steering never arrived ' +
+      'on raw GPS; with a Kalman filter and extra sensors, each arrived 93 times.',
+  ],
+  highlights: [
+    '2,730 simulated descents over 91 snow days',
+    '0 arrivals on raw GPS with dropouts, 93 with a Kalman filter and extra sensors',
+    '146 of the LQR sled’s 167 stalls were on snow too sticky for any sled',
+  ],
+  tools: [
+    { name: 'Python' },
+    { name: 'MuJoCo' },
+    { name: 'Extended Kalman filter' },
+    { name: 'LQR and PD control' },
+    { name: 'Path planning' },
+    { name: 'Three.js' },
+  ],
+  lead: {
+    file: 'work-sled-mountain.jpg',
+    alt:
+      'A 3D relief of the snowy south side of Mount Rainier, from Camp Muir at 3,072 m to ' +
+      'Paradise at 1,650 m. Labels mark five sleds: the one with no control and the two on ' +
+      'raw GPS have left the route near the top, while LQR + filter and PD + filter are ' +
+      'halfway down an orange track toward the finish.',
+    caption: 'GPS dropping out: the two filtered sleds carry on, the others have left the route.',
+  },
+  figures: [
+    {
+      file: 'work-sled-friction.jpg',
+      alt:
+        'The same relief coloured by snow friction: pale near the top, blue for faster ' +
+        'snow across the middle and red for slower snow on the lower slopes.',
+      title: 'Snow friction',
+      position: 'center',
+      caption:
+        'Blue snow is fast, red is slow. Of the LQR sled’s 167 stalls with GPS working, ' +
+        '146 were on snow too sticky for any sled on that route.',
+    },
+    {
+      file: 'work-sled-results.jpg',
+      alt:
+        'Bar chart of 273 runs per sled. With GPS working, the four controlled sleds ' +
+        'arrived 91 to 97 times and the uncontrolled one never. With GPS dropouts, both ' +
+        'filtered sleds arrived 93 times, LQR with basic sensors 43 times, and both sleds ' +
+        'on raw GPS never.',
+      title: 'A season of runs',
+      position: 'center',
+      caption: 'How 273 runs of each sled ended, with GPS working and with dropouts.',
+    },
+    {
+      file: 'work-sled-telemetry.jpg',
+      alt:
+        'Two strip charts with six yellow bands where GPS was lost. The friction each sled ' +
+        'expects wanders up and down through the run. Distance off the route stays near ' +
+        'zero for the two filtered sleds, while the raw-GPS line drops away in the first band.',
+      title: 'When GPS drops out',
+      position: 'center',
+      caption:
+        'Yellow marks lost GPS. The raw-GPS sleds are off the route in the first gap; the ' +
+        'filtered ones hold it through all six.',
+    },
+  ],
+  figuresTitle: 'What decides a run',
+};
+
+/** Projects: the simulated racing sailboats, with pictures from the live dashboard. */
+export const autonomousSail: CaseStudy = {
+  id: 'autonomous-sail',
+  title: 'Autonomous Sailboats',
+  context: 'Robotics simulation · personal project · 2026',
+  summary: [
+    'Simulated 2.4mR keelboats race round three coloured buoys by themselves, alone or up ' +
+      'to six at once. Each finds the buoys with its bow camera, tacks upwind, trims its ' +
+      'sails and keeps clear of the others by simplified racing rules. Physics, control and ' +
+      'vision are one C++ library, used by the tests, the training and Gazebo.',
+    'I compared a conventional helm with one learned by reinforcement learning, on 100 ' +
+      'courses each. The learned helm is faster, 173 seconds on average against 194, but ' +
+      'touched a buoy in 24 races against 1: it was never trained to avoid them.',
+  ],
+  highlights: [
+    'Up to six boats racing at once, in real time',
+    'Learned helm: 173 s a course against 194 s, with more buoys touched',
+    'One C++ physics library behind the tests, the training and Gazebo',
+  ],
+  tools: [
+    { name: 'C++' },
+    { name: 'ROS 2' },
+    { name: 'Gazebo' },
+    { name: 'Reinforcement learning (PPO)' },
+    { name: 'Computer vision' },
+    { name: 'Kalman filter' },
+    { name: 'Docker' },
+  ],
+  lead: {
+    file: 'work-sail-race.jpg',
+    alt:
+      'Two simulated keelboats on a rippled blue-green sea: Osprey, with a blue hull and ' +
+      'sail number 1, passes close to a yellow buoy, and Tern, with a wooden-brown hull and ' +
+      'number 2, sails behind her.',
+    caption: 'Osprey, steered by the learned helm, and Tern, by the conventional one, at the yellow buoy.',
+  },
+  figures: [
+    {
+      file: 'work-sail-bow.jpg',
+      alt:
+        'The view from the bow of a heeling boat: the horizon tilts steeply, with a rival ' +
+        'boat on the left and small yellow and red buoys in the distance.',
+      title: 'Find the buoys',
+      position: 'center',
+      caption:
+        'The view from the bow. A buoy’s colour, bearing and size in the camera picture tell the ' +
+        'boat where to find it.',
+    },
+    {
+      file: 'work-sail-round.jpg',
+      alt:
+        'From above, two boats named Osprey and Tern curve around a yellow buoy, each ' +
+        'leaving a pale wake on green water.',
+      title: 'Round them',
+      position: 'center',
+      caption: 'Both boats rounding the yellow buoy, seen from above.',
+    },
+    {
+      file: 'work-sail-green.jpg',
+      alt:
+        'Osprey heels as she turns past the green buoy, a curved wake behind her, with Tern ' +
+        'following on the far side of the buoy and the yellow buoy in the distance.',
+      title: 'Race to the finish',
+      position: 'center',
+      caption: 'The last buoy. Osprey finished this race in 2:39, Tern in 3:00.',
+    },
+  ],
+  figuresTitle: 'How a boat races',
+};
