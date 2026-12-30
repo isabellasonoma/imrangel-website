@@ -13,6 +13,7 @@ import {
   projects,
   mountainSled,
   autonomousSail,
+  caveNav,
   karstr,
   patternYardage,
   wardrobe,
@@ -31,7 +32,7 @@ const cover = resolve(thesis.cover);
 
 <BaseLayout
   title="Portfolio"
-  description="Software, research and data science work by Isabella Maria Rangel: a self-steering sled and racing sailboats in simulation, 3D wardrobe stickers, the Karstr web clipper, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
+  description="Software, research and data science work by Isabella Maria Rangel: a self-steering sled and racing sailboats in simulation, a phone app that recognizes places in a cave, 3D wardrobe stickers, the Karstr web clipper, and a thesis on optimizing cereal storage infrastructure in Ethiopia."
 >
   <div class="container">
     <h1 class="page-title">Portfolio</h1>
@@ -112,6 +113,8 @@ const cover = resolve(thesis.cover);
     <div class="container project"><CaseStudy study={mountainSled} /></div>
 
     <div class="container project"><CaseStudy study={autonomousSail} /></div>
+
+    <div class="container project"><CaseStudy study={caveNav} /></div>
 
     <div class="container project">
       <CaseStudy study={wardrobe}>

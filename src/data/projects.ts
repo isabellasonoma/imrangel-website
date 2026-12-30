@@ -607,3 +607,62 @@ export const autonomousSail: CaseStudy = {
   ],
   figuresTitle: 'How a boat races',
 };
+
+/** Projects: the cave-location app. Pictures replay readings its scan recorded in the cave. */
+export const caveNav: CaseStudy = {
+  id: 'cave-nav',
+  title: 'Recognizing Places in a Cave',
+  context: 'Computer vision · personal project · 2026',
+  summary: [
+    'Caves have no GPS and no signal. I built a phone app that scans a passage once, then ' +
+      'compares what the camera sees with every place in the scan, entirely offline. A vision ' +
+      'model scores the similarity, and a hidden Markov model follows the matches along the map.',
+    'In its first cave it recognized the firepit when I came back to it, matching the right ' +
+      'stretch of the scan in all 15 views. Plain rock is harder: on a separate video the app ' +
+      'was as confident with the frames shuffled as in order, so it is not ready to navigate ' +
+      'by. Next, a match will have to agree on the rock’s details, not only its overall look.',
+  ],
+  highlights: [
+    '483 places scanned in one cave visit',
+    'Returning to the firepit scored 0.95; the next closest landmark, 0.67',
+    'Runs on the phone with no signal',
+  ],
+  tools: [
+    { name: 'DINOv2' },
+    { name: 'ONNX Runtime Web' },
+    { name: 'Hidden Markov model' },
+    { name: 'JavaScript' },
+    { name: 'Python' },
+    { name: 'Offline web app' },
+  ],
+  lead: {
+    file: 'work-cave-live.jpg',
+    alt:
+      'Two nearly identical pictures of a soot-blackened hollow in a cave wall, one from the ' +
+      'camera and one from the scan, beside the phone app. Its green banner reads Located, ' +
+      '99% sure, with At Firepit below and a blue dot at Firepit on a map of the passages.',
+    caption: 'Back at the firepit, replayed from the phone’s own recording.',
+  },
+  figures: [
+    {
+      file: 'work-cave-landmarks.jpg',
+      alt:
+        'Two landmarks, each with a camera picture beside its best match in the scan. The ' +
+        'firepit pictures are almost the same and score 0.95. The backpack pictures show ' +
+        'different bags against the cave wall and score 0.72.',
+      caption:
+        'The camera’s view beside its best match in the scan. The firepit is a sure match; the ' +
+        'backpacks, dark and partly out of frame, are a weaker one.',
+    },
+    {
+      file: 'work-cave-scores.jpg',
+      alt:
+        'Bar charts of similarity to nine landmarks. For the firepit view, Firepit scores 0.95 ' +
+        'and the next, Smiley face, 0.67. For the backpacks view, Backpacks scores 0.61, just ' +
+        'ahead of Entrance climb at 0.57.',
+      caption:
+        'Similarity to each named landmark, where 1 is identical. The firepit wins clearly; the ' +
+        'backpacks only just.',
+    },
+  ],
+};
