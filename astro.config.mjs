@@ -3,24 +3,16 @@ import { defineConfig, fontProviders } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 /**
- * Deployment target.
- *
- * Configured for a GitHub Pages *project* site, which serves from a
- * sub-path. Two things to change if you move to a custom domain or a
- * Netlify/Vercel-style root deploy:
- *
- *   1. Set `site` to the new origin (e.g. 'https://imrangel.com').
- *   2. Delete the `base` line entirely.
+ * Deployment target: the root of https://imrangel.com, on GoDaddy hosting.
  *
  * `site` is not cosmetic: canonical URLs, Open Graph tags and sitemap.xml
  * are all derived from it, so a wrong value ships wrong metadata.
+ * For a sub-path deploy, add `base` back.
  */
-const SITE = 'https://isabellasonoma.github.io';
-const BASE = '/imrangel-website';
+const SITE = 'https://imrangel.com';
 
 export default defineConfig({
   site: SITE,
-  base: BASE,
   trailingSlash: 'ignore',
 
   integrations: [sitemap()],

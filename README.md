@@ -23,8 +23,7 @@ npm install
 npm run dev
 ```
 
-The dev server prints a URL. Because the site is configured for a sub-path
-deploy, the site root is `http://localhost:4321/imrangel-website/`.
+The site root is `http://localhost:4321/`.
 
 ## Scripts
 
@@ -197,23 +196,14 @@ sways or turns.
 
 ## Deployment
 
-Configured for a **GitHub Pages project site**, which serves from a sub-path.
+Hosted at the root of **https://imrangel.com**, on GoDaddy (cPanel, Apache).
 
-To deploy elsewhere, edit two lines in `astro.config.mjs`:
+1. Copy the resume to `public/documents/Rangel_Resume.pdf`. PDFs there are gitignored,
+   because the resume has a phone number and this repo is public.
+2. `npm run build`
+3. Upload the contents of `dist/` to `public_html` with cPanel's File Manager.
 
-1. Set `site` to the new origin, e.g. `'https://imrangel.com'`.
-2. Delete the `base` line.
-
-Then update the `Sitemap:` URL in `public/robots.txt`.
-
-`site` is not cosmetic — canonical URLs, Open Graph tags and `sitemap-index.xml`
-are all derived from it, so a stale value ships wrong metadata.
-
-Build and upload the contents of `dist/`:
-
-```bash
-npm run build
-```
+`site` in `astro.config.mjs` sets canonical URLs, Open Graph tags and `sitemap-index.xml`.
 
 ## Notes on the rebuild
 
