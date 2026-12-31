@@ -23,9 +23,7 @@ export const site = {
   /** The home page's one-sentence introduction. */
   headline: 'I am a student who loves the outdoors and is passionate about data.',
   description:
-    'Portfolio and photo journal of Isabella Maria Rangel — a USC senior studying ' +
-    'International Business and Mathematics, working in geospatial analysis, ' +
-    'optimization, and machine learning.',
+    'Portfolio and photo journal of Isabella Maria Rangel',
   /** Google Analytics measurement ID. Set to `undefined` to disable tracking. */
   analyticsId: 'G-PWWCW9QCKJ',
   /** Used for the Open Graph locale and the <html lang> attribute. */
