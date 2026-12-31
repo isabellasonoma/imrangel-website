@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CaseStudy from '../components/CaseStudy.astro';
+import OceanScene from '../components/OceanScene.astro';
 import SledConditions from '../components/SledConditions.astro';
 import StickerViewer from '../components/StickerViewer.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
@@ -120,6 +121,12 @@ const cover = resolve(thesis.cover);
 
     <div class="container project">
       <CaseStudy study={autonomousSail}>
+        <OceanScene
+          title="Out on the water"
+          folder="/models/sail"
+          text="A recorded race of four boats. The waves are the ones the boats feel in the physics, and the sails flap when the wind leaves them. In 3D, drag to look around."
+          alt="Film of simulated keelboats racing on a rippled blue-green sea, seen from behind, from the side, from the bow and from above."
+        />
         <ProcessSteps title="The dashboard" steps={sailDashboards} numbered={false} aspect="1.69" wide />
       </CaseStudy>
     </div>

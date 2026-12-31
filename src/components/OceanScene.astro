@@ -1,0 +1,333 @@
+---
+import { url } from '../lib/paths';
+
+/**
+ * The sailboats at sea. A looping film stands in until it is clicked, so the
+ * page loads no 3D code for readers who only scroll past. A click opens the
+ * live scene at the moment the film had reached: the same recorded race, drawn
+ * by the same code (`src/lib/ocean`), which the reader can turn and follow.
+ *
+ * Under reduced motion the film does not play and the race opens paused.
+ * Without WebGL it stays a film. Files: `scripts/make_ocean_scene.py`.
+ */
+interface Props {
+  title: string;
+  text: string;
+  /** Describes the film. */
+  alt: string;
+  /** Folder in public/ with ocean.webm, ocean.jpg, boat.glb and race.json. */
+  folder: string;
+}
+
+const { title, text, alt, folder } = Astro.props;
+const views = [
+  ['chase', 'Chase'],
+  ['side', 'Beam'],
+  ['deck', 'Bow camera'],
+  ['above', 'Above'],
+] as const;
+---
+
+<section class="ocean" data-ocean data-folder={url(folder)} aria-label={title}>
+  <h4 class="ocean__title">{title}</h4>
+  <div class="ocean__stage" data-ocean-stage>
+    <video
+      class="ocean__film"
+      data-ocean-film
+      src={url(`${folder}/ocean.webm`)}
+      poster={url(`${folder}/ocean.jpg`)}
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-label={alt}></video>
+    <canvas class="ocean__canvas" data-ocean-canvas aria-label="The race in 3D. Drag to look around."
+    ></canvas>
+    <div class="ocean__tags" data-ocean-tags aria-hidden="true"></div>
+    <button class="ocean__start" type="button" data-ocean-start hidden>
+      <span>Explore in 3D</span>
+    </button>
+    <p class="ocean__status" data-ocean-status role="status" aria-live="polite"></p>
+  </div>
+  <div class="ocean__controls" data-ocean-controls hidden>
+    <button type="button" data-ocean-play>Pause</button>
+    <div role="group" aria-label="Camera">
+      {views.map(([id, name]) => <button type="button" data-ocean-view={id} aria-pressed="false">{name}</button>)}
+    </div>
+    <div role="group" aria-label="Boat to follow" data-ocean-boats></div>
+  </div>
+  <p class="ocean__text">{text}</p>
+</section>
+
+<style>
+  .ocean {
+    margin-top: var(--space-xl);
+  }
+
+  .ocean__title {
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-xl);
+  }
+
+  .ocean__stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background-color: #9db9c9;
+  }
+
+  .ocean__film,
+  .ocean__canvas,
+  .ocean__tags,
+  .ocean__start {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ocean__film {
+    object-fit: cover;
+  }
+
+  .ocean__canvas {
+    visibility: hidden;
+    cursor: grab;
+  }
+
+  .ocean__canvas:active {
+    cursor: grabbing;
+  }
+
+  .ocean[data-active] .ocean__canvas {
+    visibility: visible;
+  }
+
+  .ocean__tags {
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .ocean__tags :global(.ocean__tag) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.1em 0.5em;
+    border-left: 4px solid var(--boat);
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.88);
+    color: #17242c;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+
+  .ocean__tags :global(.ocean__tag[hidden]) {
+    display: none;
+  }
+
+  .ocean__start {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: var(--space-sm);
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .ocean__start[hidden],
+  .ocean__controls[hidden],
+  .ocean__status:empty {
+    display: none;
+  }
+
+  .ocean__start span,
+  .ocean__status {
+    padding: 0.4em 0.9em;
+    border-radius: var(--radius-sm);
+    background: rgb(255 255 255 / 0.92);
+    color: #17242c;
+    font-size: var(--text-sm);
+  }
+
+  .ocean__start:hover span {
+    background: #fff;
+  }
+
+  .ocean__start:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -4px;
+  }
+
+  .ocean__status {
+    position: absolute;
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .ocean__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-md);
+    margin-top: var(--space-2xs);
+  }
+
+  .ocean__controls > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+
+  .ocean__controls :global(button) {
+    padding: 0.4em 0.8em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--color-ink-muted);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  .ocean__controls :global(button:hover),
+  .ocean__controls :global(button[aria-pressed='true']) {
+    border-color: var(--color-brand);
+    color: var(--color-brand);
+  }
+
+  .ocean__text {
+    max-width: var(--width-content);
+    margin: var(--space-2xs) 0 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+  }
+</style>
+
+<script>
+  import { supportsWebGL } from '../lib/webgl';
+  import { shotAt } from '../lib/ocean/film.js';
+  import type { Scene } from '../lib/ocean/scene.js';
+
+  function mount(root: HTMLElement) {
+    const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-ocean-${name}]`)!;
+    const film = find<HTMLVideoElement>('film');
+    const canvas = find<HTMLCanvasElement>('canvas');
+    const start = find<HTMLButtonElement>('start');
+    const play = find<HTMLButtonElement>('play');
+    const status = find('status');
+    const controls = find('controls');
+    const boats = find('boats');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let scene: Scene | undefined;
+    let playing = !reducedMotion;
+    let inSight = false;
+    let gone = false;
+    let frame = 0;
+    let last = 0;
+
+    const roll = () => {
+      if (!scene && inSight && !reducedMotion) void film.play().catch(() => {});
+      else film.pause();
+    };
+
+    // Draws only while it can be seen. A paused race still turns under the pointer.
+    const draw = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (playing) scene!.advance(dt);
+      scene!.draw(dt);
+      frame = requestAnimationFrame(draw);
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      if (!scene || !inSight || document.hidden) return;
+      last = performance.now();
+      frame = requestAnimationFrame(draw);
+    };
+
+    const sight = new IntersectionObserver(([entry]) => {
+      inSight = Boolean(entry?.isIntersecting);
+      roll();
+      run();
+    });
+    sight.observe(find('stage'));
+    document.addEventListener('visibilitychange', run);
+
+    const press = (buttons: Iterable<Element>, chosen: Element | undefined) => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b === chosen));
+    };
+    const viewButtons = [...controls.querySelectorAll<HTMLButtonElement>('[data-ocean-view]')];
+    const look = (view: string) => {
+      scene!.show(view);
+      press(viewButtons, viewButtons.find((b) => b.dataset.oceanView === view));
+    };
+    const follow = (i: number) => {
+      scene!.follow(i);
+      press(boats.children, boats.children[i]);
+    };
+    const label = () => (play.textContent = playing ? 'Pause' : 'Play');
+
+    async function open() {
+      start.hidden = true;
+      status.textContent = 'Loading the 3D scene…';
+      try {
+        const { Scene } = await import('../lib/ocean/scene.js');
+        const made = await Scene.create(canvas, root.dataset.folder!, { labels: find('tags') });
+        if (gone) return made.destroy();
+        const shot = shotAt(film.currentTime);
+        scene = made;
+        for (const [i, boat] of made.race.facts.boats.entries()) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = boat.name;
+          b.title = `${boat.helm} helm`;
+          b.addEventListener('click', () => follow(i));
+          boats.append(b);
+        }
+        viewButtons.forEach((b) => b.addEventListener('click', () => look(b.dataset.oceanView!)));
+        play.addEventListener('click', () => {
+          playing = !playing;
+          label();
+        });
+        label();
+        follow(shot.boat);
+        look(shot.view);
+        made.jump(shot.time);
+        made.draw(0);
+        roll();
+        root.setAttribute('data-active', '');
+        controls.hidden = false;
+        status.textContent = '';
+        play.focus({ preventScroll: true });
+        run();
+      } catch (error) {
+        console.error(error);
+        status.textContent = 'The 3D scene could not load in this browser.';
+      }
+    }
+
+    if (supportsWebGL()) {
+      start.hidden = false;
+      start.addEventListener('click', () => void open(), { once: true });
+    }
+
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        gone = true;
+        cancelAnimationFrame(frame);
+        sight.disconnect();
+        document.removeEventListener('visibilitychange', run);
+        scene?.destroy();
+        scene = undefined;
+      },
+      { once: true },
+    );
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ocean]').forEach(mount);
+</script>

@@ -28,6 +28,7 @@ import threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlencode
 
 from PIL import Image
 
@@ -90,17 +91,8 @@ def find_chrome() -> str:
     sys.exit("Chrome not found")
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("model", help="GLB name in public/models/wardrobe, without .glb")
-    parser.add_argument("--seconds", type=float, default=12, help="one full turn")
-    parser.add_argument("--fps", type=int, default=24)
-    parser.add_argument("--width", type=int, default=960)
-    parser.add_argument("--height", type=int, default=720)
-    parser.add_argument("--bitrate", type=int, default=700_000, help="bits per second")
-    args = parser.parse_args()
-
-    frames = round(args.seconds * args.fps)
+def film(page: str, query: dict[str, object], gpu: bool = False) -> tuple[list[tuple[int, bool, bytes]], bytes]:
+    """Run a page of scripts/ in headless Chrome and collect the VP9 chunks and PNG poster it posts back."""
     chunks: dict[int, tuple[int, bool, bytes]] = {}
     poster: list[bytes] = []
     errors: list[str] = []
@@ -127,23 +119,13 @@ def main() -> None:
 
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    port = server.server_address[1]
-    url = (
-        f"http://127.0.0.1:{port}/scripts/turntable.html?model=/public/models/wardrobe/"
-        f"{args.model}.glb&frames={frames}&fps={args.fps}&width={args.width}"
-        f"&height={args.height}&bitrate={args.bitrate}"
-    )
+    url = f"http://127.0.0.1:{server.server_address[1]}/scripts/{page}?{urlencode(query)}"
+    software = [] if gpu else ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"]
 
-    with tempfile.TemporaryDirectory() as profile:
+    # Chrome can still be letting go of its profile when it is told to stop.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
         chrome = subprocess.Popen(
-            [
-                find_chrome(),
-                "--headless=new",
-                "--enable-unsafe-swiftshader",
-                "--use-angle=swiftshader",
-                f"--user-data-dir={profile}",
-                url,
-            ],
+            [find_chrome(), "--headless=new", *software, f"--user-data-dir={profile}", url],
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
@@ -155,14 +137,31 @@ def main() -> None:
             chrome.wait()
             server.shutdown()
     if errors:
-        sys.exit(f"encoder failed: {errors[0]}")
+        sys.exit(f"rendering failed: {errors[0]}")
+    return [chunks[i] for i in sorted(chunks)], poster[0]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("model", help="GLB name in public/models/wardrobe, without .glb")
+    parser.add_argument("--seconds", type=float, default=12, help="one full turn")
+    parser.add_argument("--fps", type=int, default=24)
+    parser.add_argument("--width", type=int, default=960)
+    parser.add_argument("--height", type=int, default=720)
+    parser.add_argument("--bitrate", type=int, default=700_000, help="bits per second")
+    args = parser.parse_args()
+
+    frames = round(args.seconds * args.fps)
+    ordered, poster = film("turntable.html", {
+        "model": f"/public/models/wardrobe/{args.model}.glb", "frames": frames, "fps": args.fps,
+        "width": args.width, "height": args.height, "bitrate": args.bitrate,
+    })
 
     video = MODELS / f"{args.model}-turntable.webm"
-    ordered = [chunks[i] for i in sorted(chunks)]
     write_webm(video, ordered, args.width, args.height, frames * 1000 / args.fps)
 
     still = MODELS / f"{args.model}-turntable.jpg"
-    Image.open(io.BytesIO(poster[0])).convert("RGB").save(still, quality=85, optimize=True, progressive=True)
+    Image.open(io.BytesIO(poster)).convert("RGB").save(still, quality=85, optimize=True, progressive=True)
     print(f"{video.relative_to(ROOT)}  {video.stat().st_size / 1e6:.2f} MB, {len(ordered)} frames")
     print(f"{still.relative_to(ROOT)}  {still.stat().st_size / 1e3:.0f} KB")
 

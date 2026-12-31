@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Frame renderer for make_ocean_scene.py. Plays the shots of src/lib/ocean/film.js with the page's own scene, encodes
+  them to VP9 with WebCodecs and posts the chunks back to the script, which writes the WebM.
+-->
+<meta charset="utf-8" />
+<style>html, body { margin: 0; }</style>
+<canvas id="c"></canvas>
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/examples/jsm/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+  const tell = (e) => fetch('/error', { method: 'POST', body: String(e?.reason?.stack ?? e?.message ?? e) });
+  addEventListener('unhandledrejection', tell);
+  addEventListener('error', tell);
+  const { Scene } = await import('/src/lib/ocean/scene.js');
+  const { SHOTS } = await import('/src/lib/ocean/film.js');
+
+  const ask = new URLSearchParams(location.search), number = (k) => Number(ask.get(k));
+  const width = number('width'), height = number('height'), fps = number('fps');
+  const canvas = document.getElementById('c');
+  canvas.style.cssText = `display: block; width: ${width}px; height: ${height}px`;
+  const scene = await Scene.create(canvas, '/public/models/sail', { ratio: 2 });
+
+  // Drawn at twice the size and scaled down: smoother edges and calmer ripples, which also compress better.
+  const small = new OffscreenCanvas(width, height), pen = small.getContext('2d');
+  pen.imageSmoothingQuality = 'high';
+
+  const chunks = [];
+  const encoder = new VideoEncoder({
+    output: (chunk) => {
+      const data = new Uint8Array(chunk.byteLength);
+      chunk.copyTo(data);
+      chunks.push({ data, timestamp: chunk.timestamp, key: chunk.type === 'key' });
+    },
+    error: tell,
+  });
+  encoder.configure({ codec: 'vp09.00.31.08', width, height, bitrate: number('bitrate'), framerate: fps, latencyMode: 'quality' });
+
+  let n = 0;
+  for (const shot of SHOTS) {
+    scene.follow(shot.boat);
+    scene.show(shot.view);
+    scene.jump(shot.from);
+    for (let i = 0; i < Math.round(shot.seconds * fps); i++, n++) {
+      scene.draw(1 / fps);
+      pen.drawImage(canvas, 0, 0, width, height);
+      if (n === 0) await fetch('/poster', { method: 'POST', body: await small.convertToBlob({ type: 'image/png' }) });
+      const frame = new VideoFrame(small, { timestamp: Math.round((n * 1e6) / fps) });
+      encoder.encode(frame, { keyFrame: i === 0 });
+      frame.close();
+      scene.advance(1 / fps);
+      while (encoder.encodeQueueSize > 4) await new Promise((r) => setTimeout(r, 5));
+    }
+  }
+  await encoder.flush();
+  for (const [i, c] of chunks.entries()) await fetch(`/chunk/${i}/${c.timestamp}/${c.key ? 1 : 0}`, { method: 'POST', body: c.data });
+  await fetch('/done', { method: 'POST' });
+</script>
