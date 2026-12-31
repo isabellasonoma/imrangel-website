@@ -631,11 +631,14 @@ export const caveNav: CaseStudy = {
     {
       file: 'work-cave-map.jpg',
       alt:
-        'The app’s map of the cave: green lines for the main route, orange for side passages, ' +
-        'and white dots naming landmarks such as Smiley face and Backpacks.',
+        'A map of one walk through the cave, a loop with six named landmarks: grey for the main ' +
+        'route, orange for a side passage and green for the return to the firepit. Dotted lines ' +
+        'cross it, linking spots whose pictures match.',
       title: 'Map the passage',
       position: 'center',
-      caption: 'One walk with the camera draws the map. Green is the route, orange a side passage.',
+      caption:
+        'Footsteps and the compass draw the walk, and the firepit closes the loop. Dotted lines ' +
+        'link pictures that match, though many are only look-alikes.',
     },
     {
       file: 'work-cave-match.jpg',
@@ -650,7 +653,7 @@ export const caveNav: CaseStudy = {
       file: 'work-cave-lookalike.jpg',
       alt:
         'Two similar pictures side by side, each with pale rock on the left and a slope on the ' +
-        'right, taken about 43 m apart.',
+        'right, taken about 51 m apart on foot.',
       title: 'Follow the walk',
       position: 'center',
       caption:
