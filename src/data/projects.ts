@@ -629,7 +629,7 @@ export const caveNav: CaseStudy = {
   },
   figures: [
     {
-      file: 'work-cave-map.jpg',
+      file: 'work-cave-walk.jpg',
       alt:
         'A map of one walk through the cave, a loop with six named landmarks: grey for the main ' +
         'route, orange for a side passage and green for the return to the firepit. Dotted lines ' +
@@ -650,7 +650,7 @@ export const caveNav: CaseStudy = {
       caption: 'Back at the firepit, the camera’s view scored 0.95 out of 1 against the scan.',
     },
     {
-      file: 'work-cave-lookalike.jpg',
+      file: 'work-cave-alike.jpg',
       alt:
         'Two similar pictures side by side, each with pale rock on the left and a slope on the ' +
         'right, taken about 51 m apart on foot.',
