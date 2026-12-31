@@ -21,7 +21,7 @@ export const site = {
   shortName: 'Isabella Rangel',
   tagline: 'Complex systems, autonomy, and film photography.',
   /** The home page's one-sentence introduction. */
-  headline: 'Some of my interests: math, autonomy, computer vision, networks, physical simulations',
+  headline: 'Some of my interests: math, autonomy, computer vision, networks',
   description:
     'Portfolio and photo journal of Isabella Maria Rangel',
   /** Google Analytics measurement ID. Set to `undefined` to disable tracking. */
