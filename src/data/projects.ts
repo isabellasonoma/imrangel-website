@@ -608,20 +608,21 @@ export const autonomousSail: CaseStudy = {
   figuresTitle: 'How a boat races',
 };
 
-/** Projects: the cave-location app. Pictures replay readings its scan recorded in the cave. */
+/** Projects: the cave-location app. The app screen replays readings its scan recorded in the cave. */
 export const caveNav: CaseStudy = {
   id: 'cave-nav',
   title: 'Finding the Way in a Cave',
   context: 'Computer vision · personal project · 2026',
   summary: [
-    'Caves have no GPS and no signal. This phone app uses only the camera to tell you where ' +
-      'you are, how far it is to a landmark and which way to go, entirely offline.',
-    'It is a working prototype, not yet safe to rely on. In its first cave it recognized the ' +
-      'firepit in every view, but on plain rock it can still be confidently wrong.',
+    'Caves have no GPS and no signal. This phone app scans a passage once, then recognizes it ' +
+      'through the camera. It shows where you are and guides you to any landmark, all offline.',
+    'In its first cave it matched the firepit in all 15 views when I came back to it. Plain ' +
+      'rock is harder. Using the order of the views cut wrong locations from 46% to 37%, which ' +
+      'is still too many to rely on.',
   ],
   highlights: [
-    'Recognizes a place from the camera alone',
-    'Gives the distance and the way to any named landmark',
+    '483 places scanned in one cave visit',
+    'The firepit matched in all 15 views on return',
     'Works with no GPS and no signal',
   ],
   tools: [
@@ -634,39 +635,40 @@ export const caveNav: CaseStudy = {
   lead: {
     file: 'work-cave-live.jpg',
     alt:
-      'The phone app at the firepit. A green banner reads On the way to Entrance climb, 99% ' +
-      'sure. Below it, 37 m to go, and a map with a blue dot at Firepit and the way in yellow.',
-    caption: 'At the firepit, with 37 m to go to the entrance climb. Replayed from a cave recording.',
+      'A soot-blackened hollow in a cave wall, labelled Firepit. In front of it, the phone app ' +
+      'reads At Firepit, On the way to Entrance climb, 37 m, with the way drawn on a map.',
+    caption: 'The firepit, and the app replaying my return to it: 37 m to the entrance climb.',
   },
   figures: [
     {
       file: 'work-cave-map.jpg',
       alt:
-        'A map of cave passages drawn as lines, green for the route and orange for side ' +
-        'passages, with white dots naming landmarks such as Firepit and Backpacks.',
-      title: 'Scan once',
+        'The app’s map of the cave: green lines for the main route, orange for side passages, ' +
+        'and white dots naming landmarks such as Smiley face and Backpacks.',
+      title: 'Map the passage',
       position: 'center',
-      caption: 'Walk through with the camera on and name landmarks. The app draws the map.',
+      caption: 'One walk with the camera draws the map. Green is the route, orange a side passage.',
     },
     {
-      file: 'work-cave-scores.jpg',
+      file: 'work-cave-match.jpg',
       alt:
-        'A camera picture of a soot-blackened hollow beside its similarity to four landmarks: ' +
-        'Firepit 0.95, Smiley face 0.67, Dino orange 0.63 and Back left pit 0.61.',
-      title: 'Recognize a place',
+        'Two nearly identical pictures of the firepit side by side, one from the camera and one ' +
+        'from the earlier scan.',
+      title: 'Match the view',
       position: 'center',
-      caption: 'The camera’s view is scored against every place in the scan. 1 is identical.',
+      caption: 'Back at the firepit, the camera’s view scored 0.95 out of 1 against the scan.',
     },
     {
-      file: 'work-cave-sequence.jpg',
+      file: 'work-cave-lookalike.jpg',
       alt:
-        'Three pictures: a carved mark seen by the camera, a different wall 15 m away chosen by ' +
-        'look alone, and the same carved mark chosen by using the walk.',
-      title: 'Tell look-alikes apart',
+        'Two similar pictures side by side, each with pale rock on the left and a slope on the ' +
+        'right, taken about 43 m apart.',
+      title: 'Follow the walk',
       position: 'center',
-      caption: 'When two places look the same, the app favors the one that fits the walk so far.',
+      caption:
+        'Different places can look alike: these two score 0.90. The app favors the one that ' +
+        'fits the walk so far.',
     },
   ],
-  figuresTitle: 'How it works',
-  numbered: true,
+  figuresTitle: 'How it finds its way',
 };
