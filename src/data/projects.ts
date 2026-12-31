@@ -629,10 +629,10 @@ export const caveNav: CaseStudy = {
   },
   figures: [
     {
-      file: 'work-cave-arcs.png',
+      file: 'work-cave-arcs-dark.png',
       alt:
         'The walk drawn as a line from start to end, with arcs over it joining pictures that look ' +
-        'alike. Most arcs are grey, for matches passed over. A few black arcs were kept, and a blue ' +
+        'alike. Most arcs are dim grey, for matches passed over. A few white arcs were kept, and a blue ' +
         'band joins the firepit at the start to the firepit at the end.',
       title: 'Join the matches',
       position: 'center',
@@ -641,7 +641,7 @@ export const caveNav: CaseStudy = {
         'row agree. The firepit, in blue, is the surest.',
     },
     {
-      file: 'work-cave-walk.jpg',
+      file: 'work-cave-walk-dark.png',
       alt:
         'A map of one walk through the cave, a loop with six named landmarks: grey for the main ' +
         'route, orange for a side passage and green for the return to the firepit. Dotted lines ' +
