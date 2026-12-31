@@ -85,13 +85,15 @@ const highlight = image('nav-highlight.png');
   /*
    * The hand-drawn highlight is decoration behind the label. It is a real
    * <img> rather than a CSS background so Astro can optimise it, and it is
-   * positioned out of flow so it never affects the link's hit area.
+   * positioned out of flow so it never affects the link's hit area. Every link
+   * has the same width, so the highlight is the same size on every page.
    */
   .site-nav__link {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    width: 8rem;
     padding: var(--space-2xs) var(--space-xs);
     font-size: var(--text-sm);
     text-decoration: none;
@@ -103,7 +105,8 @@ const highlight = image('nav-highlight.png');
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    max-width: none;
+    object-fit: fill;
     opacity: 0;
     transition: opacity var(--duration-fast) var(--ease-out);
     pointer-events: none;
@@ -131,6 +134,14 @@ const highlight = image('nav-highlight.png');
 
     .site-nav__list {
       justify-content: center;
+    }
+  }
+
+  /* Four links no longer fit in a row: two rows of two. */
+  @media (max-width: 36rem) {
+    .site-nav__list {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
     }
   }
 </style>
