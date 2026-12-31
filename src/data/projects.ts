@@ -622,10 +622,10 @@ export const caveNav: CaseStudy = {
     { name: 'Python' },
   ],
   lead: {
-    file: 'work-cave-live.jpg',
+    file: 'work-cave-app.jpg',
     alt:
       'A soot-blackened hollow in a cave wall, labelled Firepit. In front of it, the phone app ' +
-      'reads At Firepit, On the way to Entrance climb, 37 m, with the way drawn on a map.',
+      'reads At Firepit, On the way to Entrance climb, 63 m, with the way drawn on a loop-shaped map.',
   },
   figures: [
     {
