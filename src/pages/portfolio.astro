@@ -15,7 +15,6 @@ import {
   projects,
   mountainSled,
   autonomousSail,
-  sailDashboards,
   caveNav,
   karstr,
   patternYardage,
@@ -122,12 +121,11 @@ const cover = resolve(thesis.cover);
     <div class="container project">
       <CaseStudy study={autonomousSail}>
         <OceanScene
-          title="Out on the water"
+          slot="lead"
           folder="/models/sail"
-          text="A recorded race of four boats. The waves are the ones the boats feel in the physics, and the sails flap when the wind leaves them. In 3D, drag to look around."
-          alt="Film of simulated keelboats racing on a rippled blue-green sea, seen from behind, from the side, from the bow and from above."
+          caption="A recorded race. In 3D, click a boat to follow it, or drag to look around."
+          alt="Film of simulated keelboats racing on a rippled blue-green sea, seen from behind, from the bow and from above."
         />
-        <ProcessSteps title="The dashboard" steps={sailDashboards} numbered={false} aspect="1.69" wide />
       </CaseStudy>
     </div>
 

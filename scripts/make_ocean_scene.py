@@ -102,7 +102,7 @@ def make_boat(folder: Path) -> None:
           + struct.pack("<II", len(head), 0x4E4F534A) + head + struct.pack("<II", len(blob), 0x004E4942) + blob)
 
 
-def make_film(width: int = 1280, height: int = 720, fps: int = 30, bitrate: int = 2_200_000) -> None:
+def make_film(width: int = 1040, height: int = 720, fps: int = 30, bitrate: int = 1_800_000) -> None:
     chunks, poster = film("ocean.html", {"width": width, "height": height, "fps": fps, "bitrate": bitrate}, gpu=True)
     write_webm(OUT / "ocean.webm", chunks, width, height, len(chunks) * 1000 / fps)
     print(f"ocean.webm  {(OUT / 'ocean.webm').stat().st_size / 1e6:.2f} MB, {len(chunks)} frames")

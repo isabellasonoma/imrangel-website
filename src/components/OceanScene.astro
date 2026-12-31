@@ -5,31 +5,29 @@ import { url } from '../lib/paths';
  * The sailboats at sea. A looping film stands in until it is clicked, so the
  * page loads no 3D code for readers who only scroll past. A click opens the
  * live scene at the moment the film had reached: the same recorded race, drawn
- * by the same code (`src/lib/ocean`), which the reader can turn and follow.
+ * by the same code (`src/lib/ocean`). The reader can turn it, and clicks a boat
+ * or its name to follow it.
  *
  * Under reduced motion the film does not play and the race opens paused.
  * Without WebGL it stays a film. Files: `scripts/make_ocean_scene.py`.
  */
 interface Props {
-  title: string;
-  text: string;
+  caption: string;
   /** Describes the film. */
   alt: string;
   /** Folder in public/ with ocean.webm, ocean.jpg, boat.glb and race.json. */
   folder: string;
 }
 
-const { title, text, alt, folder } = Astro.props;
+const { caption, alt, folder } = Astro.props;
 const views = [
   ['chase', 'Chase'],
-  ['side', 'Beam'],
   ['deck', 'Bow camera'],
   ['above', 'Above'],
 ] as const;
 ---
 
-<section class="ocean" data-ocean data-folder={url(folder)} aria-label={title}>
-  <h4 class="ocean__title">{title}</h4>
+<figure class="ocean" data-ocean data-folder={url(folder)}>
   <div class="ocean__stage" data-ocean-stage>
     <video
       class="ocean__film"
@@ -41,9 +39,9 @@ const views = [
       playsinline
       preload="none"
       aria-label={alt}></video>
-    <canvas class="ocean__canvas" data-ocean-canvas aria-label="The race in 3D. Drag to look around."
+    <canvas class="ocean__canvas" data-ocean-canvas aria-label="The race in 3D. Click a boat to follow it, drag to look around."
     ></canvas>
-    <div class="ocean__tags" data-ocean-tags aria-hidden="true"></div>
+    <div class="ocean__tags" data-ocean-tags role="group" aria-label="Boat to follow"></div>
     <button class="ocean__start" type="button" data-ocean-start hidden>
       <span>Explore in 3D</span>
     </button>
@@ -54,24 +52,18 @@ const views = [
     <div role="group" aria-label="Camera">
       {views.map(([id, name]) => <button type="button" data-ocean-view={id} aria-pressed="false">{name}</button>)}
     </div>
-    <div role="group" aria-label="Boat to follow" data-ocean-boats></div>
   </div>
-  <p class="ocean__text">{text}</p>
-</section>
+  <figcaption>{caption}</figcaption>
+</figure>
 
 <style>
   .ocean {
-    margin-top: var(--space-xl);
-  }
-
-  .ocean__title {
-    margin-bottom: var(--space-sm);
-    font-size: var(--text-xl);
+    margin: 0;
   }
 
   .ocean__stage {
     position: relative;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 13 / 9;
     overflow: hidden;
     border-radius: var(--radius-sm);
     background-color: #9db9c9;
@@ -96,6 +88,10 @@ const views = [
     cursor: grab;
   }
 
+  .ocean__canvas[data-boat] {
+    cursor: pointer;
+  }
+
   .ocean__canvas:active {
     cursor: grabbing;
   }
@@ -114,12 +110,16 @@ const views = [
     top: 0;
     left: 0;
     padding: 0.1em 0.5em;
+    border: 0;
     border-left: 4px solid var(--boat);
     border-radius: 2px;
     background: rgb(255 255 255 / 0.88);
     color: #17242c;
+    font: inherit;
     font-size: var(--text-xs);
     white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
   }
 
   .ocean__tags :global(.ocean__tag[hidden]) {
@@ -171,7 +171,7 @@ const views = [
   .ocean__controls {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2xs) var(--space-md);
+    gap: var(--space-3xs) var(--space-sm);
     margin-top: var(--space-2xs);
   }
 
@@ -181,7 +181,7 @@ const views = [
     gap: var(--space-3xs);
   }
 
-  .ocean__controls :global(button) {
+  .ocean__controls button {
     padding: 0.4em 0.8em;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
@@ -192,17 +192,16 @@ const views = [
     cursor: pointer;
   }
 
-  .ocean__controls :global(button:hover),
-  .ocean__controls :global(button[aria-pressed='true']) {
+  .ocean__controls button:hover,
+  .ocean__controls button[aria-pressed='true'] {
     border-color: var(--color-brand);
     color: var(--color-brand);
   }
 
-  .ocean__text {
-    max-width: var(--width-content);
-    margin: var(--space-2xs) 0 0;
-    color: var(--color-ink-muted);
-    font-size: var(--text-sm);
+  .ocean figcaption {
+    margin-top: var(--space-2xs);
+    color: var(--color-ink-subtle);
+    font-size: var(--text-xs);
   }
 </style>
 
@@ -219,7 +218,7 @@ const views = [
     const play = find<HTMLButtonElement>('play');
     const status = find('status');
     const controls = find('controls');
-    const boats = find('boats');
+    const tags = find('tags');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let scene: Scene | undefined;
@@ -257,17 +256,30 @@ const views = [
     sight.observe(find('stage'));
     document.addEventListener('visibilitychange', run);
 
-    const press = (buttons: Iterable<Element>, chosen: Element | undefined) => {
-      for (const b of buttons) b.setAttribute('aria-pressed', String(b === chosen));
-    };
     const viewButtons = [...controls.querySelectorAll<HTMLButtonElement>('[data-ocean-view]')];
     const look = (view: string) => {
       scene!.show(view);
-      press(viewButtons, viewButtons.find((b) => b.dataset.oceanView === view));
+      for (const b of viewButtons) b.setAttribute('aria-pressed', String(b.dataset.oceanView === view));
     };
     const follow = (i: number) => {
       scene!.follow(i);
-      press(boats.children, boats.children[i]);
+      [...tags.children].forEach((tag, k) => tag.setAttribute('aria-pressed', String(k === i)));
+    };
+    const boatUnder = (e: PointerEvent) => scene!.boatAt(e.offsetX, e.offsetY);
+
+    // A press that stays put picks the boat under it; one that moves turns the view.
+    let pressed: PointerEvent | undefined;
+    const listen = () => {
+      canvas.addEventListener('pointerdown', (e) => (pressed = e.isPrimary ? e : undefined));
+      canvas.addEventListener('pointerup', (e) => {
+        if (!pressed || Math.hypot(e.clientX - pressed.clientX, e.clientY - pressed.clientY) > 6) return;
+        const boat = boatUnder(e);
+        if (boat >= 0) follow(boat);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!e.buttons) canvas.toggleAttribute('data-boat', boatUnder(e) >= 0);
+      });
+      [...tags.children].forEach((tag, i) => tag.addEventListener('click', () => follow(i)));
     };
     const label = () => (play.textContent = playing ? 'Pause' : 'Play');
 
@@ -276,18 +288,11 @@ const views = [
       status.textContent = 'Loading the 3D scene…';
       try {
         const { Scene } = await import('../lib/ocean/scene.js');
-        const made = await Scene.create(canvas, root.dataset.folder!, { labels: find('tags') });
+        const made = await Scene.create(canvas, root.dataset.folder!, { labels: tags });
         if (gone) return made.destroy();
         const shot = shotAt(film.currentTime);
         scene = made;
-        for (const [i, boat] of made.race.facts.boats.entries()) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = boat.name;
-          b.title = `${boat.helm} helm`;
-          b.addEventListener('click', () => follow(i));
-          boats.append(b);
-        }
+        listen();
         viewButtons.forEach((b) => b.addEventListener('click', () => look(b.dataset.oceanView!)));
         play.addEventListener('click', () => {
           playing = !playing;

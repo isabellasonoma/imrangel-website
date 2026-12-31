@@ -47,6 +47,7 @@ export class Scene {
     this.sky = dome();
     const air = new THREE.HemisphereLight(0xcfe3f2, 0x2a5a70, 1.5);
     air.position.copy(UP);
+    boats.forEach((b) => b.group.add(b.outline = outline()));
     this.scene.add(this.sky, air, this.sun, this.sun.target,
       this.sea.mesh, ...boats.flatMap((b) => [b.group, b.wake.mesh]), ...facts.marks.map(buoy), ...finish(facts.finish));
     this.controls = new OrbitControls(this.camera, canvas);
@@ -96,6 +97,16 @@ export class Scene {
     this.boat = this.boats[i];
     this.fresh = true;
     this.show(this.view);
+  }
+
+  // The boat drawn at a point of the canvas, in CSS pixels, or -1. A near miss counts: far boats are only a few pixels.
+  boatAt(x, y) {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((2 * x) / this.w - 1, 1 - (2 * y) / this.h), this.camera);
+    const others = this.view === "deck" ? this.boats.filter((b) => b !== this.boat) : this.boats;       // aboard, she is all round us
+    const hits = ray.intersectObjects(others.map((b) => b.group));
+    const hit = hits.find((h) => !h.object.userData.outline) ?? hits[0];
+    return hit ? this.boats.findIndex((b) => hit.object === b.outline || b.group.getObjectById(hit.object.id)) : -1;
   }
 
   show(view) {
@@ -158,7 +169,7 @@ export class Scene {
       return;
     }
     this.camera.up.copy(UP);
-    const from = { chase: [-9.5, -4.2, 2.6], side: [0.5, -11, 1.4], above: [-0.1, 0, 32] }[this.view];
+    const from = { chase: [-9.5, -4.2, 2.6], above: [-0.1, 0, 32] }[this.view];
     if (this.view === "above") heart.z = 0;
     const turn = this.view === "above" ? Math.PI / 2 : yaw;                       // above is north up
     const want = new THREE.Vector3(...from).applyAxisAngle(new THREE.Vector3(0, 0, 1), turn);
@@ -199,7 +210,9 @@ function dome() {
 
 function tags(boats, parent) {
   return boats.map((b, i) => {
-    const e = document.createElement("div");
+    const e = document.createElement("button");
+    e.type = "button";
+    e.title = `Follow ${b.name}, ${b.helm} helm`;
     e.className = "ocean__tag";
     e.textContent = b.name;
     e.style.setProperty("--boat", COLOURS[i]);
@@ -225,5 +238,14 @@ function buoy([colour, x, y]) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 3, 40).rotateX(Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: PAINT[colour], roughness: 0.5 }));
   m.position.set(x, y, 0);
+  return m;
+}
+
+// An unseen box round a boat and her sails, for the pointer.
+function outline() {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.6, 5.8), new THREE.MeshBasicMaterial());
+  m.position.set(0, 0, 3);
+  m.visible = false;
+  m.userData.outline = true;
   return m;
 }

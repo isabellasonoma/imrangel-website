@@ -2,7 +2,7 @@
 // The page uses the same list to carry on in 3D from the moment the film had reached.
 export const SHOTS = [
   { boat: 3, view: 'chase', from: 76, seconds: 5 },
-  { boat: 3, view: 'side', from: 30, seconds: 4 },
+  { boat: 0, view: 'chase', from: 30, seconds: 4 },
   { boat: 3, view: 'deck', from: 98, seconds: 4 },
   { boat: 2, view: 'above', from: 150, seconds: 4 },
 ];

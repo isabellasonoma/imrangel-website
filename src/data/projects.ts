@@ -568,14 +568,6 @@ export const autonomousSail: CaseStudy = {
     { name: 'Kalman filter' },
     { name: 'Docker' },
   ],
-  lead: {
-    file: 'work-sail-race.jpg',
-    alt:
-      'Two simulated keelboats on a rippled blue-green sea: Osprey, with a blue hull and ' +
-      'sail number 1, passes close to a yellow buoy, and Tern, with a wooden-brown hull and ' +
-      'number 2, sails behind her.',
-    caption: 'Osprey, steered by the learned helm, and Tern, by the conventional one, at the yellow buoy.',
-  },
   figures: [
     {
       file: 'work-sail-bow.jpg',
@@ -598,62 +590,19 @@ export const autonomousSail: CaseStudy = {
       caption: 'Both boats rounding the yellow buoy, seen from above.',
     },
     {
-      file: 'work-sail-green.jpg',
+      file: 'work-sail-replay.jpg',
       alt:
-        'Osprey heels as she turns past the green buoy, a curved wake behind her, with Tern ' +
-        'following on the far side of the buoy and the yellow buoy in the distance.',
-      title: 'Race to the finish',
-      position: 'center',
-      caption: 'The last buoy. Osprey finished this race in 2:39, Tern in 3:00.',
+        'The replay at 2:03: four boats on a map of the course, charts of boat speed and wind marked ' +
+        'at the same moment, a table of the time each boat took on each leg, and a chart of how far ' +
+        'behind the first boat each was at every buoy.',
+      title: 'See where the time went',
+      caption:
+        'A replay ties the map to boat speed and wind. Below it, the time on each leg and the gap to ' +
+        'the first boat at every buoy.',
     },
   ],
   figuresTitle: 'How a boat races',
 };
-
-/** The sailboats' dashboard, during a race and after it. */
-export const sailDashboards: readonly ProcessStep[] = [
-  {
-    file: 'work-sail-live.jpg',
-    alt:
-      'The live dashboard: a blue-hulled boat nears the green buoy in a 3D view with the ' +
-      'leaderboard over it. Beside it are the boat’s speed, heading and controls, the wind and ' +
-      'waves, and a chart with the tracks of all four boats.',
-    title: 'Race against the autonomous boats',
-    text:
-      'One boat can be sailed with the arrow keys. The dashboard says which buoy is next, how far ' +
-      'it is and which side to leave it on.',
-  },
-  {
-    file: 'work-sail-controls.jpg',
-    alt:
-      'Close-up of the controls beside a red buoy: the boat drawn from above, bow up, with her rudder turned, her ' +
-      'sails hauled in and an arrow for the wind. Below are arrow keys for the rudder and the sheet, ' +
-      'with the angle of each.',
-    title: 'Rudder and sheet',
-    text:
-      'Left and right turn the rudder; up and down haul the sails in or let them out. The drawing ' +
-      'shows what the boat is doing and where the wind comes from.',
-  },
-  {
-    file: 'work-sail-results.jpg',
-    alt:
-      'The results page, headed “Your boat wins in 2:37”: a table of four boats with times, speeds, ' +
-      'distances and penalties, above a map of their tracks and a chart of their speeds.',
-    title: 'Results after every race',
-    text: 'Finishing times, speeds, distance sailed, buoys touched, collisions and penalty turns.',
-  },
-  {
-    file: 'work-sail-replay.jpg',
-    alt:
-      'The replay at 2:03: four boats on a map of the course, charts of boat speed and wind marked ' +
-      'at the same moment, a table of the time each boat took on each leg, and a chart of how far ' +
-      'behind the first boat each was at every buoy.',
-    title: 'See where the time went',
-    text:
-      'A replay ties the map to boat speed and wind. Below it, the time on each leg and the gap to ' +
-      'the first boat at every buoy.',
-  },
-];
 
 /** Projects: the cave-location app. The app screen replays readings its scan recorded in the cave. */
 export const caveNav: CaseStudy = {
