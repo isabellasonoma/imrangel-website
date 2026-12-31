@@ -459,7 +459,7 @@ export const patternYardage: CaseStudy = {
 /** Projects: the engineless sled, with pictures from its replay page. */
 export const mountainSled: CaseStudy = {
   id: 'mountain-sled',
-  title: 'A Sled Finds Its Way Down Mount Rainier',
+  title: 'Sledding Down Mount Rainier',
   context: 'Robotics simulation · personal project · 2026',
   summary: [
     'An 80 kg cargo sled with no engine steers and brakes itself from Camp Muir to ' +
@@ -596,7 +596,7 @@ export const autonomousSail: CaseStudy = {
 /** Projects: the cave-location app. The app screen replays readings its scan recorded in the cave. */
 export const caveNav: CaseStudy = {
   id: 'cave-nav',
-  title: 'Finding the Way in a Cave',
+  title: 'Photo-Based Cave Navigation',
   context: 'Computer vision · personal project · 2026',
   summary: [
     'Caves have no GPS and no signal. This phone app scans a passage once, then recognizes it ' +
@@ -622,7 +622,6 @@ export const caveNav: CaseStudy = {
     alt:
       'A soot-blackened hollow in a cave wall, labelled Firepit. In front of it, the phone app ' +
       'reads At Firepit, On the way to Entrance climb, 37 m, with the way drawn on a map.',
-    caption: 'The firepit, and the app replaying my return to it: 37 m to the entrance climb.',
   },
   figures: [
     {
