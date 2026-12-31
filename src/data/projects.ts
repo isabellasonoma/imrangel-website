@@ -629,18 +629,6 @@ export const caveNav: CaseStudy = {
   },
   figures: [
     {
-      file: 'work-cave-walk.jpg',
-      alt:
-        'A map of one walk through the cave, a loop with six named landmarks: grey for the main ' +
-        'route, orange for a side passage and green for the return to the firepit. Dotted lines ' +
-        'cross it, linking spots whose pictures match.',
-      title: 'Map the passage',
-      position: 'center',
-      caption:
-        'Footsteps and the compass draw the walk, and the firepit closes the loop. Dotted lines ' +
-        'link pictures that match, though many are only look-alikes.',
-    },
-    {
       file: 'work-cave-arcs.png',
       alt:
         'The walk drawn as a line from start to end, with arcs over it joining pictures that look ' +
@@ -651,6 +639,18 @@ export const caveNav: CaseStudy = {
       caption:
         'Each arc links two pictures that look alike. The app keeps matches where several in a ' +
         'row agree. The firepit, in blue, is the surest.',
+    },
+    {
+      file: 'work-cave-walk.jpg',
+      alt:
+        'A map of one walk through the cave, a loop with six named landmarks: grey for the main ' +
+        'route, orange for a side passage and green for the return to the firepit. Dotted lines ' +
+        'cross it, linking spots whose pictures match.',
+      title: 'Map the passage',
+      position: 'center',
+      caption:
+        'Footsteps and the compass draw the walk, and the firepit closes the loop. Dotted lines ' +
+        'link pictures that match, though many are only look-alikes.',
     },
     {
       file: 'work-cave-alike.jpg',

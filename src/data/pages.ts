@@ -53,7 +53,7 @@ export const mainPages: readonly PortfolioPage[] = [
   },
   study(autonomousSail, autonomousSail.figures![0], 'left'),
   study(mountainSled, mountainSled.lead!),
-  study(caveNav, caveNav.figures![0]),
+  study(caveNav, caveNav.figures![1]),
   study(wardrobe, {
     file: 'work-wardrobe-jacket.jpg',
     alt: 'A navy polka-dot jacket with a cream floral hem, cut out of its 3D scan.',
