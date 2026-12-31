@@ -12,14 +12,13 @@ import { url } from '../lib/paths';
  * Without WebGL it stays a film. Files: `scripts/make_ocean_scene.py`.
  */
 interface Props {
-  caption: string;
   /** Describes the film. */
   alt: string;
   /** Folder in public/ with ocean.webm, ocean.jpg, boat.glb and race.json. */
   folder: string;
 }
 
-const { caption, alt, folder } = Astro.props;
+const { alt, folder } = Astro.props;
 const views = [
   ['chase', 'Chase'],
   ['deck', 'Bow camera'],
@@ -55,7 +54,6 @@ const views = [
       {views.map(([id, name]) => <button type="button" data-ocean-view={id} aria-pressed="false">{name}</button>)}
     </div>
   </div>
-  <figcaption>{caption}</figcaption>
 </figure>
 
 <style>
@@ -223,12 +221,6 @@ const views = [
   .ocean__controls button[aria-pressed='true'] {
     border-color: var(--color-brand);
     color: var(--color-brand);
-  }
-
-  .ocean figcaption {
-    margin-top: var(--space-2xs);
-    color: var(--color-ink-subtle);
-    font-size: var(--text-xs);
   }
 </style>
 

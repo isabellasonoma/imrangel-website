@@ -278,7 +278,7 @@ export const wardrobeSteps: readonly ProcessStep[] = [
     text:
       'The scan is rendered from 12 angles: eight around it and four from above. In ' +
       'each, GroundingDINO finds the garment from one word, “shirt”, and SAM traces ' +
-      'its outline, shown in amber.',
+      'its outline.',
     alt:
       'A grid of twelve renders of the scanned shirt on its dress form: eight from ' +
       'angles around it and four from above. In each, the shirt is in full colour ' +
