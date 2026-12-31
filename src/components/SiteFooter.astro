@@ -1,8 +1,6 @@
 ---
 import { site, socials, documents } from '../data/site';
 import { url } from '../lib/paths';
-
-const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
@@ -24,10 +22,6 @@ const year = new Date().getFullYear();
         ))
       }
     </nav>
-
-    <p class="site-footer__meta">
-      <small>© {year} {site.name}. Photographs shot on film.</small>
-    </p>
   </div>
 </footer>
 
@@ -58,11 +52,6 @@ const year = new Date().getFullYear();
     flex-wrap: wrap;
     gap: var(--space-md);
     font-size: var(--text-sm);
-  }
-
-  .site-footer__meta {
-    color: var(--color-ink-subtle);
-    font-size: var(--text-xs);
   }
 
   @media (max-width: 40rem) {
