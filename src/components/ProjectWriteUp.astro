@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import ZoomImage from './ZoomImage.astro';
+import { resolve, type Photo } from '../lib/images';
+import { url } from '../lib/paths';
+
+/** The page body for work told with one cover and one paragraph: the thesis and the smaller projects. */
+interface Props {
+  title: string;
+  summary: string;
+  stack: readonly string[];
+  cover: Photo;
+  downloadHref?: string;
+  figures?: readonly Photo[];
+}
+
+const { title, summary, stack, cover, downloadHref, figures = [] } = Astro.props;
+const { src, alt } = resolve(cover);
+---
+
+<article>
+  <div class="intro">
+    <div>
+      <h1 class="title">{title}</h1>
+      <p class="summary">{summary}</p>
+
+      <h2 class="visually-hidden">Tools used</h2>
+      <ul class="stack">
+        {stack.map((tool) => <li class="chip">{tool}</li>)}
+      </ul>
+
+      {downloadHref && (
+        <a class="button" href={url(downloadHref)} download>Download thesis (PDF)</a>
+      )}
+    </div>
+
+    <Image
+      class="cover"
+      src={src}
+      alt={alt}
+      widths={[400, 640, 900]}
+      sizes="(max-width: 48rem) 100vw, 45vw"
+      loading="eager"
+      decoding="async"
+    />
+  </div>
+
+  {figures.length > 0 && (
+    <section>
+      <h2 class="figures__heading">Selected figures</h2>
+      <ul class="figures">
+        {figures.map((figure) => {
+          const { src, alt } = resolve(figure);
+          return (
+            <li>
+              <ZoomImage src={src} alt={alt} widths={[400, 700, 1100]} sizes="(max-width: 48rem) 100vw, 33vw" />
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+</article>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .title {
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-2xl);
+  }
+
+  .summary {
+    margin-bottom: var(--space-sm);
+    color: var(--color-ink-muted);
+  }
+
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs) var(--space-2xs);
+    margin: 0 0 var(--space-md);
+    padding: 0;
+    list-style: none;
+  }
+
+  .cover {
+    width: 100%;
+    height: auto;
+    max-height: 36rem;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+  }
+
+  .figures__heading {
+    margin-block: var(--space-xl) var(--space-md);
+    font-size: var(--text-xl);
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .figures :global(img) {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+</style>

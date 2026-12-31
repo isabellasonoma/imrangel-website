@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
+import { mainPages, morePages } from '../../data/pages';
+---
+
+<BaseLayout
+  title="Portfolio"
+  description="Software, research and data science work by Isabella Maria Rangel. Pick a project to open its page."
+>
+  <div class="container">
+    <h1 class="page-title">Portfolio</h1>
+
+    <ul class="tiles">
+      {mainPages.map((page) => <ProjectTile page={page} wide={page.type === 'thesis'} />)}
+    </ul>
+
+    <h2 class="more">More Projects</h2>
+    <ul class="tiles">
+      {morePages.map((page) => <ProjectTile page={page} />)}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-title {
+    margin-block: var(--space-lg);
+    text-align: center;
+  }
+
+  .more {
+    margin-block: var(--space-xl) var(--space-md);
+    font-size: var(--text-2xl);
+  }
+
+  /* The thesis takes two places, so its seven tiles fill two rows of four or
+     four rows of two; there is no three-across step that leaves a gap. */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-md);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tiles:last-child {
+    margin-bottom: var(--space-2xl);
+  }
+
+  @media (min-width: 62rem) {
+    .tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

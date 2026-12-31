@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseStudy from '../../components/CaseStudy.astro';
+import OceanScene from '../../components/OceanScene.astro';
+import SledConditions from '../../components/SledConditions.astro';
+import StickerViewer from '../../components/StickerViewer.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import ProjectWriteUp from '../../components/ProjectWriteUp.astro';
+import { url } from '../../lib/paths';
+import { allPages, type PortfolioPage } from '../../data/pages';
+import { thesis, mountainSled, wardrobeSteps, wardrobeSticker } from '../../data/projects';
+
+export function getStaticPaths() {
+  return allPages.map((page, index) => ({
+    params: { id: page.id },
+    props: { page, previous: allPages[index - 1], next: allPages[index + 1] },
+  }));
+}
+
+interface Props {
+  page: PortfolioPage;
+  previous?: PortfolioPage;
+  next?: PortfolioPage;
+}
+
+const { page, previous, next } = Astro.props;
+---
+
+<BaseLayout title={page.title} description={page.summary}>
+  <div class="container page">
+    <a class="back" href={url('/projects/')}><span aria-hidden="true">←</span> All projects</a>
+
+    {page.type === 'thesis' && <ProjectWriteUp {...thesis} />}
+    {page.type === 'project' && <ProjectWriteUp {...page.project} />}
+
+    {/* Three studies lead with something live; the rest with their own picture. */}
+    {page.type === 'study' && page.id === 'autonomous-sail' && (
+      <CaseStudy study={page.study} headingLevel={1}>
+        <OceanScene
+          slot="lead"
+          folder="/models/sail"
+          alt="Film of simulated keelboats racing on a rippled blue-green sea, seen from behind, from the bow and from above."
+        />
+      </CaseStudy>
+    )}
+    {page.type === 'study' && page.id === 'mountain-sled' && (
+      <CaseStudy study={page.study} headingLevel={1}>
+        <SledConditions slot="lead" still={mountainSled.lead!} />
+      </CaseStudy>
+    )}
+    {page.type === 'study' && page.id === 'wardrobe-stickers' && (
+      <CaseStudy study={page.study} headingLevel={1}>
+        <StickerViewer slot="lead" sticker={wardrobeSticker} />
+        <ProcessSteps title="How the cut is made" steps={wardrobeSteps} />
+      </CaseStudy>
+    )}
+    {page.type === 'study' &&
+      !['autonomous-sail', 'mountain-sled', 'wardrobe-stickers'].includes(page.id) && (
+        <CaseStudy study={page.study} headingLevel={1} />
+      )}
+
+    <nav class="pager" aria-label="Other projects">
+      {previous && (
+        <a class="pager__link" href={url(`/projects/${previous.id}/`)}>
+          <span class="pager__label">Previous</span>
+          {previous.title}
+        </a>
+      )}
+      {next && (
+        <a class="pager__link pager__link--next" href={url(`/projects/${next.id}/`)}>
+          <span class="pager__label">Next</span>
+          {next.title}
+        </a>
+      )}
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--space-md) var(--space-xl);
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: var(--space-lg);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    margin-top: var(--space-2xl);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pager__link {
+    max-width: 24rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+  }
+
+  .pager__link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+  }
+
+  .pager__link--next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .pager__label {
+    display: block;
+    color: var(--color-ink-subtle);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+  }
+</style>

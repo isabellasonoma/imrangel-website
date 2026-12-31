@@ -8,9 +8,12 @@ import type { CaseStudy } from '../data/projects';
 
 interface Props {
   study: CaseStudy;
+  /** 1 when the study has a page to itself. */
+  headingLevel?: 1 | 3;
 }
 
-const { study } = Astro.props;
+const { study, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
 const lead = study.lead ? resolve(study.lead) : null;
 // A component in the `lead` slot, such as a 3D viewer, takes the lead's place.
 const leadSlot = Astro.slots.has('lead');
@@ -29,7 +32,7 @@ const cards = Boolean(study.figuresTitle) && row.length > 0;
   <div class={side ? 'study__intro' : 'study__intro study__intro--text'}>
     <div class="study__body">
       <p class="study__context">{study.context}</p>
-      <h3 class="study__title" id={headingId}>{study.title}</h3>
+      <Heading class="study__title" id={headingId}>{study.title}</Heading>
       {study.summary.map((paragraph) => <p class="study__summary">{paragraph}</p>)}
 
       {study.features && <FeatureList features={study.features} />}

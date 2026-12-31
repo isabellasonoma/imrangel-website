@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import { resolve } from '../lib/images';
+import { url } from '../lib/paths';
+import type { PortfolioPage } from '../data/pages';
+
+/** A picture and a title that open a project's own page. */
+interface Props {
+  page: PortfolioPage;
+  /** Twice as wide as the others. */
+  wide?: boolean;
+}
+
+const { page, wide = false } = Astro.props;
+const { src } = resolve(page.cover);
+---
+
+<li class:list={['tile', { 'tile--wide': wide }]}>
+  <a class="tile__link" href={url(`/projects/${page.id}/`)}>
+    {/* The title beside it names the link, so the picture is decoration here. */}
+    <span class="tile__frame">
+      <Image
+        src={src}
+        alt=""
+        widths={[400, 700, 1000]}
+        sizes={wide ? '(max-width: 62rem) 100vw, 40rem' : '(max-width: 62rem) 50vw, 20rem'}
+        style={`object-position: ${page.position ?? 'center'}`}
+        loading="eager"
+        decoding="async"
+      />
+    </span>
+    {page.kind && <span class="tile__kind">{page.kind}</span>}
+    <span class="tile__title">{page.title}</span>
+  </a>
+</li>
+
+<style>
+  .tile__link {
+    display: block;
+    text-decoration: none;
+  }
+
+  .tile__frame {
+    display: block;
+    overflow: hidden;
+    height: clamp(8rem, 32vw, 12.5rem);
+    margin-bottom: var(--space-xs);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .tile__frame :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .tile__link:hover .tile__frame,
+  .tile__link:focus-visible .tile__frame {
+    box-shadow: var(--shadow-lifted);
+  }
+
+  .tile__link:hover .tile__frame :global(img),
+  .tile__link:focus-visible .tile__frame :global(img) {
+    transform: scale(1.03);
+  }
+
+  .tile__kind {
+    display: block;
+    color: var(--color-brand);
+    font-size: var(--text-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .tile__title {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+  }
+
+  .tile__link:hover .tile__title {
+    text-decoration: underline;
+    text-decoration-color: var(--color-brand);
+  }
+
+  .tile--wide {
+    grid-column: span 2;
+  }
+</style>
