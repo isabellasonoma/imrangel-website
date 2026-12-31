@@ -115,6 +115,25 @@ const cards = Boolean(study.figuresTitle) && row.length > 0;
     )
   }
 
+  {
+    study.wide && (
+      <figure class="study__wide">
+        {[study.wide.file, study.wide.phone].map((file, index) => {
+          const { src, alt } = resolve({ file, alt: study.wide!.alt });
+          return (
+            <div class={index === 0 ? 'study__wide-page' : 'study__wide-phone'}>
+              <ZoomImage src={src} alt={alt} widths={index === 0 ? [1104, 2208] : [358, 716, 1074]} sizes="100vw" caption={study.wide!.title} />
+            </div>
+          );
+        })}
+        <figcaption>
+          <p class="study__wide-name">{study.wide.title}</p>
+          <p class="study__wide-text">{study.wide.caption}</p>
+        </figcaption>
+      </figure>
+    )
+  }
+
   {/* Anything a study needs beyond figures, such as an interactive viewer. */}
   <slot />
 </article>
@@ -164,6 +183,45 @@ const cards = Boolean(study.figuresTitle) && row.length > 0;
     margin-top: var(--space-2xs);
     color: var(--color-ink-subtle);
     font-size: var(--text-xs);
+  }
+
+  .study__wide {
+    margin: var(--space-lg) 0 0;
+  }
+
+  .study__wide :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  .study__wide-name {
+    margin: var(--space-sm) 0 var(--space-2xs);
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+  }
+
+  .study__wide-text {
+    max-width: var(--width-content);
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+  }
+
+  .study__wide-phone {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .study__wide-page {
+      display: none;
+    }
+
+    .study__wide-phone {
+      display: block;
+    }
   }
 
   .study__side {

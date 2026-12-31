@@ -76,6 +76,8 @@ export interface CaseStudy {
   figuresTitle?: string;
   /** Shape of the cards under that heading, as a CSS aspect-ratio. Default: 4 / 3. */
   figuresAspect?: string;
+  /** One picture across the full width, under the others. `phone` is a version drawn for narrow screens. */
+  wide?: Figure & { phone: string };
   /** Number the figures as the steps of a flow. */
   numbered?: boolean;
 }
@@ -662,4 +664,18 @@ export const caveNav: CaseStudy = {
     },
   ],
   figuresTitle: 'How it finds its way',
+  wide: {
+    file: 'work-cave-joins.png',
+    phone: 'work-cave-joins-phone.png',
+    alt:
+      'The walk drawn as a line from start to end, with arcs over it joining pictures that look ' +
+      'alike. Most arcs are grey, for matches passed over. A few black arcs were kept, and a blue ' +
+      'band joins the firepit at the start to the firepit at the end.',
+    title: 'Join the walk',
+    caption:
+      'The line is the walk from start to end, and each arc links two pictures that look alike. ' +
+      'One match proves little, because plain rock repeats, so the app passes over the grey ones ' +
+      'and keeps those where several pictures in a row agree. Some of the kept ones are still ' +
+      'look-alikes. The firepit, in blue, is the surest.',
+  },
 };
