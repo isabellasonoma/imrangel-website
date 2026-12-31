@@ -130,11 +130,13 @@ const cover = resolve(thesis.cover);
     <div class="container project"><CaseStudy study={patternYardage} /></div>
 
     <div class="container project"><CaseStudy study={karstr} /></div>
+  </section>
 
-    <div class="container project">
-      <div class="projects">
-        {projects.map((project) => <ProjectCard project={project} />)}
-      </div>
+  <section class="container section" id="additional-projects" aria-labelledby="additional-projects-heading">
+    <Wings id="additional-projects-heading">Additional Projects</Wings>
+
+    <div class="projects">
+      {projects.map((project) => <ProjectCard project={project} />)}
     </div>
   </section>
 </BaseLayout>
