@@ -34,13 +34,13 @@ export const site = {
 
 /** The About page's paragraphs, one string each. */
 export const about: readonly string[] = [
-  `I’m interested in how things change over time, what drives them, and how to improve them. I like building a model of something complicated, testing it against real data, and finding out which parts matter.`,
+  `Isabella Rangel models complex systems: how they change over time, what drives them, and how to improve them. The work starts with a model of something complicated, tests it against real data, and finds out which parts matter.`,
 
-  `That leads me to autonomy, where a machine has to work out where it is and decide what to do next with imperfect information. I’m also drawn to computer vision and to 3D and geospatial problems, where the shape of a place or an object is part of the question.`,
+  `Those questions lead to autonomy, where a machine has to work out where it is and decide what to do next with imperfect information. They also lead to computer vision and to 3D and geospatial problems, where the shape of a place or an object is part of the question.`,
 
-  `I graduated from USC, where I studied International Business and Mathematics. Mathematics gave me the tools for modeling, and business keeps me asking what a better process is worth in practice.`,
+  `Isabella graduated from USC with a degree in International Business and Mathematics. Mathematics provides the tools for modeling, and business keeps the focus on what a better process is worth in practice.`,
 
-  `I spend my free time outdoors, climbing, sailing, cycling and kayaking, usually with a film camera.`,
+  `Free time is spent outdoors, climbing, sailing, cycling and kayaking, usually with a film camera.`,
 ];
 
 export const navigation: readonly NavLink[] = [
