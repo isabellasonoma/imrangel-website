@@ -1,0 +1,13 @@
+# imrangel.com runs on GoDaddy's Apache. The site before this one used home.html as its front page.
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+# Addresses of the old site
+RedirectMatch 301 ^/home\.html$ /
+RedirectMatch 301 ^/aboutme\.html$ /about/
+RedirectMatch 301 ^/gridweb\.html$ /portfolio/
+RedirectMatch 301 ^/journal\.html$ /journal/
+RedirectMatch 302 ^/Documents/Rangel_Resume\.pdf$ /documents/Rangel_Resume.pdf
+
+# The thesis (55 MB) is on the server only, in the old site's folder
+RedirectMatch 302 ^/documents/Rangel_Thesis\.pdf$ /Documents/Rangel_Thesis.pdf
