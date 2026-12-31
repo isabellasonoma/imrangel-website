@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import CaseStudy from '../components/CaseStudy.astro';
+import SledConditions from '../components/SledConditions.astro';
 import StickerViewer from '../components/StickerViewer.astro';
 import ProcessSteps from '../components/ProcessSteps.astro';
 import Wings from '../components/geo/Wings.astro';
@@ -111,7 +112,11 @@ const cover = resolve(thesis.cover);
       <Wings id="projects-heading">Projects</Wings>
     </div>
 
-    <div class="container project"><CaseStudy study={mountainSled} /></div>
+    <div class="container project">
+      <CaseStudy study={mountainSled}>
+        <SledConditions slot="lead" still={mountainSled.lead!} />
+      </CaseStudy>
+    </div>
 
     <div class="container project">
       <CaseStudy study={autonomousSail}>

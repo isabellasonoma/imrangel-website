@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mount Rainier by day and hour</title>
+<style>
+:root{color-scheme:light;--ink:#111;--soft:#595959;--line:#e2e2dd;--bar:#8fb2d0;--focus:#016b01}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#fff;color:var(--ink);font:400 14px/1.4 system-ui,'Segoe UI',sans-serif;display:flex;flex-direction:column}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:4px}
+canvas{display:block;width:100%}
+#view{position:absolute;inset:0;height:100%;cursor:grab;touch-action:pan-y}#view:active{cursor:grabbing}
+.tag{position:absolute;left:0;top:0;padding:1px 8px;border-radius:4px;background:#ffffffe6;font-size:13px;font-weight:500;white-space:nowrap;pointer-events:none}
+.row{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
+.row b{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row span{color:var(--soft);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+#season,#hours{flex:none;touch-action:pan-y;border-radius:4px}#season{height:60px;cursor:pointer}#hours{height:64px;cursor:ew-resize}
+#play{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border:0;border-radius:4px;background:#ffffffe6;color:var(--ink);padding:12px;cursor:pointer}#play:hover{background:#fff}#play svg{display:block;width:20px;height:20px;fill:currentColor}
+:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="view" role="img" aria-label="The south side of Mount Rainier in 3D, from Camp Muir down to Paradise, in the light, weather and snow of the chosen day and hour"></canvas>
+  <span class="tag" id="tag-start"></span><span class="tag" id="tag-finish"></span>
+  <button type="button" id="play"></button>
+</div>
+<div class="row"><b id="date"></b><span id="ground"></span></div>
+<canvas id="season" tabindex="0" role="slider" aria-label="Day, by snow depth" aria-valuemin="0"></canvas>
+<div class="row"><b id="clock"></b><span id="sky"></span></div>
+<canvas id="hours" tabindex="0" role="slider" aria-label="Hour" aria-valuemin="0" aria-valuemax="24"></canvas>
+<script src="three.min.js"></script>
+<script src="scene.js"></script>
+<script src="sky.js"></script>
+<script src="snow.js"></script>
+<script src="picker.js"></script>
+<script src="world.js"></script>
+<script src="embed.js"></script>
+</body>
+</html>

@@ -490,14 +490,16 @@ export const mountainSled: CaseStudy = {
     { name: 'Path planning' },
     { name: 'Three.js' },
   ],
+  // The still behind the live view (SledConditions.astro).
   lead: {
-    file: 'work-sled-mountain.jpg',
+    file: 'work-sled-conditions.jpg',
     alt:
-      'A 3D relief of the snowy south side of Mount Rainier, from Camp Muir at 3,072 m to ' +
-      'Paradise at 1,650 m. Labels mark five sleds: the one with no control and the two on ' +
-      'raw GPS have left the route near the top, while LQR + filter and PD + filter are ' +
-      'halfway down an orange track toward the finish.',
-    caption: 'GPS dropping out: the two filtered sleds carry on, the others have left the route.',
+      'A 3D relief of the snowy south side of Mount Rainier on a clear January afternoon. ' +
+      'Labels mark the start, a stone hut at Camp Muir, and the finish, an arch and a lodge ' +
+      'at Paradise.',
+    caption:
+      'Choose a day of the 2025–26 winter and an hour. The sun, weather and snow surface ' +
+      'follow, and the snow sets how fast a sled can go.',
   },
   figures: [
     {
