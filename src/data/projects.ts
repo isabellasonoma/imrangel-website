@@ -208,7 +208,6 @@ export const karstr: CaseStudy = {
       'packed edge to edge with corals, anemones and urchins: one click on a round green ' +
       'anemone, and a gold outline runs round it alone while the rest of the plate dims; ' +
       'the status reads “Outline found (290 ms)”.',
-    caption: 'One click picks one anemone out of a packed plate, in 290 ms.',
   },
   figures: [
     {
@@ -220,7 +219,6 @@ export const karstr: CaseStudy = {
         'specimens and shells, and flocks of small bats circling the emblem.',
       title: 'Auction poster',
       position: 'center',
-      caption: 'A charity-auction poster, composed from cut-outs.',
     },
     {
       file: 'work-karstr-board-collage.jpg',
@@ -229,7 +227,6 @@ export const karstr: CaseStudy = {
         'a cross-hatched texture framed in torn dark rock, with a starfish, a pink sea ' +
         'anemone, a cluster of smoky quartz, coiled shells and three small ammonites around it.',
       title: 'Notebook board',
-      caption: 'A page in the notebook, collaged from the plates’ cut-outs.',
     },
     {
       file: 'work-karstr-evren.jpg',
@@ -241,7 +238,6 @@ export const karstr: CaseStudy = {
         'crab, a squid, and a border of corals and anemones.',
       title: 'Gig poster',
       position: 'center',
-      caption: 'A DJ debut poster for Goofy E, from the same cut-outs.',
     },
   ],
   figuresTitle: 'Made from the cut-outs',
@@ -427,7 +423,6 @@ export const patternYardage: CaseStudy = {
       'with a yard ruler down the side marking the cut at 1½ yards. A panel on the left ' +
       'picks the size, fabric and seam allowance; the bar below gives the result: 1½ ' +
       'yards to buy, 1.41 yards exact, $27, using 64% of the fabric.',
-    caption: 'Trousers on one fabric: 1½ yards to buy, $27.',
   },
   figures: [
     {
@@ -438,7 +433,6 @@ export const patternYardage: CaseStudy = {
         'grainline down its middle. Page one holds a trouser leg, a long waistband strip ' +
         'and the size key; page two holds the other leg and a frill strip.',
       title: 'Read the pattern',
-      caption: 'Every size’s cutting line, read from the pattern’s own PDF.',
     },
     {
       file: 'work-yardage-scale.jpg',
@@ -448,7 +442,6 @@ export const patternYardage: CaseStudy = {
         '5 inches.',
       title: 'Set the fabric',
       position: 'center 72%',
-      caption: 'A fabric photo set to true scale with an on-screen ruler.',
     },
     {
       file: 'work-yardage-cut.jpg',
@@ -457,7 +450,6 @@ export const patternYardage: CaseStudy = {
         'piece already cut: two back yokes and two front yokes fade to white, while the ' +
         'front ruffles, back ruffle and remaining front yokes still show the plaid.',
       title: 'Cut',
-      caption: 'Pieces ticked off as they are cut.',
     },
   ],
   figuresTitle: 'How a layout is made',

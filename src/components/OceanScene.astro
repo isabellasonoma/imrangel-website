@@ -6,7 +6,7 @@ import { url } from '../lib/paths';
  * page loads no 3D code for readers who only scroll past. A click opens the
  * live scene at the moment the film had reached: the same recorded race, drawn
  * by the same code (`src/lib/ocean`). The reader can turn it, and clicks a boat
- * or its name to follow it.
+ * or its name to follow it. The x in the corner goes back to the film.
  *
  * Under reduced motion the film does not play; the race starts only on a click.
  * Without WebGL it stays a film. Files: `scripts/make_ocean_scene.py`.
@@ -44,6 +44,9 @@ const views = [
     <div class="ocean__tags" data-ocean-tags role="group" aria-label="Boat to follow"></div>
     <button class="ocean__start" type="button" data-ocean-start hidden>
       <span>Explore in 3D</span>
+    </button>
+    <button class="ocean__close" type="button" data-ocean-close aria-label="Close the 3D scene" title="Back to the video" hidden>
+      <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path></svg>
     </button>
     <p class="ocean__status" data-ocean-status role="status" aria-live="polite"></p>
   </div>
@@ -99,6 +102,10 @@ const views = [
     visibility: visible;
   }
 
+  .ocean:not([data-active]) .ocean__tags {
+    visibility: hidden;
+  }
+
   .ocean__tags {
     overflow: hidden;
     pointer-events: none;
@@ -136,6 +143,7 @@ const views = [
   }
 
   .ocean__start[hidden],
+  .ocean__close[hidden],
   .ocean__controls[hidden],
   .ocean__status:empty {
     display: none;
@@ -157,6 +165,26 @@ const views = [
   .ocean__start:focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: -4px;
+  }
+
+  .ocean__close {
+    position: absolute;
+    top: var(--space-2xs);
+    right: var(--space-2xs);
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.88);
+    color: #17242c;
+    cursor: pointer;
+  }
+
+  .ocean__close:hover {
+    background: #fff;
   }
 
   .ocean__status {
@@ -214,19 +242,21 @@ const views = [
     const film = find<HTMLVideoElement>('film');
     const canvas = find<HTMLCanvasElement>('canvas');
     const start = find<HTMLButtonElement>('start');
+    const close = find<HTMLButtonElement>('close');
     const status = find('status');
     const controls = find('controls');
     const tags = find('tags');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let scene: Scene | undefined;
+    let scene: Scene | undefined; // kept after closing, so that it opens again at once
+    let live = false; // the scene is showing, not the film
     let inSight = false;
     let gone = false;
     let frame = 0;
     let last = 0;
 
     const roll = () => {
-      if (!scene && inSight && !reducedMotion) void film.play().catch(() => {});
+      if (!live && inSight && !reducedMotion) void film.play().catch(() => {});
       else film.pause();
     };
 
@@ -240,7 +270,7 @@ const views = [
     };
     const run = () => {
       cancelAnimationFrame(frame);
-      if (!scene || !inSight || document.hidden) return;
+      if (!scene || !live || !inSight || document.hidden) return;
       last = performance.now();
       frame = requestAnimationFrame(draw);
     };
@@ -279,27 +309,36 @@ const views = [
       [...tags.children].forEach((tag, i) => tag.addEventListener('click', () => follow(i)));
     };
 
+    const swap = (toLive: boolean) => {
+      live = toLive;
+      root.toggleAttribute('data-active', live);
+      controls.hidden = close.hidden = !live;
+      start.hidden = live;
+      (live ? close : start).focus({ preventScroll: true });
+      roll();
+      run();
+    };
+
     async function open() {
       start.hidden = true;
-      status.textContent = 'Loading the 3D scene…';
       try {
-        const { Scene } = await import('../lib/ocean/scene.js');
-        const made = await Scene.create(canvas, root.dataset.folder!, { labels: tags });
-        if (gone) return made.destroy();
+        if (!scene) {
+          status.textContent = 'Loading the 3D scene…';
+          const { Scene } = await import('../lib/ocean/scene.js');
+          const made = await Scene.create(canvas, root.dataset.folder!, { labels: tags });
+          if (gone) return made.destroy();
+          scene = made;
+          listen();
+          viewButtons.forEach((b) => b.addEventListener('click', () => look(b.dataset.oceanView!)));
+          close.addEventListener('click', () => swap(false));
+          status.textContent = '';
+        }
         const shot = shotAt(film.currentTime);
-        scene = made;
-        listen();
-        viewButtons.forEach((b) => b.addEventListener('click', () => look(b.dataset.oceanView!)));
         follow(shot.boat);
         look(shot.view);
-        made.jump(shot.time);
-        made.draw(0);
-        roll();
-        root.setAttribute('data-active', '');
-        controls.hidden = false;
-        status.textContent = '';
-        viewButtons[0]?.focus({ preventScroll: true });
-        run();
+        scene.jump(shot.time);
+        scene.draw(0);
+        swap(true);
       } catch (error) {
         console.error(error);
         status.textContent = 'The 3D scene could not load in this browser.';
@@ -308,7 +347,7 @@ const views = [
 
     if (supportsWebGL()) {
       start.hidden = false;
-      start.addEventListener('click', () => void open(), { once: true });
+      start.addEventListener('click', () => void open());
     }
 
     document.addEventListener(
