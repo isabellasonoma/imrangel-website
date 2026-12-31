@@ -74,6 +74,8 @@ export interface CaseStudy {
   figures?: readonly Figure[];
   /** Heading over the figures, e.g. "How it works". */
   figuresTitle?: string;
+  /** Shape of the cards under that heading, as a CSS aspect-ratio. Default: 4 / 3. */
+  figuresAspect?: string;
   /** Number the figures as the steps of a flow. */
   numbered?: boolean;
 }
@@ -227,6 +229,7 @@ export const karstr: CaseStudy = {
         'a cross-hatched texture framed in torn dark rock, with a starfish, a pink sea ' +
         'anemone, a cluster of smoky quartz, coiled shells and three small ammonites around it.',
       title: 'Notebook board',
+      position: '43% center',
     },
     {
       file: 'work-karstr-evren.jpg',
@@ -241,6 +244,7 @@ export const karstr: CaseStudy = {
     },
   ],
   figuresTitle: 'Made from the cut-outs',
+  figuresAspect: '1',
 };
 
 export const wardrobe: CaseStudy = {

@@ -82,7 +82,7 @@ const cards = Boolean(study.figuresTitle) && row.length > 0;
         title={study.figuresTitle!}
         steps={row.map((figure) => ({ ...figure, text: figure.caption }))}
         numbered={study.numbered ?? false}
-        aspect="4 / 3"
+        aspect={study.figuresAspect ?? '4 / 3'}
         position="top left"
       />
     )
