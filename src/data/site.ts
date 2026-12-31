@@ -19,9 +19,9 @@ export interface SocialLink {
 export const site = {
   name: 'Isabella Maria Rangel',
   shortName: 'Isabella Rangel',
-  tagline: 'Student, data analyst, and film photographer.',
+  tagline: 'Complex systems, autonomy, and film photography.',
   /** The home page's one-sentence introduction. */
-  headline: 'I am a student who loves the outdoors and is passionate about data.',
+  headline: 'I model complex systems and make them work better.',
   description:
     'Portfolio and photo journal of Isabella Maria Rangel',
   /** Google Analytics measurement ID. Set to `undefined` to disable tracking. */
@@ -32,13 +32,13 @@ export const site = {
 
 /** The About page's paragraphs, one string each. */
 export const about: readonly string[] = [
-  `I’m interested in how things change over time, what drives them, and how to improve them. I like building a model of something complicated, testing it against real data, and finding out which parts matter.`,
+  `I’m interested in modeling complex systems. I like to understand how entities interact with each other in a network structure.`,
 
-  `That leads me to autonomy, where a machine has to work out where it is and decide what to do next with imperfect information. I’m also drawn to computer vision and to 3D and geospatial problems, where the shape of a place or an object is part of the question.`,
+  `This led me to autonomy, where a system has to make decisions with imperfect information. I’m also drawn to computer vision and to 3D and geospatial problems, where the shape of a place or an object is part of the problem.`,
 
-  `I graduated from USC, where I studied International Business and Mathematics. Mathematics gave me the tools for modeling, and business keeps me asking what a better process is worth in practice.`,
+  `I graduated from the World Bachelor in Business program, where I studied international business at USC, HKUST and Bocconi. I also earned a degree in Mathematics from USC. Mathematics gave me the tools for modeling, and business keeps me asking what a better process is worth in practice.`,
 
-  `I spend my free time outdoors, climbing, sailing, cycling and kayaking, usually with a film camera.`,
+  `I spend most of my free time outdoors: climbing, caving, and cycling. On a rainy day, I’ll be sewing or reading!`,
 ];
 
 export const navigation: readonly NavLink[] = [
