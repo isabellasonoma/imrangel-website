@@ -611,23 +611,18 @@ export const autonomousSail: CaseStudy = {
 /** Projects: the cave-location app. Pictures replay readings its scan recorded in the cave. */
 export const caveNav: CaseStudy = {
   id: 'cave-nav',
-  title: 'Recognizing Places in a Cave',
+  title: 'Finding the Way in a Cave',
   context: 'Computer vision · personal project · 2026',
   summary: [
-    'Caves have no GPS and no signal. I built a phone app that scans a passage once, then ' +
-      'compares what the camera sees with every place in the scan, entirely offline. A vision ' +
-      'model scores each picture. A hidden Markov model then weighs the score against where you ' +
-      'were a moment ago, so the answer fits the walk as well as the view.',
-    'In its first cave it recognized the firepit when I came back to it, matching the right ' +
-      'stretch of the scan in all 15 views. Plain rock is harder, because distant passages can ' +
-      'look alike. In a replay of the scan, using the sequence cut wrong locations from 46% to ' +
-      '37%. That is still too many, and the app can be confident when it is wrong, so it is not ' +
-      'ready to navigate by. Next, matches will have to agree on the rock’s details too.',
+    'Caves have no GPS and no signal. This phone app uses only the camera to tell you where ' +
+      'you are, how far it is to a landmark and which way to go, entirely offline.',
+    'It is a working prototype, not yet safe to rely on. In its first cave it recognized the ' +
+      'firepit in every view, but on plain rock it can still be confidently wrong.',
   ],
   highlights: [
-    '483 places scanned in one cave visit',
-    'Returning to the firepit scored 0.95; the next closest landmark, 0.67',
-    'Using the sequence cut wrong locations from 46% to 37%; shuffling it raised them to 56%',
+    'Recognizes a place from the camera alone',
+    'Gives the distance and the way to any named landmark',
+    'Works with no GPS and no signal',
   ],
   tools: [
     { name: 'DINOv2' },
@@ -635,56 +630,43 @@ export const caveNav: CaseStudy = {
     { name: 'Hidden Markov model' },
     { name: 'JavaScript' },
     { name: 'Python' },
-    { name: 'Offline web app' },
   ],
   lead: {
     file: 'work-cave-live.jpg',
     alt:
-      'Two nearly identical pictures of a soot-blackened hollow in a cave wall, one from the ' +
-      'camera and one from the scan, beside the phone app. Its green banner reads Located, ' +
-      '99% sure, with At Firepit below and a blue dot at Firepit on a map of the passages.',
-    caption: 'Back at the firepit, replayed from the phone’s own recording.',
+      'The phone app at the firepit. A green banner reads On the way to Entrance climb, 99% ' +
+      'sure. Below it, 37 m to go, and a map with a blue dot at Firepit and the way in yellow.',
+    caption: 'At the firepit, with 37 m to go to the entrance climb. Replayed from a cave recording.',
   },
   figures: [
     {
-      file: 'work-cave-landmarks.jpg',
+      file: 'work-cave-map.jpg',
       alt:
-        'Two landmarks, each with a camera picture beside its best match in the scan. The ' +
-        'firepit pictures are almost the same and score 0.95. The backpack pictures show ' +
-        'different bags against the cave wall and score 0.72.',
-      caption:
-        'The camera’s view beside its best match in the scan. The firepit is a sure match; the ' +
-        'backpacks, dark and partly out of frame, are a weaker one.',
+        'A map of cave passages drawn as lines, green for the route and orange for side ' +
+        'passages, with white dots naming landmarks such as Firepit and Backpacks.',
+      title: 'Scan once',
+      position: 'center',
+      caption: 'Walk through with the camera on and name landmarks. The app draws the map.',
     },
     {
       file: 'work-cave-scores.jpg',
       alt:
-        'Bar charts of similarity to nine landmarks. For the firepit view, Firepit scores 0.95 ' +
-        'and the next, Smiley face, 0.67. For the backpacks view, Backpacks scores 0.61, just ' +
-        'ahead of Entrance climb at 0.57.',
-      caption:
-        'Similarity to each named landmark, where 1 is identical. The firepit wins clearly; the ' +
-        'backpacks only just.',
-    },
-    {
-      file: 'work-cave-lookalikes.jpg',
-      alt:
-        'Two pairs of cave pictures. Each pair shows pale rock on the left and a brown slope on ' +
-        'the right, scoring 0.90 and 0.86, but the places are about 43 m apart on foot.',
-      caption:
-        'Look-alikes: high scores, different places, each pair about 43 m apart on foot. The ' +
-        'score alone does not give them away. Pictures brightened.',
+        'A camera picture of a soot-blackened hollow beside its similarity to four landmarks: ' +
+        'Firepit 0.95, Smiley face 0.67, Dino orange 0.63 and Back left pit 0.61.',
+      title: 'Recognize a place',
+      position: 'center',
+      caption: 'The camera’s view is scored against every place in the scan. 1 is identical.',
     },
     {
       file: 'work-cave-sequence.jpg',
       alt:
-        'Three rows of cave pictures: the camera view, the best match by picture alone, and the ' +
-        'match using the sequence. By picture alone the matches are 11 to 15 m away; with the ' +
-        'sequence, each shows the same rock or graffiti as the camera.',
-      caption:
-        'The sequence decides: three times the highest score was the wrong place, and the frames ' +
-        'before it led to the right one. In this test, pictures from the same moment were hidden. ' +
-        'Pictures brightened.',
+        'Three pictures: a carved mark seen by the camera, a different wall 15 m away chosen by ' +
+        'look alone, and the same carved mark chosen by using the walk.',
+      title: 'Tell look-alikes apart',
+      position: 'center',
+      caption: 'When two places look the same, the app favors the one that fits the walk so far.',
     },
   ],
+  figuresTitle: 'How it works',
+  numbered: true,
 };
