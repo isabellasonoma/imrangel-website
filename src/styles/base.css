@@ -73,6 +73,7 @@ h6 {
 }
 
 h1 {
+  font-weight: 300;
   font-size: var(--text-4xl);
   letter-spacing: var(--tracking-tight);
 }
