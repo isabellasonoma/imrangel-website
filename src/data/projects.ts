@@ -190,7 +190,7 @@ export const karstr: CaseStudy = {
   title: 'Karstr',
   context: 'Chrome extension and web app · May 2026 – present',
   summary: [
-    'Karstr is my Chrome extension and private vault for saving what pages say. Any ' +
+    'Karstr is my Chrome extension and private vault for saving webpages. Any ' +
       'picture in it can become collage material: click a figure and SAM traces its ' +
       'outline in under a second, on my own machine.',
     'The vault’s natural-history plates were cut the same way, unattended: GroundingDINO ' +
