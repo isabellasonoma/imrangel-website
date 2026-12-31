@@ -13,6 +13,7 @@ import {
   projects,
   mountainSled,
   autonomousSail,
+  sailDashboards,
   caveNav,
   karstr,
   patternYardage,
@@ -112,7 +113,11 @@ const cover = resolve(thesis.cover);
 
     <div class="container project"><CaseStudy study={mountainSled} /></div>
 
-    <div class="container project"><CaseStudy study={autonomousSail} /></div>
+    <div class="container project">
+      <CaseStudy study={autonomousSail}>
+        <ProcessSteps title="The dashboard" steps={sailDashboards} numbered={false} aspect="1.69" wide />
+      </CaseStudy>
+    </div>
 
     <div class="container project"><CaseStudy study={caveNav} /></div>
 

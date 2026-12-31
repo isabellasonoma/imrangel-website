@@ -23,11 +23,13 @@ interface Props {
   numbered?: boolean;
   /** Card shape, as a CSS aspect-ratio. */
   aspect?: string;
+  /** At most two across, for pictures with detail to read, such as screens. */
+  wide?: boolean;
   /** Default crop for images that set no position. */
   position?: string;
 }
 
-const { title, steps, numbered = true, aspect = '1', position = 'center' } = Astro.props;
+const { title, steps, numbered = true, aspect = '1', wide = false, position = 'center' } = Astro.props;
 // Three cards sit three across; otherwise one, two or four, never a lone card on a row.
 const three = steps.length === 3;
 const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -35,7 +37,7 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
 <section class="process" aria-labelledby={id}>
   <h4 class="process__title" id={id}>{title}</h4>
-  <ol class:list={['process__steps', { 'process__steps--three': three }]}>
+  <ol class:list={['process__steps', { 'process__steps--three': three, 'process__steps--wide': wide }]}>
     {
       steps.map((step, index) => {
         const { src, alt } = resolve(step);
@@ -45,8 +47,8 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
               <ZoomImage
                 src={src}
                 alt={alt}
-                widths={[360, 640, 1000]}
-                sizes="(max-width: 36rem) 100vw, (max-width: 62rem) 50vw, 25vw"
+                widths={wide ? [480, 800, 1200] : [360, 640, 1000]}
+                sizes={`(max-width: 36rem) 100vw, ${wide ? '50vw' : '(max-width: 62rem) 50vw, 25vw'}`}
                 caption={[step.title, step.text].filter(Boolean).join(': ')}
               />
             </div>
@@ -89,6 +91,12 @@ const id = `process-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   @media (min-width: 62rem) {
     .process__steps {
       grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (min-width: 62rem) {
+    .process__steps--wide {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 
