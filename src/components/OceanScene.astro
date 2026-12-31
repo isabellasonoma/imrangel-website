@@ -8,7 +8,7 @@ import { url } from '../lib/paths';
  * by the same code (`src/lib/ocean`). The reader can turn it, and clicks a boat
  * or its name to follow it.
  *
- * Under reduced motion the film does not play and the race opens paused.
+ * Under reduced motion the film does not play; the race starts only on a click.
  * Without WebGL it stays a film. Files: `scripts/make_ocean_scene.py`.
  */
 interface Props {
@@ -48,7 +48,6 @@ const views = [
     <p class="ocean__status" data-ocean-status role="status" aria-live="polite"></p>
   </div>
   <div class="ocean__controls" data-ocean-controls hidden>
-    <button type="button" data-ocean-play>Pause</button>
     <div role="group" aria-label="Camera">
       {views.map(([id, name]) => <button type="button" data-ocean-view={id} aria-pressed="false">{name}</button>)}
     </div>
@@ -215,14 +214,12 @@ const views = [
     const film = find<HTMLVideoElement>('film');
     const canvas = find<HTMLCanvasElement>('canvas');
     const start = find<HTMLButtonElement>('start');
-    const play = find<HTMLButtonElement>('play');
     const status = find('status');
     const controls = find('controls');
     const tags = find('tags');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let scene: Scene | undefined;
-    let playing = !reducedMotion;
     let inSight = false;
     let gone = false;
     let frame = 0;
@@ -233,11 +230,11 @@ const views = [
       else film.pause();
     };
 
-    // Draws only while it can be seen. A paused race still turns under the pointer.
+    // Draws only while it can be seen.
     const draw = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
-      if (playing) scene!.advance(dt);
+      scene!.advance(dt);
       scene!.draw(dt);
       frame = requestAnimationFrame(draw);
     };
@@ -281,7 +278,6 @@ const views = [
       });
       [...tags.children].forEach((tag, i) => tag.addEventListener('click', () => follow(i)));
     };
-    const label = () => (play.textContent = playing ? 'Pause' : 'Play');
 
     async function open() {
       start.hidden = true;
@@ -294,11 +290,6 @@ const views = [
         scene = made;
         listen();
         viewButtons.forEach((b) => b.addEventListener('click', () => look(b.dataset.oceanView!)));
-        play.addEventListener('click', () => {
-          playing = !playing;
-          label();
-        });
-        label();
         follow(shot.boat);
         look(shot.view);
         made.jump(shot.time);
@@ -307,7 +298,7 @@ const views = [
         root.setAttribute('data-active', '');
         controls.hidden = false;
         status.textContent = '';
-        play.focus({ preventScroll: true });
+        viewButtons[0]?.focus({ preventScroll: true });
         run();
       } catch (error) {
         console.error(error);
