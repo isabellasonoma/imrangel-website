@@ -629,6 +629,17 @@ export const caveNav: CaseStudy = {
   },
   figures: [
     {
+      file: 'work-cave-alike.jpg',
+      alt:
+        'Two similar pictures side by side, each with pale rock on the left and a slope on the ' +
+        'right, taken about 51 m apart on foot.',
+      title: 'Follow the walk',
+      position: 'center',
+      caption:
+        'Different places can look alike: these two score 0.90. The app favors the one that ' +
+        'fits the walk so far.',
+    },
+    {
       file: 'work-cave-arcs-dark.png',
       alt:
         'The walk drawn as a line from start to end, with arcs over it joining pictures that look ' +
@@ -651,17 +662,6 @@ export const caveNav: CaseStudy = {
       caption:
         'Footsteps and the compass draw the walk, and the firepit closes the loop. Dotted lines ' +
         'link pictures that match, though many are only look-alikes.',
-    },
-    {
-      file: 'work-cave-alike.jpg',
-      alt:
-        'Two similar pictures side by side, each with pale rock on the left and a slope on the ' +
-        'right, taken about 51 m apart on foot.',
-      title: 'Follow the walk',
-      position: 'center',
-      caption:
-        'Different places can look alike: these two score 0.90. The app favors the one that ' +
-        'fits the walk so far.',
     },
   ],
   figuresTitle: 'How it finds its way',
