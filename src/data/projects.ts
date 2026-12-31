@@ -489,9 +489,6 @@ export const mountainSled: CaseStudy = {
       'A 3D relief of the snowy south side of Mount Rainier on a clear January afternoon. ' +
       'Labels mark the start, a stone hut at Camp Muir, and the finish, an arch and a lodge ' +
       'at Paradise.',
-    caption:
-      'Choose a day of the 2025–26 winter and an hour. The sun, weather and snow surface ' +
-      'follow, and the snow sets how fast a sled can go.',
   },
   figures: [
     {
