@@ -103,18 +103,18 @@ const cover = resolve(thesis.cover);
     </div>
 
     <div class="container project">
-      <CaseStudy study={mountainSled}>
-        <SledConditions slot="lead" still={mountainSled.lead!} />
-      </CaseStudy>
-    </div>
-
-    <div class="container project">
       <CaseStudy study={autonomousSail}>
         <OceanScene
           slot="lead"
           folder="/models/sail"
           alt="Film of simulated keelboats racing on a rippled blue-green sea, seen from behind, from the bow and from above."
         />
+      </CaseStudy>
+    </div>
+
+    <div class="container project">
+      <CaseStudy study={mountainSled}>
+        <SledConditions slot="lead" still={mountainSled.lead!} />
       </CaseStudy>
     </div>
 
